@@ -93,9 +93,9 @@
       Pl.svg('circle', { cx: cx, cy: top + 10 + jit * (bot - top - 18), r: x.length > 100 ? 2.4 : 3.6, fill: t.ink, 'fill-opacity': 0.5 }, g);
     }
     var mx = Math.max(r[0], Math.min(r[1], S.sample.m));
-    Pl.svg('line', { x1: f.x(mx), x2: f.x(mx), y1: top, y2: bot + 18, stroke: t.c1, 'stroke-width': 2 }, g);
-    Pl.marker(g, 'tri', f.x(mx), bot + 18, 13, t.c1, t.card);
-    var lb = Pl.svg('text', { x: f.x(mx) + 9, y: bot + 14, fill: t.c1, 'font-size': 12, 'font-weight': 600 }, g);
+    Pl.svg('line', { x1: f.x(mx), x2: f.x(mx), y1: top, y2: bot + 18, stroke: t.c1, 'stroke-width': 2, 'data-flow': 'xbar' }, g);
+    Pl.marker(g, 'tri', f.x(mx), bot + 18, 13, t.c1, t.card).setAttribute('data-flow', 'xbar-mk');
+    var lb = Pl.svg('text', { x: f.x(mx) + 9, y: bot + 14, fill: t.c1, 'font-size': 12, 'font-weight': 600, 'data-flow': 'xbar-t' }, g);
     lb.textContent = 'x̄ = ' + SA.fmt(S.sample.m, 3) + (out ? '   (' + out + ' oss. fuori scala)' : '');
   }
   function drawZ() {

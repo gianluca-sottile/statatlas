@@ -66,6 +66,7 @@ SA.plot = (function () {
       'font-family': t.sans, 'font-size': 13, xmlns: NS });
     if (old) container.replaceChild(root, old); else container.appendChild(root);
     root._histIdx = 0; // ordine degli istogrammi in questo fotogramma (per ritrovare le altezze già mostrate)
+    if (old && old.querySelector && old.querySelector('[data-flow]')) flowKeys(old, root);
     var x = scale(o.x[0], o.x[1], m.l, W - m.r);
     var y = o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null;
     var ax = svg('g', { stroke: t.rule, 'stroke-width': 1 }, root);
@@ -141,6 +142,48 @@ SA.plot = (function () {
     return { tr: tr, done: done };
   }
 
+
+  /* ---------- elementi con chiave che scivolano dopo un passo (motore di Simul2000) ----------
+   * Solo gli elementi che il laboratorio marca con data-flow="chiave" (l'ultima stima, la retta stimata, i punti
+   * dell'ultimo campione a x fissati, i centri di k-means) partono dalla posizione del fotogramma precedente con la
+   * STESSA chiave e la raggiungono con easing cubico nella durata decisa dal runner (min(600, 900/velocità·1,6) ms).
+   * Nessun abbinamento per posizione, nessuna dissolvenza: ciò che non ha chiave si ridisegna com'è. */
+  var GEOK = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], line: ['x1', 'y1', 'x2', 'y2'], path: ['d'], polygon: ['points'], text: ['x', 'y'] };
+  var NUMK = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi, KLIVE = [], KRAF = null;
+  function flowKeys(old, root) {
+    var r = SA.ui && SA.ui.activeRunner, dur = (r && r.tweenDur ? r.tweenDur() : 0) || (SA.flow && SA.flow.stepDur ? SA.flow.stepDur() : 0);
+    if (!dur || reducedMotion() || !window.requestAnimationFrame) return;
+    var map = {}; old.querySelectorAll('[data-flow]').forEach(function (e) { map[e.getAttribute('data-flow')] = e; });
+    Promise.resolve().then(function () {
+      if (!root.isConnected) return;
+      root.querySelectorAll('[data-flow]').forEach(function (e) {
+        var o = map[e.getAttribute('data-flow')], tag = e.tagName.toLowerCase(); if (!o || o.tagName.toLowerCase() !== tag || !GEOK[tag]) return;
+        GEOK[tag].forEach(function (attr) { tweenK(o, e, attr, dur); });
+      });
+      if (KLIVE.length && !KRAF) KRAF = requestAnimationFrame(kloop);
+    });
+  }
+  function tweenK(o, e, attr, dur) {
+    var from = o.getAttribute(attr), to = e.getAttribute(attr);
+    if (from == null || to == null || from === to) return;
+    var fa = from.match(NUMK), ta = to.match(NUMK);
+    if (!fa || !ta || fa.length !== ta.length || from.replace(NUMK, '#') !== to.replace(NUMK, '#')) return;
+    var f = fa.map(Number), tv = ta.map(Number), tpl = to.split(NUMK);
+    e.setAttribute(attr, from); KLIVE.push({ el: e, attr: attr, f: f, t: tv, tpl: tpl, to: to, t0: nowS() * 1000, dur: dur });
+  }
+  function kloop() {
+    KRAF = null; var t = nowS() * 1000, keep = [];
+    KLIVE.forEach(function (k) {
+      if (!k.el.isConnected) return;
+      var u = Math.min(1, (t - k.t0) / k.dur);
+      if (u >= 1) { k.el.setAttribute(k.attr, k.to); return; }
+      var w = 1 - Math.pow(1 - u, 3), s = k.tpl[0];
+      for (var i = 0; i < k.f.length; i++) s += (+(k.f[i] + (k.t[i] - k.f[i]) * w).toFixed(2)) + k.tpl[i + 1];
+      k.el.setAttribute(k.attr, s); keep.push(k);
+    });
+    KLIVE = keep; if (KLIVE.length) KRAF = requestAnimationFrame(kloop);
+  }
+
   function marker(parent, shape, cx, cy, s, fill, stroke) {
     var a = { fill: fill, stroke: stroke || 'none', 'stroke-width': stroke ? 1.5 : null };
     if (shape === 'circle') { a.cx = cx; a.cy = cy; a.r = s * 0.55; return svg('circle', a, parent); }
@@ -196,5 +239,5 @@ SA.plot = (function () {
     var e = svg('text', a, parent); e.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : txt; return e;
   }
 
-  return { animating: function () { return LIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
+  return { animating: function () { return LIVE.length + KLIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
 })();

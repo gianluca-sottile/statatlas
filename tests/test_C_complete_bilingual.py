@@ -74,7 +74,9 @@ def run(width):
             check(actual['n']==3 and actual['challengeItems']==3, f'Missing Challenges {lab}')
             check(actual['correct'] and actual['q'], f'Challenge content/order mismatch {lab}')
             if i<25 and lab != 'penalizzata':
-                check(actual['speed'] == '25', f'Invalid speed default {lab}: {actual["speed"]}')
+                # 2.2: velocità iniziale 15 (≈10 passi/s, come Simul2000); 8 (≈4,7 campioni/s) nei lab di regressione
+                expected = '8' if lab in ('regressione', 'regressione-lp', 'glm', 'quantilica', 'segmentata') else '15'
+                check(actual['speed'] == expected, f'Invalid speed default {lab}: {actual["speed"]}')
             page.locator('[data-ux-action="challenges"]').click()
             cards=page.locator('.challenge-card')
             for j in range(3):

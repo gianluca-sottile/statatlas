@@ -72,11 +72,11 @@
     S.fits.slice(0, -1).forEach(function (b) { P.curve(F, seg(b), 0, 10, { stroke: t.accent, 'stroke-width': 1, 'stroke-opacity': 0.22 }, 120); });
     P.dots(g, S.x.map(function (x, i) { return [F.x(x), F.y(ys[i])]; }), 2.6, t.ink, 0.5);
     P.curve(F, mean, 0, 10, { stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' }, 200);
-    P.curve(F, function (x) { return a.lin.beta[0] + a.lin.beta[1] * x; }, 0, 10, { stroke: t.c1, 'stroke-width': 2, 'stroke-dasharray': '10 4' });
-    P.curve(F, seg([a.beta[0], a.beta[1], a.beta[2], a.psi]), 0, 10, { stroke: t.accent, 'stroke-width': 3 }, 200);
+    P.curve(F, function (x) { return a.lin.beta[0] + a.lin.beta[1] * x; }, 0, 10, { stroke: t.c1, 'stroke-width': 2, 'stroke-dasharray': '10 4', 'data-flow': 'lin' });
+    P.curve(F, seg([a.beta[0], a.beta[1], a.beta[2], a.psi]), 0, 10, { stroke: t.accent, 'stroke-width': 3, 'data-flow': 'seg' }, 200);
     if (S.delta !== 0) P.svg('line', { x1: F.x(S.psi), x2: F.x(S.psi), y1: F.m.t, y2: F.y(F.y.domain[0]), stroke: t.ink, 'stroke-dasharray': '2 3' }, g);
-    P.svg('line', { x1: F.x(a.psi), x2: F.x(a.psi), y1: F.m.t, y2: F.y(F.y.domain[0]), stroke: t.accent, 'stroke-dasharray': '5 3' }, g);
-    P.text(g, F.x(a.psi) + 5, F.m.t + 12, 'ψ̂ = ' + SA.fmt(a.psi, 2), { fill: t.accent, 'font-size': 12, 'font-weight': 700 });
+    P.svg('line', { x1: F.x(a.psi), x2: F.x(a.psi), y1: F.m.t, y2: F.y(F.y.domain[0]), stroke: t.accent, 'stroke-dasharray': '5 3', 'data-flow': 'psi' }, g);
+    P.text(g, F.x(a.psi) + 5, F.m.t + 12, 'ψ̂ = ' + SA.fmt(a.psi, 2), { fill: t.accent, 'font-size': 12, 'font-weight': 700, 'data-flow': 'psi-t' });
   }
   function drawProfile() {
     var P = SA.plot, a = S.cur, dev = Array.prototype.map.call(a.rss, function (r) { return S.n * Math.log(r / a.rssMin); }), top = 14;
@@ -202,6 +202,7 @@
         el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [40, 80, 150, 300].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
         el('label.field', el('span', 'Campioni B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
+    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 

@@ -55,7 +55,7 @@
   var el, S; // stato
 
   function newState(prev) {
-    var s = { model: 'normal', nIdx: 1, M: 1000, seed: 2026, speed: 25, prediction: null };
+    var s = { model: 'normal', nIdx: 1, M: 1000, seed: 2026, speed: 15, prediction: null };
     if (prev) ['model', 'nIdx', 'M', 'seed', 'speed', 'prediction'].forEach(function (k) { s[k] = prev[k]; });
     s.n = N_VALUES[s.nIdx];
     s.rng = new SA.RRNG(s.seed);
@@ -124,8 +124,8 @@
     P.svg('line', { x1: f.x(X0), x2: f.x(X1), y1: estY, y2: estY, stroke: t.rule }, g);
     MODELS[S.model].est.forEach(function (e) {
       var v = S.last.vals[e], c = t[EST[e].col], cx = f.x(Math.max(X0, Math.min(X1, v)));
-      P.svg('line', { x1: cx, x2: cx, y1: bandTop, y2: estY, stroke: c, 'stroke-width': 1.6, 'stroke-dasharray': EST[e].dash }, g);
-      P.marker(g, EST[e].shape, cx, estY, 12, c, t.card);
+      P.svg('line', { x1: cx, x2: cx, y1: bandTop, y2: estY, stroke: c, 'stroke-width': 1.6, 'stroke-dasharray': EST[e].dash, 'data-flow': 'est-' + e }, g);
+      P.marker(g, EST[e].shape, cx, estY, 12, c, t.card).setAttribute('data-flow', 'mk-' + e);
     });
   }
 
@@ -421,6 +421,7 @@
     var batch = SA.ui.speedBatch(S, now); S.frame++;
     if (batch > 0) {
       for (var i = 0; i < batch; i++) if (!replicate()) break;
+      if (SA.flow) SA.flow.mark(SA.flow.duration(SA.ui.speedRate(S.speed))); // l'ultima stima scivola (motore di Simul2000)
       render(false);
     }
     if (S.k >= S.M) { setRunning(false); return; }
@@ -462,7 +463,7 @@
     var seedIn = el('input', { type: 'number', value: S.seed, min: 1, max: 99999, step: 1, 'aria-label': 'Seed', onchange: function () { reset({ seed: Math.max(1, Math.floor(+this.value || 1)) }); } });
     var speedControl = SA.ui.speedSlider(S.speed, function (v) { S.speed = v; });
     playBtn = SA.ui.button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { cancelFinish(); setRunning(!S.running); } });
-    var stepBtn = SA.ui.button('', { icon: 'step', cls: 'btn-icon', aria: 'Un campione alla volta', title: 'Un campione (→)', onclick: function () { cancelFinish(); setRunning(false); replicate(); render(true); } });
+    var stepBtn = SA.ui.button('', { icon: 'step', cls: 'btn-icon', aria: 'Un campione alla volta', title: 'Un campione (→)', onclick: function () { cancelFinish(); setRunning(false); replicate(); if (SA.flow) SA.flow.mark(SA.flow.duration(1)); render(true); } });
     var allBtn = SA.ui.button('', { icon: 'fast', cls: 'btn-icon', aria: 'Completa tutte le repliche', title: 'Completa tutte le repliche', onclick: runAll });
     var resetBtn = SA.ui.button('', { icon: 'reset', cls: 'btn-icon', aria: 'Ricomincia', title: 'Ricomincia con lo stesso seed', onclick: function () { reset(); } });
     progress = el('i');
@@ -495,7 +496,7 @@
   function onKey(e) {
     if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return;
     if (e.code === 'Space') { e.preventDefault(); setRunning(!S.running); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); setRunning(false); replicate(); render(true); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setRunning(false); replicate(); if (SA.flow) SA.flow.mark(SA.flow.duration(1)); render(true); }
   }
 
   function exportCSV() {
@@ -553,7 +554,7 @@
     mount: function (page, info) {
       el = SA.ui.el;
       S = newState(S);
-      S.speed = 25; // ogni nuova apertura comincia con la stessa velocita' degli altri laboratori
+      S.speed = 15; // ogni nuova apertura comincia con la stessa velocita' degli altri laboratori
       if (SA.challenges) SA.challenges.traces.stimatori = {steps:0};
       var theoryBtn = SA.ui.button('Approfondisci', { icon: 'book', onclick: function () { SA.ui.openDrawer('Stimatori di posizione', THEORY); } });
       page.appendChild(el('header.lab-head',

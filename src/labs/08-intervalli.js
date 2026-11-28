@@ -122,8 +122,9 @@
     var cl = function (v) { return f.x(Math.max(f.x.domain[0], Math.min(f.x.domain[1], v))); };
     for (var i = from; i < S.k; i++) {
       var y = f.H - f.m.b - 8 - (S.k - 1 - i) * rowH, ok = th >= S.lo[i] && th <= S.hi[i], c = ok ? t.c1 : t.c2;
-      P.svg('line', { x1: cl(S.lo[i]), x2: cl(S.hi[i]), y1: y, y2: y, stroke: c, 'stroke-width': ok ? 2.2 : 2.6, 'stroke-dasharray': ok ? null : '5 3', 'stroke-linecap': 'round' }, g);
-      if (!ok) P.marker(g, 'diamond', cl((S.lo[i] + S.hi[i]) / 2), y, 9, t.c2);
+      // ogni intervallo ha la sua chiave: all'arrivo di uno nuovo i precedenti scorrono in alto di una riga
+      P.svg('line', { x1: cl(S.lo[i]), x2: cl(S.hi[i]), y1: y, y2: y, stroke: c, 'stroke-width': ok ? 2.2 : 2.6, 'stroke-dasharray': ok ? null : '5 3', 'stroke-linecap': 'round', 'data-flow': 'ci' + i }, g);
+      if (!ok) P.marker(g, 'diamond', cl((S.lo[i] + S.hi[i]) / 2), y, 9, t.c2).setAttribute('data-flow', 'cim' + i);
       if (S.hi[i] - S.lo[i] < 1e-12) P.svg('circle', { cx: cl(S.lo[i]), cy: y, r: 3, fill: t.c2 }, g);
     }
     if (!S.k) P.text(g, 360, 150, 'Premi ▶: ogni passo è un nuovo campione e un nuovo intervallo', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });

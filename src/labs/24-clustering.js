@@ -73,8 +73,8 @@
     for (var j = 0; j < S.K; j++) {
       P.svg('path', { d: P.path(r.trail.map(function (C) { return [FA.x(C[j][0]), FA.y(C[j][1])]; })), fill: 'none', stroke: cc[j % cc.length], 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }, g);
       var cx = FA.x(r.C[j][0]), cy = FA.y(r.C[j][1]);
-      P.svg('path', { d: 'M' + (cx - 9) + ',' + (cy - 9) + 'L' + (cx + 9) + ',' + (cy + 9) + 'M' + (cx - 9) + ',' + (cy + 9) + 'L' + (cx + 9) + ',' + (cy - 9), stroke: t.ink, 'stroke-width': 5 }, g);
-      P.svg('path', { d: 'M' + (cx - 8) + ',' + (cy - 8) + 'L' + (cx + 8) + ',' + (cy + 8) + 'M' + (cx - 8) + ',' + (cy + 8) + 'L' + (cx + 8) + ',' + (cy - 8), stroke: cc[j % cc.length], 'stroke-width': 3 }, g);
+      P.svg('path', { d: 'M' + (cx - 9) + ',' + (cy - 9) + 'L' + (cx + 9) + ',' + (cy + 9) + 'M' + (cx - 9) + ',' + (cy + 9) + 'L' + (cx + 9) + ',' + (cy - 9), stroke: t.ink, 'stroke-width': 5, 'data-flow': 'cb' + j }, g);
+      P.svg('path', { d: 'M' + (cx - 8) + ',' + (cy - 8) + 'L' + (cx + 8) + ',' + (cy + 8) + 'M' + (cx - 8) + ',' + (cy + 8) + 'L' + (cx + 8) + ',' + (cy - 8), stroke: cc[j % cc.length], 'stroke-width': 3, 'data-flow': 'cf' + j }, g);
       if (S.init === 'manual') P.svg('circle', { cx: FA.x(r.C0[j][0]), cy: FA.y(r.C0[j][1]), r: 9, fill: t.card, stroke: cc[j % cc.length], 'stroke-width': 3, style: 'cursor:grab', 'data-c': j }, g);
     }
     var ph = r.done ? 'convergenza dopo ' + r.iter + ' iterazioni' : 'iterazione ' + (r.iter + 1) + ' · prossimo passo: ' + (r.phase === 'assign' ? 'assegnazione' : 'aggiornamento dei centri');

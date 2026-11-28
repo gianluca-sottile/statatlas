@@ -86,5 +86,9 @@ SA.flow = (function () {
   }
   /* durata della scivolata dell'ultimo campione, come in Simul2000: dur = min(600, 900/velocità·1,6) ms */
   function duration(perSecond) { return reduced() ? 0 : Math.min(600, 900 / Math.max(1, perSecond) * 1.6); }
-  return { canvas: canvas, fit: fit, axes: axes, layer: layer, scene: scene, ease: ease, now: now, duration: duration, reduced: reduced, niceStep: niceStep };
+  /* per i laboratori con un proprio ciclo di animazione: segnala che è appena avvenuto un passo */
+  var mk = { t: 0, dur: 0 };
+  function mark(d) { mk = { t: now(), dur: d }; }
+  function stepDur() { return now() - mk.t < 80 ? mk.dur : 0; }
+  return { mark: mark, stepDur: stepDur, canvas: canvas, fit: fit, axes: axes, layer: layer, scene: scene, ease: ease, now: now, duration: duration, reduced: reduced, niceStep: niceStep };
 })();

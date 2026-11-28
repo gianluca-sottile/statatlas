@@ -261,12 +261,12 @@ SA.ui = (function () {
     sec.body = body; return sec;
   }
 
-  /* Velocita uniforme 0..100: default 25 in tutti gli esperimenti animati.
+  /* Velocita uniforme 0..100: default 15 (circa 10 passi al secondo, come Simul2000) in tutti gli esperimenti animati.
    * Il numero e' una posizione di controllo (non un moltiplicatore del tempo):
    * 0 = 2 passi/s, 25 = 30 passi/s, 100 = 1200 passi/s nominali.
    * Interpolazione esponenziale continua, con un budget per frame per non
    * bloccare il thread UI. Dati, seed e ordine delle repliche non cambiano. */
-  var SPEED_DEFAULT = 25;
+  var SPEED_DEFAULT = 15;
   function speedRate(value) {
     var v = Math.max(0, Math.min(100, isFinite(+value) ? +value : SPEED_DEFAULT));
     return v <= 25 ? 2 * Math.pow(15, v / 25) : 30 * Math.pow(40, (v - 25) / 75);
@@ -301,7 +301,14 @@ SA.ui = (function () {
     // from the same seed without serialising implementation-private RNG state.
     var experimentSteps = 0;
     var bar = el('i');
-    function advance() { if (o.done()) return false; experimentSteps++; return o.step(); }
+    function advance() { if (o.done()) return false; experimentSteps++; var ok = o.step(); if (ok !== false && !r.task) r.lastStepAt = now_(); return ok; }
+    /* durata della scivolata degli elementi «data-flow» dopo un passo (motore di Simul2000): legata alla velocità;
+     * zero con «Completa», a simulazione ferma (salvo subito dopo «un passo») e con prefers-reduced-motion */
+    r.tweenDur = function () {
+      if (r.task || !SA.flow) return 0;
+      if (r.running) return SA.flow.duration(speedRate(r.speed));
+      return r.lastStepAt && now_() - r.lastStepAt < 80 ? SA.flow.duration(1) : 0;
+    };
     r.playBtn = button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { r.set(!r.running); } });
     function label() {
       r.playBtn.innerHTML = ''; r.playBtn.appendChild(icon(r.running ? 'pause' : 'play'));

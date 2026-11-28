@@ -27,4 +27,4 @@ assert.strictEqual(speedBatch(p, 201),2,'no large backlog from long frame');
 p.lastTick=null;
 p.speedCredit=0;
 assert.strictEqual(speedBatch(p, 2000),1,'restarted animation has one prompt step');
-console.log('PASS speed 0-100, 25 default, monotone mapping, fractional scheduling, cap and reset');
+console.log('PASS speed 0-100, 15 default, monotone mapping, fractional scheduling, cap and reset');

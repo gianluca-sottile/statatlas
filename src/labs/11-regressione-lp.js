@@ -88,9 +88,9 @@
     var y = S.last.y, out = 0;
     for (var i = 0; i < S.n; i++) {
       if (y[i] < yl[0] || y[i] > yl[1]) { out++; P.svg('path', { d: 'M' + F.x(S.x[i]) + ',' + (y[i] > yl[1] ? F.m.t + 2 : F.y(yl[0]) - 2) + 'l-4,' + (y[i] > yl[1] ? 7 : -7) + 'h8z', fill: t.accent }, g); continue; }
-      P.svg('circle', { cx: F.x(S.x[i]), cy: F.y(y[i]), r: 3.4, fill: t.ink, 'fill-opacity': 0.55 }, g);
+      P.svg('circle', { cx: F.x(S.x[i]), cy: F.y(y[i]), r: 3.4, fill: t.ink, 'fill-opacity': 0.55, 'data-flow': 'pt' + i }, g);
     }
-    METH.forEach(function (m) { var c = S.last.fits[m.key]; P.curve(F, function (x) { return c[0] + c[1] * x; }, 0, 10, { stroke: t[m.col], 'stroke-dasharray': m.dash, 'stroke-width': 2.2 }); });
+    METH.forEach(function (m) { var c = S.last.fits[m.key]; P.curve(F, function (x) { return c[0] + c[1] * x; }, 0, 10, { stroke: t[m.col], 'stroke-dasharray': m.dash, 'stroke-width': 2.2, 'data-flow': 'fit-' + m.key }); });
     if (out) P.text(g, F.W - F.m.r, F.m.t + 12, out + ' punti fuori scala (triangoli)', { 'text-anchor': 'end', fill: t.accent, 'font-size': 11.5 });
   }
   function drawSlopes() {
@@ -211,6 +211,7 @@
         el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 20, 30, 50, 100].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
         el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 1000, 3000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
+    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
     run.controls('Un campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 

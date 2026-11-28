@@ -102,11 +102,11 @@
     var t = F.t, g = F.g, w = (F.x(1) - F.x(0)) * 0.5, pts = [];
     for (var j = 0; j < p; j++) {
       var q = L[j] / tot; cum += q; pts.push([F.x(j + 1), F.y(cum)]);
-      P.svg('rect', { x: F.x(j + 1) - w / 2, width: w, y: F.y(q), height: F.y(0) - F.y(q), fill: j < S.k ? t.accent : t.rule_2, 'fill-opacity': 0.75 }, g);
+      P.svg('rect', { x: F.x(j + 1) - w / 2, width: w, y: F.y(q), height: F.y(0) - F.y(q), fill: j < S.k ? t.accent : t.rule_2, 'fill-opacity': 0.75, 'data-flow': 'sc' + j }, g);
       P.marker(g, 'diamond', F.x(j + 1), F.y(S.popPVE[j]), 10, t.c_theory);
       P.text(g, F.x(j + 1), F.y(q) - 6, SA.fmt(100 * q, 0) + '%', { 'text-anchor': 'middle', fill: t.ink_2, 'font-size': 11 });
     }
-    P.svg('path', { d: P.path(pts), fill: 'none', stroke: t.c1, 'stroke-width': 2.2 }, g);
+    P.svg('path', { d: P.path(pts), fill: 'none', stroke: t.c1, 'stroke-width': 2.2, 'data-flow': 'cum' }, g);
     pts.forEach(function (q) { P.marker(g, 'circle', q[0], q[1], 8, t.c1); });
   }
   function drawBiplot() {

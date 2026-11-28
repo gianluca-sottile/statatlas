@@ -63,10 +63,10 @@
     var t = f.t, g = f.g; f.root.style.touchAction = 'none'; f.root.style.cursor = 'crosshair';
     TAUS.concat(TAUS.indexOf(S.tau) < 0 ? [S.tau] : []).forEach(function (tau) {
       var c = F[tau], sel = Math.abs(tau - S.tau) < 1e-9, col = sel ? t.accent : t[TCOL[tau] || 'c4'];
-      P.curve(f, function (x) { return c.b0 + c.b1 * x; }, -0.3, 10.3, { stroke: col, 'stroke-width': sel ? 3 : 1.6, 'stroke-dasharray': sel ? null : (TDASH[tau] || '4 3'), 'stroke-opacity': sel ? 1 : 0.85 });
+      P.curve(f, function (x) { return c.b0 + c.b1 * x; }, -0.3, 10.3, { stroke: col, 'stroke-width': sel ? 3 : 1.6, 'stroke-dasharray': sel ? null : (TDASH[tau] || '4 3'), 'stroke-opacity': sel ? 1 : 0.85, 'data-flow': 'q' + tau });
       P.text(g, f.x(10.3) - 4, f.y(c.b0 + c.b1 * 10.3) - 5, 'τ = ' + SA.fmt(tau, 2).replace(/0+$/, '').replace(/,$/, ''), { 'text-anchor': 'end', fill: col, 'font-size': 12, 'font-weight': sel ? 700 : 500 });
     });
-    P.curve(f, function (x) { return F.ols.b0 + F.ols.b1 * x; }, -0.3, 10.3, { stroke: t.c1, 'stroke-width': 2, 'stroke-dasharray': '10 4' });
+    P.curve(f, function (x) { return F.ols.b0 + F.ols.b1 * x; }, -0.3, 10.3, { stroke: t.c1, 'stroke-width': 2, 'stroke-dasharray': '10 4', 'data-flow': 'ols' });
     var sel = F[S.tau];
     S.pts.forEach(function (p, i) {
       var r = p[1] - sel.b0 - sel.b1 * p[0], on = Math.abs(r) < 1e-7;
@@ -203,6 +203,7 @@
         el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 500, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       SA.ui.button('Aggiungi un valore anomalo', { onclick: function () { run.stop(); S.pts.push([9.5, -1.5]); S.manual = true; refresh(); } }));
+    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 

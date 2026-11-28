@@ -303,6 +303,7 @@
         el('label.field', el('span', 'Campioni B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [200, 1000, 5000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       SA.ui.button('Aggiungi un valore anomalo', { onclick: function () { run.stop(); S.pts.push([9.8, S.b0 + S.b1 * 9.8 - 5 * S.sigma]); S.manual = true; refresh(); } }));
+    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 

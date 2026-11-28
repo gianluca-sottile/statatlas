@@ -72,7 +72,7 @@
       P.svg('circle', { cx: f.x(S.x[i]), cy: f.y(S.last.y[i] + jit), r: 3.4, fill: t.ink, 'fill-opacity': 0.5 }, g);
     }
     var fit = S.last.fit;
-    if (fit) P.curve(f, function (x) { return F().mu(fit.b0 + fit.b1 * x); }, -2.2, 2.2, { stroke: t.c1, 'stroke-width': 2.4 });
+    if (fit) P.curve(f, function (x) { return F().mu(fit.b0 + fit.b1 * x); }, -2.2, 2.2, { stroke: t.c1, 'stroke-width': 2.4, 'data-flow': 'fit' });
     else P.text(g, f.W - f.m.r, f.m.t + 12, 'Separazione: la stima di massima verosimiglianza non esiste (finita)', { 'text-anchor': 'end', fill: t.accent, 'font-size': 12, 'font-weight': 600 });
   }
   function drawEst() {
@@ -182,6 +182,7 @@
         el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 20, 40, 100, 300].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
         el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 1000, 3000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
+    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
     run.controls('Un campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 
