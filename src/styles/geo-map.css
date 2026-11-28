@@ -139,3 +139,8 @@
 }
 .mo-pause { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
 .mo-pause .mo-row { margin-bottom: 6px; }
+.sp-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font: .86rem var(--sans); font-variant-numeric: tabular-nums; }
+.sp-tab th, .sp-tab td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; }
+.sp-tab th:first-child { text-align: left; color: var(--ink-3); font-weight: 600; }
+.sp-tab tr:first-child th { color: var(--ink-2); font-weight: 700; }
+.sp-tab td.best { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }

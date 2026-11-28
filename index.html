@@ -1420,6 +1420,11 @@ html{scrollbar-gutter:stable}
 }
 .mo-pause { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
 .mo-pause .mo-row { margin-bottom: 6px; }
+.sp-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font: .86rem var(--sans); font-variant-numeric: tabular-nums; }
+.sp-tab th, .sp-tab td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; }
+.sp-tab th:first-child { text-align: left; color: var(--ink-3); font-weight: 600; }
+.sp-tab tr:first-child th { color: var(--ink-2); font-weight: 700; }
+.sp-tab td.best { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
 
 </style>
 </head>
@@ -1435,7 +1440,7 @@ html{scrollbar-gutter:stable}
 </div>
 <noscript><p style="padding:2rem">StatAtlas richiede JavaScript attivo.</p></noscript>
 <script>
-window.SA = window.SA || {}; window.SA.buildId = '11906b2d6cef0011282c2f4fa2dce27bb452717b794b4c9d3ebb123a945c96bf';
+window.SA = window.SA || {}; window.SA.buildId = 'b5c8f7c76705fdad4fe0c15ffc44f205c119650bd61da4410897c8f7d5e4f963';
 /* core/rng.js */
 /* StatAtlas · core/rng.js
  * Generatore Mersenne-Twister compatibile con R (RNGkind predefinito:
@@ -22033,7 +22038,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     s.inc = inc; s.A = fit('A', H, inc); s.B = fit(s.modelB, H, inc);
     s.resA = H.y.map(function (v, i) { return v - predict(s.A, 'A', H, [i])[0]; }); s.resB = H.y.map(function (v, i) { return v - predict(s.B, s.modelB, H, [i])[0]; });
     var Wf = H.Wk.W; s.moranA = SA.spatialAreal.moran(s.resA, Wf).I; s.moranB = SA.spatialAreal.moran(s.resB, Wf).I;
-    s.cv = null; s.sp = null; s.dataKey = s.n + '|' + s.seed + '|' + s.excluded.join(','); return s;
+    s.cv = null; s.sp = null; if (s.color === 'resSEM') s.color = 'resA'; s.dataKey = s.n + '|' + s.seed + '|' + s.excluded.join(','); return s;
   }
   /* validazione incrociata a 5 gruppi: casuale contro blocchi geografici (5 fasce est–ovest con lo stesso numero di case) */
   function crossVal() {
@@ -22049,6 +22054,10 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var pr = SA.spatialRegression.profiles(H.Wk.W, X, H.y, grid), n = H.y.length;
     var aic = function (ll, k) { return -2 * ll + 2 * k; };
     S.sp = { ols: pr.ols, sar: pr.sar, sem: pr.sem, aic: { ols: aic(pr.ols.logLik, 3), sar: aic(pr.sar.logLik, 4), sem: aic(pr.sem.logLik, 4) }, n: n };
+    S.sp.imp = SA.spatialRegression.impacts(H.Wk.W, pr.sar.rho, pr.sar.beta[1]); // SAR: effetto diretto, di ricaduta e totale della superficie
+    var W = H.Wk.W, mor = function (v) { return SA.spatialAreal.moran(v, W).I; };
+    S.sp.moran = { ols: mor(pr.ols.residual), sar: mor(pr.sar.residual), sem: mor(pr.sem.innovation) };
+    var best = ['ols', 'sar', 'sem'].reduce(function (a, k) { return S.sp.aic[k] < S.sp.aic[a] ? k : a; }, 'ols'); S.sp.best = best;
   }
 
   /* ---------- disegno ---------- */
@@ -22057,6 +22066,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var P = SA.plot, H = S.H; while (gH.firstChild) gH.removeChild(gH.firstChild);
     var vals, col, title;
     if (S.color === 'prezzo') { var lo = K.quantile(H.y, 0.05), hi = K.quantile(H.y, 0.95); col = function (i) { return K.seqColor(H.y[i], lo, hi); }; title = t('Prezzo simulato (migliaia di €)', 'Simulated price (thousand €)'); vals = [0, 1, 2, 3, 4].map(function (k) { return ['var(--geo-q' + k + ')', fmt(lo + (hi - lo) * k / 5, 0) + '–' + fmt(lo + (hi - lo) * (k + 1) / 5, 0)]; }); }
+    else if (S.color === 'resSEM' && S.sp) { var Rs = S.sp.sem.innovation, ms = 2 * K.sd(S.resA); col = function (i) { return K.divColor(Rs[i], ms); }; title = t('Innovazioni del SEM: ciò che resta dopo aver tolto la dipendenza tra vicini', 'SEM innovations: what is left after removing dependence between neighbours'); vals = [0, 1, 2, 3, 4].map(function (k) { return ['var(--geo-d' + k + ')', fmt(-ms + 2 * ms * k / 5, 0) + '…' + fmt(-ms + 2 * ms * (k + 1) / 5, 0)]; }); }
     else { var R = S.color === 'resA' ? S.resA : S.resB, m = 2 * K.sd(S.resA); col = function (i) { return K.divColor(R[i], m); }; title = (S.color === 'resA' ? t('Residui del modello A (solo superficie)', 'Residuals of model A (floor area only)') : t('Residui del modello B', 'Residuals of model B')) + t(': rosso = costa più del previsto', ': red = costs more than predicted'); vals = [0, 1, 2, 3, 4].map(function (k) { return ['var(--geo-d' + k + ')', fmt(-m + 2 * m * k / 5, 0) + '…' + fmt(-m + 2 * m * (k + 1) / 5, 0)]; }); }
     H.houses.forEach(function (h, i) { var sel = i === S.selected, ex = S.excluded.indexOf(i) >= 0; P.svg('circle', { cx: map.tx(h.p[0]), cy: map.ty(h.p[1]), r: sel ? 9 : S.showWhere ? 6.5 : 5, class: 'gpt' + (sel ? ' sel' : ''), style: sel ? null : 'fill:' + col(i) + ';stroke:var(--ink-2)', 'fill-opacity': ex ? 0.25 : 1 }, gH); });
     if (S.selected != null && S.level !== 'esplora') H.Wk.nb[S.selected].forEach(function (j) { var a = H.houses[S.selected].p, b = H.houses[j].p; P.svg('line', { x1: map.tx(a[0]), y1: map.ty(a[1]), x2: map.tx(b[0]), y2: map.ty(b[1]), class: 'gpair faint' }, gH); });
@@ -22111,8 +22121,34 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     if (S.level === 'approfondisci') h += '<p>' + t('SAR (ritardo spaziale della risposta, (I − ρW)y = Xβ + ε) e SEM (errore spaziale, y = Xβ + (I − λW)⁻¹ε) sono modelli diversi con ipotesi diverse; qui i dati vengono da un SEM più un effetto della posizione omesso, che un W di 6 vicini assorbe solo in parte. Nel SAR β non è un effetto marginale: gli impatti passano per (I − ρW)⁻¹.', 'SAR ((I − ρW)y = Xβ + ε) and SEM (y = Xβ + (I − λW)⁻¹ε) are different models with different assumptions; here data come from a SEM plus an omitted location effect, which a 6-neighbour W absorbs only partly. In SAR β is not a marginal effect: impacts go through (I − ρW)⁻¹.') + '</p>';
     nodes.interp.innerHTML = h;
   }
-  function applyLevel() { nodes.comp.classList.toggle('mo-hidden', S.level === 'esplora'); nodes.adv.classList.toggle('mo-hidden', S.level !== 'approfondisci'); nodes.colorBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.color)); b.hidden = b.dataset.v === 'resB' && S.level === 'esplora'; }); }
-  function draw() { applyLevel(); drawMap(); renderScatter(); renderUnit(); renderSummary(); renderTable(); renderCv(); interpretation(); }
+  function renderSp() {
+    var box = nodes.spOut; box.innerHTML = ''; var sp = S.sp;
+    nodes.llfig.classList.toggle('mo-hidden', S.level !== 'approfondisci');
+    if (!sp) { box.appendChild(el('p.muted', { style: 'margin:6px 0 0' }, t('Nessuna stima ancora.', 'No estimate yet.'))); nodes.llplot.innerHTML = ''; nodes.llplot.appendChild(el('p.muted', t('Premi «Stima SAR e SEM»: qui vedrai per quale valore di λ (SEM) e ρ (SAR) i dati sono più verosimili.', 'Press “Estimate SAR and SEM”: here you will see which λ (SEM) and ρ (SAR) make the data most likely.'))); return; }
+    var name = { ols: 'OLS', sar: 'SAR', sem: 'SEM' };
+    var rows = [['', 'OLS', 'SEM', 'SAR'],
+      [t('pendenza superficie', 'area slope'), fmt(sp.ols.beta[1], 2), fmt(sp.sem.beta[1], 2), fmt(sp.sar.beta[1], 2)],
+      [t('dipendenza', 'dependence'), '—', 'λ = ' + fmt(sp.sem.rho, 2), 'ρ = ' + fmt(sp.sar.rho, 2)],
+      [t('Moran dei residui', 'residual Moran'), fmt(sp.moran.ols, 2), fmt(sp.moran.sem, 2), fmt(sp.moran.sar, 2)],
+      ['AIC', fmt(sp.aic.ols, 1), fmt(sp.aic.sem, 1), fmt(sp.aic.sar, 1)]];
+    box.append(el('table.sp-tab', rows.map(function (r, i) { return el('tr', r.map(function (c, j) { return el(i === 0 || j === 0 ? 'th' : 'td', { class: i > 0 && j > 0 && ['ols', 'sem', 'sar'][j - 1] === sp.best ? 'best' : null }, c); })); })),
+      el('p', { style: 'margin:8px 0 0;font-size:.88rem' }, t('Come leggerla. ', 'How to read it. ') + t('AIC più basso = modello preferito dai dati (qui ' + name[sp.best] + '). Il SEM riduce il Moran dei residui da ' + fmt(sp.moran.ols, 2) + ' a ' + fmt(sp.moran.sem, 2) + ': la parte di prezzo condivisa tra vicini viene spiegata dal modello (sulla mappa: «Innovazioni SEM»). La pendenza vera è ' + fmt(TRUE.bs, 1) + ': nessuno dei tre la recupera del tutto, perché l’effetto del centro manca comunque come covariata.', 'Lower AIC = model preferred by the data (here ' + name[sp.best] + '). SEM reduces residual Moran from ' + fmt(sp.moran.ols, 2) + ' to ' + fmt(sp.moran.sem, 2) + ': the price component shared by neighbours is explained by the model (map: “SEM innovations”). The true slope is ' + fmt(TRUE.bs, 1) + ': none recovers it fully, because the centre effect is still missing as a covariate.')),
+      el('p.muted', { style: 'margin:6px 0 0;font-size:.84rem' }, t('Nel SAR la pendenza ' + fmt(sp.sar.beta[1], 2) + ' non è l’effetto di un m² in più: aggiungendo un m² a tutte le case il prezzo sale di ' + fmt(sp.imp.total, 2) + ' (diretto ' + fmt(sp.imp.direct, 2) + ' + ricaduta sui vicini ' + fmt(sp.imp.indirect, 2) + ').', 'In SAR the slope ' + fmt(sp.sar.beta[1], 2) + ' is not the effect of one more m²: adding one m² to all houses raises price by ' + fmt(sp.imp.total, 2) + ' (direct ' + fmt(sp.imp.direct, 2) + ' + spillover ' + fmt(sp.imp.indirect, 2) + ').')));
+    var P = SA.plot, tr1 = sp.sem.trace, tr2 = sp.sar.trace, all = tr1.concat(tr2).map(function (q) { return q.ll; }), mx = Math.max.apply(null, all), lo = mx - 40;
+    var F = P.frame(nodes.llplot, { W: 560, H: 320, x: [-0.85, 0.85], y: [Math.floor(lo), Math.ceil(mx + 3)], xlabel: t('intensità della dipendenza tra vicini (λ per SEM, ρ per SAR)', 'strength of dependence between neighbours (λ for SEM, ρ for SAR)'), ylabel: t('log-verosimiglianza', 'log-likelihood'), label: t('Profili di verosimiglianza di SAR e SEM', 'SAR and SEM likelihood profiles') }), th = F.t, g = F.g;
+    [[tr1, th.accent, 'SEM', sp.sem.rho], [tr2, th.c1, 'SAR', sp.sar.rho]].forEach(function (c, k) {
+      var d = ''; c[0].forEach(function (q) { if (q.ll >= lo) d += (d ? 'L' : 'M') + F.x(q.rho) + ',' + F.y(q.ll); });
+      P.svg('path', { d: d, fill: 'none', stroke: c[1], 'stroke-width': 2.6 }, g);
+      var best = c[0].reduce(function (a, q) { return q.ll > a.ll ? q : a; });
+      P.svg('line', { x1: F.x(best.rho), x2: F.x(best.rho), y1: F.y(best.ll), y2: F.y(Math.floor(lo)), stroke: c[1], 'stroke-dasharray': '4 3' }, g);
+      P.text(g, F.x(best.rho) + (k ? -6 : 6), F.y(best.ll) - 8, c[2] + ' ' + fmt(c[3], 2), { 'text-anchor': k ? 'end' : 'start', fill: c[1], 'font-size': 12, 'font-weight': 700 });
+    });
+    P.svg('line', { x1: F.x(0), x2: F.x(0), y1: F.m.t, y2: F.y(Math.floor(lo)), stroke: th.rule_2 }, g);
+    P.text(g, F.x(0) + 4, F.m.t + 12, t('0 = nessuna dipendenza (OLS)', '0 = no dependence (OLS)'), { fill: th.ink_3, 'font-size': 11 });
+    P.text(g, F.x(0.84), F.y(TRUE.lambda > 0 ? Math.floor(lo) : 0) - 8, t('λ vero = ', 'true λ = ') + fmt(TRUE.lambda, 1), { 'text-anchor': 'end', fill: th.c_theory, 'font-size': 11 });
+  }
+  function applyLevel() { nodes.comp.classList.toggle('mo-hidden', S.level === 'esplora'); nodes.adv.classList.toggle('mo-hidden', S.level !== 'approfondisci'); nodes.colorBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.color)); b.hidden = (b.dataset.v === 'resB' && S.level === 'esplora') || (b.dataset.v === 'resSEM' && !(S.sp && S.level === 'approfondisci')); }); }
+  function draw() { applyLevel(); drawMap(); renderScatter(); renderUnit(); renderSummary(); renderTable(); renderCv(); renderSp(); interpretation(); }
   function refresh() { lv.sync(); draw(); }
 
   function codeR() {
@@ -22175,7 +22211,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         K.predict('p31', t('Colorando la mappa con i residui del modello «solo superficie», i residui saranno…', 'Colouring the map with residuals of the “floor area only” model, residuals will be…'), [['raggruppati', t('raggruppati per zona', 'grouped by area')], ['sparsi', t('sparsi a caso', 'scattered at random')]], 'raggruppati', t('Raggruppati: i positivi vicino al centro, dove la posizione vale di più.', 'Grouped: positive near the centre, where location is worth more.')));
       var s2 = SA.ui.step('2', t('Esperimento', 'Experiment'), t('Grafico e mappa collegati', 'Linked plot and map'));
       lv = K.levels(function () { return S.level; }, function (v) { S.level = v; refresh(); K.note('regressione-spaziale', codeBox); }, { esplora: ['Retta superficie–prezzo e residui sulla mappa.', 'Area–price line and residuals on the map.'], comprendi: ['Modello con la posizione e validazione a blocchi.', 'Location model and block validation.'], approfondisci: ['SAR e SEM come modelli diversi.', 'SAR and SEM as different models.'] });
-      nodes.colorBtns = [['prezzo', t('Prezzo', 'Price')], ['resA', t('Residui A', 'Residuals A')], ['resB', t('Residui B', 'Residuals B')]].map(function (v) { return el('button', { type: 'button', 'data-v': v[0], onclick: function () { S.color = v[0]; draw(); K.note('regressione-spaziale', codeBox); } }, v[1]); });
+      nodes.colorBtns = [['prezzo', t('Prezzo', 'Price')], ['resA', t('Residui A', 'Residuals A')], ['resB', t('Residui B', 'Residuals B')], ['resSEM', t('Innovazioni SEM', 'SEM innovations')]].map(function (v) { return el('button', { type: 'button', 'data-v': v[0], onclick: function () { S.color = v[0]; draw(); K.note('regressione-spaziale', codeBox); } }, v[1]); });
       var mapBox = el('div.mo-map'); nodes.scatter = el('div');
       nodes.big = el('div.mo-big'); nodes.say = el('p.mo-say');
       nodes.unit = el('div'); nodes.exBtn = SA.ui.button(t('Escludi dall’adattamento', 'Exclude from the fit'), { onclick: function () { var i = S.selected; if (i == null) return; var k = S.excluded.indexOf(i); S.excluded = k >= 0 ? S.excluded.filter(function (q) { return q !== i; }) : S.excluded.concat([i]); var sel = S.selected; S = recompute(S); S.selected = sel; draw(); K.note('regressione-spaziale', codeBox); } });
@@ -22186,12 +22222,17 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       nodes.comp = el('div.mo-card.controls', el('h3', t('Modello B e validazione', 'Model B and validation')),
         K.select(t('Modello B: superficie +', 'Model B: floor area +'), [['B', t('coordinate (trend lineare)', 'coordinates (linear trend)')], ['Bd', t('distanza dal centro', 'distance to centre')]], S.modelB, function (v) { S.modelB = v; S.fitsB++; var sel = S.selected; S = recompute(S); S.selected = sel; draw(); K.note('regressione-spaziale', codeBox); }),
         SA.ui.button(t('Valida (5 gruppi casuali e 5 blocchi)', 'Validate (5 random folds and 5 blocks)'), { onclick: function () { crossVal(); S.cvDone = true; draw(); K.note('regressione-spaziale', codeBox); } }));
-      nodes.adv = el('div.mo-card.controls', el('h3', t('Modelli spaziali', 'Spatial models')), el('p.muted', { style: 'margin:0' }, t('W: 6 vicini più prossimi tra gli immobili, standardizzata per riga.', 'W: 6 nearest properties, row-standardised.')),
-        SA.ui.button(t('Stima SAR e SEM', 'Estimate SAR and SEM'), { onclick: function () { spatialModels(); S.spDone = true; draw(); K.note('regressione-spaziale', codeBox); } }));
+      nodes.spOut = el('div.sp-out', { 'aria-live': 'polite' });
+      nodes.adv = el('div.mo-card.controls', el('h3', t('Modelli spaziali', 'Spatial models')),
+        el('p', { style: 'margin:0;font-size:.9rem' }, t('Il clic stima, sugli stessi 120 immobili e con la sola superficie come covariata, due modelli che mettono la dipendenza tra case vicine dentro il modello:', 'The click estimates, on the same properties and with floor area only, two models that put dependence between neighbouring houses inside the model:')),
+        el('ul', { style: 'margin:4px 0 6px;padding-left:18px;font-size:.88rem' }, el('li', t('SEM: i vicini condividono una parte dell’errore (ciò che il modello non vede).', 'SEM: neighbours share part of the error (what the model does not see).')), el('li', t('SAR: il prezzo dei vicini entra direttamente nel prezzo della casa.', 'SAR: neighbours’ prices enter the house price directly.'))),
+        el('p.muted', { style: 'margin:0 0 6px;font-size:.82rem' }, t('Vicini: le 6 case più prossime, pesi standardizzati per riga. Stima di massima verosimiglianza.', 'Neighbours: the 6 nearest houses, row-standardised weights. Maximum likelihood.')),
+        SA.ui.button(t('Stima SAR e SEM', 'Estimate SAR and SEM'), { cls: 'btn-primary', onclick: function () { spatialModels(); S.spDone = true; if (S.color === 'prezzo' || S.color === 'resB') S.color = 'resSEM'; draw(); K.flash(nodes.spOut); if (nodes.spOut.scrollIntoView) nodes.spOut.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); K.note('regressione-spaziale', codeBox); } }), nodes.spOut);
       side.append(nodes.comp, nodes.adv);
       s2.body.append(lv.node, el('div.mo-views', { role: 'group', 'aria-label': t('Colore della mappa', 'Map colour') }, nodes.colorBtns), el('div.mo-stage.geo-lab', el('div', mapBox, el('div.fig', { style: 'margin-top:14px' }, el('div.fig-title', el('h3', t('Superficie e prezzo', 'Floor area and price')), el('div.legend', el('span.muted', t('clic su un punto: lo stesso immobile sulla mappa', 'click a point: the same property on the map')))), nodes.scatter)), side));
-      var s3 = SA.ui.step('3', t('Osserva e confronta', 'Observe and compare')); nodes.cvplot = el('div');
-      s3.body.append(el('div.fig', el('div.fig-title', el('h3', t('Validazione incrociata: casuale contro blocchi', 'Cross-validation: random versus blocks'))), nodes.cvplot));
+      var s3 = SA.ui.step('3', t('Osserva e confronta', 'Observe and compare')); nodes.cvplot = el('div'); nodes.llplot = el('div');
+      nodes.llfig = el('div.fig', { style: 'margin-top:14px' }, el('div.fig-title', el('h3', t('Quanto è forte la dipendenza tra vicini? Verosimiglianza di SAR e SEM', 'How strong is dependence between neighbours? SAR and SEM likelihood'))), nodes.llplot);
+      s3.body.append(el('div.fig', el('div.fig-title', el('h3', t('Validazione incrociata: casuale contro blocchi', 'Cross-validation: random versus blocks'))), nodes.cvplot), nodes.llfig);
       var s4 = SA.ui.step('4', t('Teoria e simulazione a confronto', 'Theory and simulation'));
       nodes.tab = K.table([t('Quantità', 'Quantity'), t('Verità simulata', 'Simulated truth'), t('Stime', 'Estimates'), t('Natura', 'Status')]); s4.body.appendChild(nodes.tab.node);
       var s5 = SA.ui.step('5', t('Interpretazione', 'Interpretation')); nodes.interp = el('div.prose');
