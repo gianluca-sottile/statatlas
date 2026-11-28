@@ -1,0 +1,40 @@
+/* StatAtlas 2.2 · disposizione uniforme dei grafici e dei pannelli (laboratori 01–25).
+ * Una sola regola di misura per tutti: i grafici riempiono la colonna ma non superano un'altezza comune,
+ * restando centrati; con tre o più grafici si affiancano su schermi larghi e diventano un nastro scorrevole
+ * su smartphone. Il pulsante ⤢ di ogni grafico apre l'ingrandimento. */
+:root { --fig-max-h: 420px; --fig-max-h-grid: 350px; }
+.lab-grid > .figure { gap: 16px; min-width: 0; }
+.lab-grid > .figure .fig { padding: 12px 14px 8px; min-width: 0; }
+.lab-grid > .figure .fig-title { margin-bottom: 4px; }
+.lab-grid > .figure .fig-title h3 { font-size: 1rem; }
+.lab-grid > .figure .fig > div > svg, .lab-grid > .figure .fig > svg { max-height: var(--fig-max-h); margin: 0 auto; }
+.lab-grid > .figure .fig canvas { max-height: var(--fig-max-h); }
+/* griglia: due colonne solo se ognuna è larga almeno 500 px (testi dei grafici leggibili) */
+.figure.fig-grid > .fig-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 16px; align-items: start; }
+.figure.fig-grid > .fig-rail > .fig-span { grid-column: 1 / -1; }
+.figure.fig-grid > .fig-rail .fig > div > svg, .figure.fig-grid > .fig-rail .fig canvas { max-height: var(--fig-max-h-grid); }
+.figure.fig-grid > .fig-rail > .fig-span > div > svg, .figure.fig-grid > .fig-rail > .fig-span canvas { max-height: var(--fig-max-h); }
+.fig-tabs { display: none; }
+/* coppie interne (ACF/PACF del lab 13) e teoria accanto alla tabella */
+.acf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acf-pair canvas { max-height: 300px; }
+.theory-pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px; align-items: start; margin-bottom: 14px; }
+.theory-pair .fig svg { max-height: 300px; }
+/* pannello dei controlli più compatto */
+.lab-grid > .panel.controls { gap: 12px; padding: 16px; }
+.lab-grid > .panel.controls .field { gap: 4px; }
+@media (min-width: 1400px) { .lab-grid { grid-template-columns: 264px minmax(0, 1fr); } }
+@media (max-width: 900px) { .theory-pair { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .acf-pair { grid-template-columns: 1fr; } }
+/* smartphone: un grafico alla volta, a tutta larghezza, in un nastro scorrevole con le etichette in alto */
+@media (max-width: 760px) {
+  :root { --fig-max-h: 62vh; --fig-max-h-grid: 62vh; }
+  .fig-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; padding: 2px; -webkit-overflow-scrolling: touch; }
+  .fig-tabs::-webkit-scrollbar { display: none; }
+  .fig-tabs button { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink-2); font: 600 .8rem var(--sans); cursor: pointer; white-space: nowrap; }
+  .fig-tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .figure.fig-grid > .fig-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .figure.fig-grid > .fig-rail > .fig { flex: 0 0 94%; scroll-snap-align: start; }
+}
+/* tutti gli altri grafici (passi 3–4, laboratori spaziali): stessa altezza massima */
+.step .fig svg { max-height: 440px; margin-left: auto; margin-right: auto; }

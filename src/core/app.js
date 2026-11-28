@@ -475,8 +475,36 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     page.appendChild(nav);
   }
 
+  /* Disposizione dei grafici (2.2). Con tre o più grafici nella colonna dell'esperimento:
+   * desktop largo → griglia a due colonne (il primo occupa la riga intera se sono in numero dispari);
+   * smartphone → nastro orizzontale scorrevole con le etichette dei grafici in alto (uno alla volta, a tutta
+   * larghezza). I grafici non vengono ricreati: si spostano gli stessi nodi, i riferimenti dei laboratori restano validi. */
+  function arrangeFigures(page) {
+    page.querySelectorAll('.lab-grid > .figure').forEach(function (fig) {
+      // coppie già affiancate (.duo di soli grafici): si sciolgono nella griglia comune
+      Array.prototype.slice.call(fig.children).forEach(function (c) {
+        if (c.classList.contains('duo') && c.children.length && Array.prototype.every.call(c.children, function (x) { return x.classList.contains('fig'); })) {
+          while (c.firstChild) fig.insertBefore(c.firstChild, c); c.remove();
+        }
+      });
+      var figs = Array.prototype.filter.call(fig.children, function (c) { return c.classList.contains('fig'); });
+      if (figs.length < 3 || fig.querySelector(':scope > .fig-rail')) return;
+      var rail = el('div.fig-rail'), tabs = el('div.fig-tabs', { role: 'tablist', 'aria-label': SA.i18n.tr('Grafici del laboratorio') });
+      fig.classList.add('fig-grid'); if (figs.length % 2) figs[0].classList.add('fig-span');
+      fig.insertBefore(tabs, figs[0]); fig.insertBefore(rail, figs[0]);
+      figs.forEach(function (f, i) {
+        rail.appendChild(f);
+        var h = f.querySelector('.fig-title h3'), name = h ? h.textContent.trim() : 'Grafico ' + (i + 1);
+        tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, name.length > 28 ? name.slice(0, 27) + '…' : name));
+      });
+      rail.addEventListener('scroll', function () {
+        var i = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth * 0.94));
+        tabs.querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-selected', String(k === i)); });
+      }, { passive: true });
+    });
+  }
   function enhanceLab(page, id) {
-    zoomable(page); if (SA.math) SA.math.typeset(page);
+    zoomable(page); arrangeFigures(page); if (SA.math) SA.math.typeset(page);
     var c = SA.content && SA.content[id], head = page.querySelector('.lab-head'), englishMode=SA.i18n.isEnglish();
     if (head) {
       var text = head.firstElementChild, btn = head.querySelector(':scope > .btn');
