@@ -103,11 +103,7 @@
     var peak = P.cauchy ? 1 / Math.PI : 0.3989, ymax = +(peak * 1.45).toPrecision(2);
     var f = Pl.frame(figB, { W: 720, H: 280, x: [-lim, lim], y: [0, ymax], xlabel: P.cauchy ? 'x̄ₙ' : 'zₙ = √n (x̄ₙ − μ) / σ', ylabel: 'densità', label: 'Distribuzione delle medie' });
     var t = f.t, g = f.g, yb = f.y(0), i;
-    if (S.k) {
-      var d = 'M' + f.x(-lim) + ',' + yb;
-      for (i = 0; i < BINS; i++) { var h = Math.max(f.m.t, f.y(S.bins[i] / (S.k * bw))); d += 'L' + f.x(-lim + i * bw).toFixed(1) + ',' + h.toFixed(1) + 'L' + f.x(-lim + (i + 1) * bw).toFixed(1) + ',' + h.toFixed(1); }
-      Pl.svg('path', { d: d + 'L' + f.x(lim) + ',' + yb + 'Z', fill: t.c1, 'fill-opacity': 0.16, stroke: t.c1, 'stroke-width': 1 }, g);
-    }
+    if (S.k) Pl.hist(f, S.bins, -lim, lim, S.k, t.c1); // barre che scivolano verso le altezze esatte
     var pts = [];
     for (i = 0; i <= 240; i++) { var x = -lim + 2 * lim * i / 240; pts.push([f.x(x), Math.max(f.m.t, f.y(P.cauchy ? SA.dens.cauchy(x, 0, 1) : SA.dens.norm(x, 0, 1)))]); }
     Pl.svg('path', { d: Pl.path(pts), fill: 'none', stroke: t.c_theory, 'stroke-width': 2.2 }, g);

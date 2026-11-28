@@ -53,8 +53,7 @@ SA.plot = (function () {
     var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label || '',
       'font-family': t.sans, 'font-size': 13, xmlns: NS });
     if (old) container.replaceChild(root, old); else container.appendChild(root);
-    // il laboratorio disegna in modo sincrono; il raccordo con il fotogramma precedente parte subito dopo
-    if (old && o.morph !== false) schedule(old, root);
+    root._histIdx = 0; // ordine degli istogrammi in questo fotogramma (per ritrovare le altezze già mostrate)
     var x = scale(o.x[0], o.x[1], m.l, W - m.r);
     var y = o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null;
     var ax = svg('g', { stroke: t.rule, 'stroke-width': 1 }, root);
@@ -84,88 +83,50 @@ SA.plot = (function () {
   }
 
 
-  /* ---------- Macrofase A · transizioni continue tra fotogrammi (stato statistico → vista → disegno) ----------
-   * Il laboratorio disegna lo stato ESATTO in un nuovo svg; qui ogni elemento del nuovo svg che corrisponde (per
-   * posizione e tipo) a uno del vecchio parte dai valori geometrici mostrati un attimo prima e li raggiunge in
-   * ~200 ms con rientro esponenziale: istogrammi che crescono, curve e rette che scivolano, assi che si
-   * riadattano. I nuovi elementi compaiono in dissolvenza (nuovo campione, nuovo intervallo). Solo grafica:
-   * numeri, testi, seed e ordine dei campioni non cambiano; il valore finale disegnato è sempre quello esatto.
-   * Disattivato con prefers-reduced-motion, durante il trascinamento diretto (puntatore premuto) e con o.morph = false. */
-  var GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'], line: ['x1', 'y1', 'x2', 'y2'],
-    text: ['x', 'y'], path: ['d'], polygon: ['points'], polyline: ['points'] };
-  var NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi, M = { ms: 200, active: [], raf: null, pointer: false, queue: [] };
-  if (typeof document !== 'undefined') {
-    document.addEventListener('pointerdown', function () { M.pointer = true; }, true);
-    ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { M.pointer = false; }, true); });
+  /* ---------- istogrammi che scivolano (metodo di Simul2000, M. Chiodi) ----------
+   * Le altezze MOSTRATE inseguono quelle esatte con un rientro esponenziale nel tempo:
+   *   mostrata += (esatta − mostrata) · (1 − e^(−dt/0,09)),   dt = secondi dall'ultimo fotogramma (≤ 0,1).
+   * Il conteggio e la statistica restano esatti (tabelle, testi, codice R); si anima solo la sagoma dell'istogramma.
+   * Le altezze già mostrate si ritrovano per contenitore e ordine di disegno; si riparte da zero se cambiano classi,
+   * intervallo o se il numero di repliche diminuisce (nuovo esperimento). Un unico ciclo rAF aggiorna i tracciati
+   * finché non coincidono con i valori esatti. Con prefers-reduced-motion il disegno è immediato. */
+  var TRACKS = typeof WeakMap !== 'undefined' ? new WeakMap() : null, LIVE = [], RAF = null, TAU = 0.09;
+  function nowS() { return (window.performance && performance.now ? performance.now() : Date.now()) / 1000; }
+  function reducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function histD(f, v, lo, hi) {
+    var k = v.length, bw = (hi - lo) / k, yb = f.y(0), d = 'M' + f.x(lo).toFixed(1) + ',' + yb.toFixed(1);
+    for (var i = 0; i < k; i++) { var h = Math.max(f.m.t, f.y(v[i])); d += 'L' + f.x(lo + i * bw).toFixed(1) + ',' + h.toFixed(1) + 'L' + f.x(lo + (i + 1) * bw).toFixed(1) + ',' + h.toFixed(1); }
+    return d + 'L' + f.x(hi).toFixed(1) + ',' + yb.toFixed(1) + 'Z';
   }
-  function reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
-  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
-  function schedule(oldRoot, newRoot) {
-    if (SA.plot.smooth === false || M.pointer || reduced() || !window.requestAnimationFrame) return;
-    M.queue.push([oldRoot, newRoot]);
-    if (M.queue.length === 1) Promise.resolve().then(flush);
-  }
-  function flush() {
-    var q = M.queue; M.queue = [];
-    q.forEach(function (p) { if (p[1].isConnected) morph(p[0], p[1]); });
-    M.active = M.active.filter(function (e) { return e.el.isConnected; });
-    if (M.active.length && !M.raf) M.raf = requestAnimationFrame(tick);
-  }
-  function morph(a, b) {
-    if (a.getAttribute('viewBox') !== b.getAttribute('viewBox')) return;
-    var budget = { n: 0, fade: 0 }; pair(a, b, budget);
-  }
-  function pair(a, b, budget) {
-    var ca = a.children, cb = b.children, n = Math.min(ca.length, cb.length), i;
-    for (i = 0; i < n; i++) {
-      var x = ca[i], y = cb[i], tag = y.tagName.toLowerCase();
-      if (x.tagName.toLowerCase() !== tag || ++budget.n > 5000) break;
-      var attrs = GEO[tag]; if (attrs) for (var k = 0; k < attrs.length; k++) tween(x, y, attrs[k]);
-      if (y.children.length && x.children.length && tag !== 'text') pair(x, y, budget);
+  function approach(tr, target, t) {
+    var dt = Math.min(0.1, Math.max(0, t - tr.t)), a = 1 - Math.exp(-dt / TAU), done = true; tr.t = t;
+    for (var i = 0; i < target.length; i++) {
+      var e = target[i] - tr.v[i]; tr.v[i] += e * a;
+      if (Math.abs(target[i] - tr.v[i]) > 1e-3 * Math.max(Math.abs(target[i]), 1e-9)) done = false; else tr.v[i] = target[i];
     }
-    for (; i < cb.length && budget.fade < 60; i++, budget.fade++) fadeIn(cb[i]);
+    return done;
   }
-  function tween(x, y, attr) {
-    var from = x.getAttribute(attr), to = y.getAttribute(attr);
-    if (from == null || to == null || from === to) return;
-    var fa = from.match(NUM), ta = to.match(NUM);
-    if (!fa || !ta || ta.length > 6000) return;
-    if (attr === 'd' && ta.length > fa.length && fa.length >= 2 && (ta.length - fa.length) % 2 === 0) {
-      // tracciato che si allunga (traiettorie, serie): i nuovi punti nascono dall'ultimo punto già disegnato
-      var ft = from.replace(NUM, '#'), tt = to.replace(NUM, '#');
-      if (tt.indexOf(ft.replace(/Z\s*$/i, '')) !== 0) return;
-      var lx = fa[fa.length - 2], ly = fa[fa.length - 1];
-      while (fa.length < ta.length) fa.push(lx, ly);
+  function loop() {
+    RAF = null; var t = nowS(), keep = [];
+    LIVE.forEach(function (L) {
+      if (!L.el.isConnected || L.tr.el !== L.el) return; // sostituito da un fotogramma più recente
+      var done = approach(L.tr, L.target, t);
+      L.el.setAttribute('d', histD(L.f, L.tr.v, L.lo, L.hi));
+      if (!done) keep.push(L);
+    });
+    LIVE = keep; if (LIVE.length) RAF = requestAnimationFrame(loop);
+  }
+  function smoothHeights(f, target, lo, hi, total) {
+    var cont = f.root && f.root.parentNode, idx = f.root ? f.root._histIdx++ : 0;
+    if (!TRACKS || !cont || reducedMotion() || !window.requestAnimationFrame || SA.plot.smooth === false) return null;
+    var list = TRACKS.get(cont); if (!list) { list = []; TRACKS.set(cont, list); }
+    var tr = list[idx], t = nowS();
+    if (!tr || tr.v.length !== target.length || tr.lo !== lo || tr.hi !== hi || total < tr.total) {
+      list[idx] = { v: target.slice(), t: t, lo: lo, hi: hi, total: total }; return null; // primo disegno o nuovo esperimento: valori esatti
     }
-    if (fa.length !== ta.length) return;
-    if ((attr === 'd' || attr === 'points') && fa.length === from.match(NUM).length && from.replace(NUM, '#') !== to.replace(NUM, '#')) return;
-    var f = fa.map(Number), tv = ta.map(Number), tpl = to.split(NUM);
-    for (var i = 0; i < f.length; i++) if (!isFinite(f[i]) || !isFinite(tv[i])) return;
-    var e = { el: y, attr: attr, f: f, t: tv, tpl: tpl, to: to, t0: now() };
-    y.setAttribute(attr, build(e, 0)); M.active.push(e);
-  }
-  function build(e, k) { var s = e.tpl[0]; for (var i = 0; i < e.f.length; i++) s += (+(e.f[i] + (e.t[i] - e.f[i]) * k).toFixed(2)) + e.tpl[i + 1]; return s; }
-  function fadeIn(el) { if (el.animate && /^(circle|rect|line|path|polygon)$/i.test(el.tagName)) { try { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); } catch (err) {} } }
-  function tick() {
-    M.raf = null; var t = now(), keep = [];
-    for (var i = 0; i < M.active.length; i++) {
-      var e = M.active[i]; if (!e.el.isConnected) continue;
-      var k = Math.min(1, (t - e.t0) / M.ms);
-      if (k >= 1) e.el.setAttribute(e.attr, e.to); else { e.el.setAttribute(e.attr, build(e, 1 - Math.pow(1 - k, 3))); keep.push(e); }
-    }
-    M.active = keep; if (keep.length) M.raf = requestAnimationFrame(tick);
-  }
-  /* Molti punti (> 3000): disegno su canvas inserito come immagine nello svg; assi ed etichette restano svg */
-  function rasterDots(parent, points, r, color, opacity) {
-    var root = parent.ownerSVGElement || parent, vb = (root.getAttribute('viewBox') || '').split(/\s+/).map(Number);
-    if (vb.length !== 4 || typeof document === 'undefined') return null;
-    var c = document.createElement('canvas'), sc = Math.min(2, window.devicePixelRatio || 1) * 1.5, ctx = c.getContext && c.getContext('2d');
-    if (!ctx || !c.toDataURL) return null;
-    c.width = Math.round(vb[2] * sc); c.height = Math.round(vb[3] * sc);
-    ctx.scale(sc, sc); ctx.translate(-vb[0], -vb[1]); ctx.fillStyle = color; ctx.globalAlpha = opacity == null ? 1 : opacity;
-    for (var i = 0; i < points.length; i++) { ctx.beginPath(); ctx.arc(points[i][0], points[i][1], r, 0, 6.2832); ctx.fill(); }
-    var url; try { url = c.toDataURL('image/png'); } catch (err) { return null; }
-    return svg('image', { href: url, x: vb[0], y: vb[1], width: vb[2], height: vb[3], preserveAspectRatio: 'none', 'aria-hidden': 'true' }, parent);
+    tr.total = total;
+    var done = approach(tr, target, t);
+    return { tr: tr, done: done };
   }
 
   function marker(parent, shape, cx, cy, s, fill, stroke) {
@@ -196,13 +157,13 @@ SA.plot = (function () {
   function hist(f, counts, lo, hi, total, color, opts) {
     opts = opts || {};
     if (!total) return null;
-    var k = counts.length, bw = (hi - lo) / k, yb = f.y(0), d = 'M' + f.x(lo).toFixed(1) + ',' + yb.toFixed(1);
-    for (var i = 0; i < k; i++) {
-      var h = Math.max(f.m.t, f.y(counts[i] / (total * bw)));
-      d += 'L' + f.x(lo + i * bw).toFixed(1) + ',' + h.toFixed(1) + 'L' + f.x(lo + (i + 1) * bw).toFixed(1) + ',' + h.toFixed(1);
-    }
-    return svg('path', { d: d + 'L' + f.x(hi).toFixed(1) + ',' + yb.toFixed(1) + 'Z', fill: color, 'fill-opacity': opts.opacity || 0.16,
-      stroke: color, 'stroke-width': 1, 'stroke-dasharray': opts.dash || null }, f.g);
+    var k = counts.length, bw = (hi - lo) / k, target = new Array(k);
+    for (var i = 0; i < k; i++) target[i] = counts[i] / (total * bw);
+    var sm = opts.smooth === false ? null : smoothHeights(f, target, lo, hi, total);
+    var el = svg('path', { d: histD(f, sm ? sm.tr.v : target, lo, hi), fill: color, 'fill-opacity': opts.opacity || 0.16,
+      stroke: color, 'stroke-opacity': opts.strokeOpacity == null ? null : opts.strokeOpacity, 'stroke-width': 1, 'stroke-dasharray': opts.dash || null }, f.g);
+    if (sm) { sm.tr.el = el; if (!sm.done) { LIVE.push({ el: el, tr: sm.tr, target: target, f: f, lo: lo, hi: hi }); if (!RAF) RAF = requestAnimationFrame(loop); } }
+    return el;
   }
   /* Curva y = fn(x) su [lo, hi], tagliata al bordo superiore */
   function curve(f, fn, lo, hi, attrs, n) {
@@ -214,7 +175,6 @@ SA.plot = (function () {
   }
   /* Molti punti in un solo tracciato: segmenti di lunghezza zero con estremità rotonde (rendering molto più leggero) */
   function dots(parent, points, r, color, opacity) {
-    if (points.length > 3000) { var im = rasterDots(parent, points, r, color, opacity); if (im) return im; }
     var d = '';
     for (var i = 0; i < points.length; i++) d += 'M' + points[i][0].toFixed(1) + ' ' + points[i][1].toFixed(1) + 'h0';
     return svg('path', { d: d, stroke: color, 'stroke-width': 2 * r, 'stroke-linecap': 'round', 'stroke-opacity': opacity == null ? 1 : opacity, fill: 'none' }, parent);
@@ -224,5 +184,5 @@ SA.plot = (function () {
     var e = svg('text', a, parent); e.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : txt; return e;
   }
 
-  return { morphing: function () { return M.active.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
+  return { animating: function () { return LIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
 })();

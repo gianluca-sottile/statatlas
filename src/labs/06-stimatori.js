@@ -140,15 +140,8 @@
     P.svg('line', { x1: f.x(THETA), x2: f.x(THETA), y1: f.m.t, y2: yb, stroke: t.ink, 'stroke-dasharray': '3 3' }, g);
     var order = MODELS[S.model].est;
     // istogrammi (simulazione)
-    if (S.k > 0) order.forEach(function (e) {
-      var c = t[EST[e].col], d = 'M' + f.x(x0).toFixed(1) + ',' + yb.toFixed(1);
-      for (var b = 0; b < BINS; b++) {
-        var h = Math.max(f.m.t, f.y(S.bins[e][b] / (S.k * bw)));
-        d += 'L' + f.x(x0 + b * bw).toFixed(1) + ',' + h.toFixed(1) + 'L' + f.x(x0 + (b + 1) * bw).toFixed(1) + ',' + h.toFixed(1);
-      }
-      d += 'L' + f.x(x1).toFixed(1) + ',' + yb.toFixed(1) + 'Z';
-      P.svg('path', { d: d, fill: c, 'fill-opacity': 0.12, stroke: c, 'stroke-opacity': 0.7, 'stroke-width': 1 }, g);
-    });
+    // istogrammi che scivolano verso le altezze esatte (P.hist, metodo di Simul2000)
+    if (S.k > 0) order.forEach(function (e) { P.hist(f, S.bins[e], x0, x1, S.k, t[EST[e].col], { opacity: 0.12, strokeOpacity: 0.7 }); });
     // curve teoriche
     order.forEach(function (e) {
       var th = S.th[e], pts = [];
