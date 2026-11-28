@@ -242,14 +242,52 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     ['simulazione', 'processi-puntuali', 'processo di Poisson e simulazione Monte Carlo'], ['lisa', 'processi-puntuali', 'dagli hotspot areali alle configurazioni di eventi puntuali'], ['dbscan', 'processi-puntuali', 'cluster algoritmici e aggregazione di un processo puntuale'],
     ['validazione', 'reti-neurali', 'validazione e arresto anticipato'], ['knn', 'reti-neurali', 'frontiere non lineari apprese dai dati'], ['glm', 'reti-neurali', 'l’uscita è una regressione logistica su variabili costruite'], ['penalizzata', 'reti-neurali', 'la penalità L2 sui pesi (weight decay)']
   ];
+  /* Mappa su smartphone (≤ 760 px): la tavola a colonne diventerebbe illeggibile. Elenco per parti (richiudibili);
+   * toccando un laboratorio se ne vedono i legami, ciascuno toccabile; «Apri» porta al laboratorio. */
+  function mapList(caption) {
+    var byId = {}, cards = {}, sel = null;
+    SA.catalog.forEach(function (p) { p.labs.forEach(function (l) { byId[l.id] = { lab: l, part: p }; }); });
+    var root = el('div.atlas-list');
+    function select(id, scroll) {
+      if (sel && cards[sel]) cards[sel].classList.remove('on');
+      Object.keys(cards).forEach(function (k) { cards[k].classList.remove('linked'); });
+      sel = id; var q = byId[id], card = cards[id]; card.classList.add('on');
+      var sec = card.closest('details'); if (sec) sec.open = true;
+      var mine = LINKS.filter(function (e) { return e.from === id || e[0] === id || e[1] === id; });
+      mine.forEach(function (e) { var o = e[0] === id ? e[1] : e[0]; if (cards[o]) cards[o].classList.add('linked'); });
+      caption.innerHTML = '';
+      caption.append(el('strong', q.lab.num + ' · ' + q.lab.title), el('p', { style: 'margin:4px 0 8px' }, q.lab.blurb),
+        el('div.atlas-links', mine.map(function (e) {
+          var o = e[0] === id ? e[1] : e[0], ol = byId[o].lab;
+          return el('button', { type: 'button', onclick: function () { select(o, true); } }, el('span.atlas-dir', e[0] === id ? 'porta a ' : 'viene da '), el('b', ol.num + ' ' + ol.title), el('span.atlas-why', e[2]));
+        })),
+        SA.ui.button('Apri il laboratorio ' + q.lab.num, { cls: 'btn-primary', onclick: function () { closePart(); location.hash = '#/' + id; } }));
+      if (scroll && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    SA.catalog.forEach(function (p, ci) {
+      var det = el('details.atlas-part', { open: ci === 0 }, el('summary', el('span.atlas-num', p.part), el('span', p.title), el('span.atlas-count', p.labs.length + ' lab')));
+      var list = el('div.atlas-cards');
+      p.labs.forEach(function (l) {
+        var n = LINKS.filter(function (e) { return e[0] === l.id || e[1] === l.id; }).length;
+        cards[l.id] = el('button.atlas-card', { type: 'button', onclick: function () { select(l.id, false); caption.scrollIntoView && caption.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
+          el('span.atlas-num', l.num), el('span.atlas-title', l.title), el('span.atlas-count', n + (n === 1 ? ' legame' : ' legami')));
+        list.appendChild(cards[l.id]);
+      });
+      det.appendChild(list); root.appendChild(det);
+    });
+    return root;
+  }
   function openMap() {
     closePart(); modalLast = document.activeElement;
+    var mobile = window.matchMedia && matchMedia('(max-width: 760px)').matches;
     // Fino a cinque parti una riga, da sei a otto 4 colonne; oltre, griglia 3 x 3.
     var P = SA.plot, t = SA.theme(), W = 1050, np = SA.catalog.length, cols = np >= 9 ? 3 : (np > 5 ? 4 : np), rows = Math.ceil(np / cols), RH = rows > 1 ? 345 : 560, H = RH * rows;
     var colW = W / cols, NW = Math.min(168, colW - 12), pos = {}, cx = function (ci) { return colW * (ci % cols + 0.5); }, top = function (ci) { return RH * Math.floor(ci / cols); };
     SA.catalog.forEach(function (p, ci) { var n = p.labs.length; p.labs.forEach(function (l, li) { pos[l.id] = { x: cx(ci), y: top(ci) + 90 + (RH - 110) * (li + 0.5) / Math.max(n, rows > 1 ? 4 : 1), lab: l, part: p }; }); });
-    var caption = el('div.feedback', { role: 'status', style: 'max-width:none;margin-top:12px' }, 'Passa sopra un laboratorio per vedere i suoi legami; clicca per aprirlo.');
-    var box = el('div.atlas-map');
+    var caption = el('div.feedback', { role: 'status', style: 'max-width:none;margin-top:12px' }, mobile ? 'Tocca un laboratorio per vedere da dove viene e dove porta; poi aprilo.' : 'Passa sopra un laboratorio per vedere i suoi legami; clicca per aprirlo. Su schermo touch: il primo tocco mostra i legami, il secondo apre.');
+    var box = el('div.atlas-map'), touchSel = null;
+    if (mobile) box = mapList(caption);
+    if (!mobile) {
     var svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Mappa dei legami tra i laboratori', 'font-family': t.sans }, box);
     SA.catalog.forEach(function (p, ci) {
       P.svg('rect', { x: colW * (ci % cols) + 6, y: top(ci) + 8, width: colW - 12, height: RH - 16, rx: 12, fill: (ci + Math.floor(ci / cols)) % 2 ? t.paper_2 : t.card, stroke: t.rule }, svg);
@@ -282,10 +320,13 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         })));
       };
       var off = function () { edges.forEach(function (e) { e.path.setAttribute('stroke', t.rule_2); e.path.setAttribute('stroke-width', 1.6); e.path.setAttribute('stroke-opacity', 1); }); Object.keys(nodes).forEach(function (k) { nodes[k].setAttribute('opacity', 1); }); };
-      var go = function () { closePart(); location.hash = '#/' + id; };
+      var go = function () { closePart(); location.hash = '#/' + id; }, lastType = 'mouse';
+      g.addEventListener('pointerdown', function (ev) { lastType = ev.pointerType || 'mouse'; });
       g.addEventListener('mouseenter', on); g.addEventListener('focus', on); g.addEventListener('mouseleave', off);
-      g.addEventListener('click', go); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+      // tablet: il primo tocco mostra i legami, il secondo apre
+      g.addEventListener('click', function () { if (lastType === 'touch' && touchSel !== id) { touchSel = id; on(); return; } go(); }); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
     });
+    }
     modalBack = el('div.modal-back', { onclick: closePart });
     modal = el('div.modal.modal-wide', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'modal-title' },
       el('div.modal-head.modal-head-plain', el('div', el('div.kicker', 'Sfoglia l’atlante'), el('h2', { id: 'modal-title' }, 'Come si collegano i laboratori'),

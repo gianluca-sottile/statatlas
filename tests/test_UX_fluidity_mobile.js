@@ -20,4 +20,8 @@ for(const f of ['26-moran','27-lisa','28-processi-puntuali','29-variogrammi','30
 }
 assert.ok(/\.geo-dock:not\(\[hidden\]\)/.test(css)&&/mo-collapsed > :not\(h3\)/.test(css)&&/ux-modal-open \.geo-dock/.test(css));
 assert.ok(/max-width: 900px/.test(mt)&&/controls-toggle/.test(mt)&&/controls-collapsed > :not\(\.controls-toggle\):not\(\.transport\)/.test(mtcss));
+const flow=r('src/core/flow.js'),l10=r('src/labs/10-regressione.js'),app=r('src/core/app.js');
+assert.ok(/drawImage/.test(flow)&&/function layer/.test(flow)&&/function duration/.test(flow)&&build.includes('core/flow.js'),'motore canvas di Simul2000');
+assert.ok(/drawEllipses/.test(l10)&&/-2 \* Math\.log\(1 - pc\[0\]\)/.test(l10)&&/S\.in95/.test(l10),'ellissi di equiprobabilità nel lab 10');
+assert.ok(/function mapList/.test(app)&&/max-width: 760px/.test(app),'mappa dei laboratori per smartphone');
 console.log('PASS Macrofase A (runner, tema, svg, animazioni) e mobile (barra fissa, pannelli a scomparsa, 900 px)');

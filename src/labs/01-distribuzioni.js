@@ -83,7 +83,7 @@
       for (i = 0; i < S.counts.length; i++) ymax = Math.max(ymax, Math.min(S.counts[i] / (S.k * bw), ymax * 1.6));
     }
     ymax = +(ymax * 1.12).toPrecision(2);
-    var f = P.frame(figPdf, { W: 720, H: 280, x: xr, y: [0, ymax], xlabel: 'x', ylabel: disc ? 'P(X = x)' : 'f(x)', xTicks: disc ? Math.min(12, hi - lo + 1) : 8, label: 'Densità o probabilità' });
+    var f = P.frame(figPdf, { W: 720, H: 280, x: xr, y: [0, ymax], xlabel: 'x', ylabel: disc ? 'P(X = x)' : 'f(x)', xTicks: disc ? Math.min(12, hi - lo + 1) : 8, label: 'Densità o probabilità', ySmooth: true });
     t = f.t; var g = f.g, yb = f.y(0), top = f.m.t;
     var clip = function (v) { return Math.max(top, f.y(v)); };
     if (disc) {

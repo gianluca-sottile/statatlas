@@ -112,7 +112,7 @@ Il workflow [StatAtlas QA](.github/workflows/scientific-qa.yml) esegue build e t
 
 > Sottile, G. (2026). *StatAtlas: un atlante interattivo di probabilità, inferenza, machine learning e statistica spaziale*. https://github.com/gianluca-sottile/statatlas
 
-Ispirato in parte a [Simul2000 di Marcello Chiodi](https://github.com/marcellochiodi/simul2000).
+Ispirato in parte a [Simul2000 di Marcello Chiodi](https://github.com/marcellochiodi/simul2000). Il motore di disegno continuo dei grafici (`src/core/flow.js`) e la tecnica degli istogrammi che scivolano derivano da Simul2000.
 
 - **Software:** [MIT](LICENSE)
 - **Materiali didattici:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it)

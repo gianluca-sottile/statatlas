@@ -44,7 +44,19 @@ SA.plot = (function () {
   function fmtTick(v) { return String(v).replace('.', ',').replace('-', '−'); }
 
   /* Crea un'area di disegno con assi. Restituisce {root, g, x, y, W, H, m, t} */
+  /* massimo dell'asse verticale che scivola durante una simulazione in corso (come yMax in Simul2000);
+   * a simulazione ferma l'asse è sempre quello esatto */
+  var YMAX = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function smoothY(container, y1) {
+    var r = SA.ui && SA.ui.activeRunner, t = nowS();
+    if (!YMAX || !r || !r.running || reducedMotion()) { if (YMAX) YMAX.set(container, { v: y1, t: t }); return y1; }
+    var m = YMAX.get(container); if (!m) { YMAX.set(container, { v: y1, t: t }); return y1; }
+    var dt = Math.min(0.1, Math.max(0, t - m.t)); m.t = t; m.v += (y1 - m.v) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(m.v - y1) < 1e-3 * Math.abs(y1)) m.v = y1;
+    return m.v;
+  }
   function frame(container, o) {
+    if (o.ySmooth && o.y) o = Object.assign({}, o, { y: [o.y[0], smoothY(container, o.y[1])] });
     var t = SA.theme(), W = o.W || 720, H = o.H || 300, m = o.m || { t: 16, r: 16, b: 42, l: 48 };
     // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
     // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).

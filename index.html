@@ -615,6 +615,28 @@ a.eqref { color: var(--accent); text-decoration: none; font-variant-numeric: tab
 .pedagogy-equation > .muted { font-size: .78rem; margin-bottom: 7px; }
 .pedagogy-equation .eq { max-width: 100%; }
 
+/* mappa dei laboratori su smartphone: elenco per parti con legami toccabili */
+.atlas-list { display: grid; gap: 8px; }
+.atlas-part { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.atlas-part > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; cursor: pointer; font: 650 .95rem var(--sans); color: var(--ink); list-style: none; }
+.atlas-part > summary::-webkit-details-marker { display: none; }
+.atlas-part > summary::after { content: '+'; margin-left: auto; font-weight: 700; color: var(--ink-3); }
+.atlas-part[open] > summary::after { content: '−'; }
+.atlas-num { font: 700 1rem var(--serif); color: var(--accent); min-width: 2.2em; }
+.atlas-count { margin-left: auto; font: 500 .75rem var(--sans); color: var(--ink-3); white-space: nowrap; }
+.atlas-part > summary .atlas-count { margin-left: 0; }
+.atlas-cards { display: grid; gap: 6px; padding: 0 10px 10px; }
+.atlas-card { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 10px; text-align: left; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); font: 600 .9rem/1.25 var(--sans); cursor: pointer; }
+.atlas-card .atlas-title { flex: 1; }
+.atlas-card.linked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+.atlas-card.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.atlas-card.on .atlas-num, .atlas-card.on .atlas-count { color: var(--paper); }
+.atlas-links { display: grid; gap: 6px; margin: 0 0 10px; }
+.atlas-links button { display: grid; gap: 1px; text-align: left; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: .85rem/1.3 var(--sans); cursor: pointer; }
+.atlas-dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.atlas-why { color: var(--ink-2); font-size: .8rem; }
+@media (max-width: 760px) { .modal-wide .feedback { position: sticky; bottom: 0; max-height: 45vh; overflow: auto; box-shadow: 0 -8px 18px -14px rgba(0,0,0,.35); } }
+
 /* styles/challenges.css */
 /* StatAtlas Challenges · pilot: same editorial language, one source of lab state. */
 .challenge-section { scroll-margin-top: 82px; }
@@ -1440,7 +1462,7 @@ html{scrollbar-gutter:stable}
 </div>
 <noscript><p style="padding:2rem">StatAtlas richiede JavaScript attivo.</p></noscript>
 <script>
-window.SA = window.SA || {}; window.SA.buildId = 'aca7e337c031b9a17c1072a69f4df02925bd12a06038f83f60bf49385035cf37';
+window.SA = window.SA || {}; window.SA.buildId = 'e36afe48267cefb0c6a4caf1019d5881a03fc19e21b53bbe48da161da3136b7d';
 /* core/rng.js */
 /* StatAtlas · core/rng.js
  * Generatore Mersenne-Twister compatibile con R (RNGkind predefinito:
@@ -3706,7 +3728,19 @@ SA.plot = (function () {
   function fmtTick(v) { return String(v).replace('.', ',').replace('-', '−'); }
 
   /* Crea un'area di disegno con assi. Restituisce {root, g, x, y, W, H, m, t} */
+  /* massimo dell'asse verticale che scivola durante una simulazione in corso (come yMax in Simul2000);
+   * a simulazione ferma l'asse è sempre quello esatto */
+  var YMAX = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function smoothY(container, y1) {
+    var r = SA.ui && SA.ui.activeRunner, t = nowS();
+    if (!YMAX || !r || !r.running || reducedMotion()) { if (YMAX) YMAX.set(container, { v: y1, t: t }); return y1; }
+    var m = YMAX.get(container); if (!m) { YMAX.set(container, { v: y1, t: t }); return y1; }
+    var dt = Math.min(0.1, Math.max(0, t - m.t)); m.t = t; m.v += (y1 - m.v) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(m.v - y1) < 1e-3 * Math.abs(y1)) m.v = y1;
+    return m.v;
+  }
   function frame(container, o) {
+    if (o.ySmooth && o.y) o = Object.assign({}, o, { y: [o.y[0], smoothY(container, o.y[1])] });
     var t = SA.theme(), W = o.W || 720, H = o.H || 300, m = o.m || { t: 16, r: 16, b: 42, l: 48 };
     // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
     // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).
@@ -3884,6 +3918,98 @@ SA.anim = (function () {
     };
   }
   return { reduced: reduced, number: number, throttle: throttle };
+})();
+
+/* core/flow.js */
+/* StatAtlas · core/flow.js — motore di disegno continuo per i grafici «vivi».
+ * Ripreso, con l'autorizzazione esplicita dell'autore di StatAtlas, dal motore di Simul2000 di Marcello Chiodi
+ * (https://github.com/marcellochiodi/simul2000, simul_regressione.html) e adattato a StatAtlas. Il cuore della
+ * fluidità sta in quattro scelte:
+ *  1. canvas alla risoluzione del dispositivo (fit), ridisegnato senza toccare il DOM;
+ *  2. uno STRATO PERMANENTE fuori schermo per ciò che si accumula (rette, coppie di stime): ogni nuovo campione
+ *     vi si aggiunge una volta sola, poi a ogni fotogramma basta copiarlo (drawImage);
+ *  3. solo l'ultimo campione è disegnato dal vivo e SCIVOLA dalla posizione precedente con un easing cubico, per
+ *     una durata legata alla velocità (lento: si vede il movimento; veloce: nessun ritardo);
+ *  4. un unico ciclo requestAnimationFrame che ridisegna solo le scene «sporche» o in animazione.
+ * Nessuno stato statistico passa di qui: i valori disegnati alla fine di ogni animazione sono quelli esatti. */
+var SA = window.SA || (window.SA = {});
+SA.flow = (function () {
+  'use strict';
+  function reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
+  /* canvas che riempie la larghezza del contenitore con proporzioni W:H */
+  function canvas(container, W, H, label) {
+    var cv = document.createElement('canvas');
+    cv.setAttribute('role', 'img'); if (label) cv.setAttribute('aria-label', label);
+    cv.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:' + W + ' / ' + H + ';touch-action:pan-y';
+    cv.width = W; cv.height = H; container.innerHTML = ''; container.appendChild(cv);
+    return cv;
+  }
+  function fit(cv) {
+    if (!cv.getContext) return null;
+    var ctx = cv.getContext('2d'); if (!ctx) return null;
+    var r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
+    var cw = r.width || cv.width, ch = r.height || cw * (cv.height / cv.width);
+    var w = Math.round(cw * d), h = Math.round(ch * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    return { ctx: ctx, w: cw, h: ch, d: d };
+  }
+  function niceStep(span, n) { var raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function decs(st) { return Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); }
+  function fmt(v, d) { return SA.fmt ? SA.fmt(v, d) : v.toFixed(d); }
+  /* riquadro con assi e griglia; restituisce le trasformazioni dati → pixel */
+  function axes(ctx, w, h, xr, yr, opt) {
+    opt = opt || {}; var th = SA.theme(), L = opt.L || 52, R = 12, T = 10, B = opt.B || 34, pw = w - L - R, ph = h - T - B;
+    var X = function (x) { return L + (x - xr[0]) / (xr[1] - xr[0]) * pw; }, Y = function (y) { return T + (1 - (y - yr[0]) / (yr[1] - yr[0])) * ph; };
+    ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.lineWidth = 1; ctx.strokeStyle = th.rule; ctx.fillStyle = th.ink_3;
+    var sx = niceStep(xr[1] - xr[0], opt.nx || 7), sy = niceStep(yr[1] - yr[0], opt.ny || 6), dx = decs(sx), dy = decs(sy), v;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (v = Math.ceil(xr[0] / sx - 1e-9) * sx; v <= xr[1] + 1e-9; v += sx) { var px = Math.round(X(v)) + 0.5; ctx.beginPath(); ctx.moveTo(px, T); ctx.lineTo(px, T + ph); ctx.stroke(); ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, dx), px, T + ph + 5); }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (v = Math.ceil(yr[0] / sy - 1e-9) * sy; v <= yr[1] + 1e-9; v += sy) { var py = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, py); ctx.lineTo(L + pw, py); ctx.stroke(); ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, dy), L - 6, py); }
+    ctx.strokeStyle = th.rule_2 || th.rule; ctx.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
+    ctx.fillStyle = th.ink_2; ctx.font = 'italic 13px ' + (th.serif || 'serif');
+    if (opt.xlabel) { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(opt.xlabel, L + pw / 2, h - 2); }
+    if (opt.ylabel) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(opt.ylabel, L + 6, T + 4); }
+    return { X: X, Y: Y, L: L, T: T, pw: pw, ph: ph, clip: function () { ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip(); } };
+  }
+  /* strato permanente: si ricostruisce solo se cambiano dimensioni, tema o dati di base */
+  function layer() {
+    var L = { cv: document.createElement('canvas'), key: '', pending: [] };
+    L.sync = function (c, key, all) { // all(): elenco completo da ridisegnare quando lo strato si invalida
+      if (key !== L.key) { L.key = key; L.cv.width = Math.round(c.w * c.d); L.cv.height = Math.round(c.h * c.d); L.pending = all(); }
+    };
+    L.paint = function (c, fn) { if (!L.pending.length) return; var x = L.cv.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); fn(x, L.pending); L.pending = []; };
+    L.blit = function (c) { c.ctx.drawImage(L.cv, 0, 0, c.w, c.h); };
+    L.reset = function () { L.key = ''; L.pending = []; };
+    return L;
+  }
+  /* un solo ciclo rAF per tutte le scene: ridisegna quelle sporche o in animazione */
+  var scenes = [], raf = null;
+  function loop() {
+    raf = null; var t = now(), more = false;
+    scenes.forEach(function (s) {
+      if (!s.alive) return;
+      var anim = t < s.until;
+      // l'ultimo fotogramma dopo la fine dell'animazione disegna i valori esatti
+      if (s.dirty || anim || s.wasAnim) { s.dirty = false; s.wasAnim = anim; try { s.draw(t); } catch (e) { s.alive = false; if (window.console) console.error('StatAtlas flow', e); } }
+      if (s.alive && (s.dirty || t < s.until || s.wasAnim)) more = true;
+    });
+    scenes = scenes.filter(function (s) { return s.alive; });
+    if (more) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && window.requestAnimationFrame) raf = requestAnimationFrame(loop); }
+  function scene(draw) {
+    var s = { draw: draw, dirty: true, until: 0, alive: true };
+    scenes.push(s); kick();
+    return { invalidate: function () { s.dirty = true; kick(); }, animate: function (ms) { s.until = Math.max(s.until, now() + (reduced() ? 0 : ms)); s.dirty = true; kick(); },
+      stop: function () { s.alive = false; }, get alive() { return s.alive; } };
+  }
+  /* durata della scivolata dell'ultimo campione, come in Simul2000: dur = min(600, 900/velocità·1,6) ms */
+  function duration(perSecond) { return reduced() ? 0 : Math.min(600, 900 / Math.max(1, perSecond) * 1.6); }
+  return { canvas: canvas, fit: fit, axes: axes, layer: layer, scene: scene, ease: ease, now: now, duration: duration, reduced: reduced, niceStep: niceStep };
 })();
 
 /* core/plot3d.js */
@@ -12039,14 +12165,52 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     ['simulazione', 'processi-puntuali', 'processo di Poisson e simulazione Monte Carlo'], ['lisa', 'processi-puntuali', 'dagli hotspot areali alle configurazioni di eventi puntuali'], ['dbscan', 'processi-puntuali', 'cluster algoritmici e aggregazione di un processo puntuale'],
     ['validazione', 'reti-neurali', 'validazione e arresto anticipato'], ['knn', 'reti-neurali', 'frontiere non lineari apprese dai dati'], ['glm', 'reti-neurali', 'l’uscita è una regressione logistica su variabili costruite'], ['penalizzata', 'reti-neurali', 'la penalità L2 sui pesi (weight decay)']
   ];
+  /* Mappa su smartphone (≤ 760 px): la tavola a colonne diventerebbe illeggibile. Elenco per parti (richiudibili);
+   * toccando un laboratorio se ne vedono i legami, ciascuno toccabile; «Apri» porta al laboratorio. */
+  function mapList(caption) {
+    var byId = {}, cards = {}, sel = null;
+    SA.catalog.forEach(function (p) { p.labs.forEach(function (l) { byId[l.id] = { lab: l, part: p }; }); });
+    var root = el('div.atlas-list');
+    function select(id, scroll) {
+      if (sel && cards[sel]) cards[sel].classList.remove('on');
+      Object.keys(cards).forEach(function (k) { cards[k].classList.remove('linked'); });
+      sel = id; var q = byId[id], card = cards[id]; card.classList.add('on');
+      var sec = card.closest('details'); if (sec) sec.open = true;
+      var mine = LINKS.filter(function (e) { return e.from === id || e[0] === id || e[1] === id; });
+      mine.forEach(function (e) { var o = e[0] === id ? e[1] : e[0]; if (cards[o]) cards[o].classList.add('linked'); });
+      caption.innerHTML = '';
+      caption.append(el('strong', q.lab.num + ' · ' + q.lab.title), el('p', { style: 'margin:4px 0 8px' }, q.lab.blurb),
+        el('div.atlas-links', mine.map(function (e) {
+          var o = e[0] === id ? e[1] : e[0], ol = byId[o].lab;
+          return el('button', { type: 'button', onclick: function () { select(o, true); } }, el('span.atlas-dir', e[0] === id ? 'porta a ' : 'viene da '), el('b', ol.num + ' ' + ol.title), el('span.atlas-why', e[2]));
+        })),
+        SA.ui.button('Apri il laboratorio ' + q.lab.num, { cls: 'btn-primary', onclick: function () { closePart(); location.hash = '#/' + id; } }));
+      if (scroll && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    SA.catalog.forEach(function (p, ci) {
+      var det = el('details.atlas-part', { open: ci === 0 }, el('summary', el('span.atlas-num', p.part), el('span', p.title), el('span.atlas-count', p.labs.length + ' lab')));
+      var list = el('div.atlas-cards');
+      p.labs.forEach(function (l) {
+        var n = LINKS.filter(function (e) { return e[0] === l.id || e[1] === l.id; }).length;
+        cards[l.id] = el('button.atlas-card', { type: 'button', onclick: function () { select(l.id, false); caption.scrollIntoView && caption.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
+          el('span.atlas-num', l.num), el('span.atlas-title', l.title), el('span.atlas-count', n + (n === 1 ? ' legame' : ' legami')));
+        list.appendChild(cards[l.id]);
+      });
+      det.appendChild(list); root.appendChild(det);
+    });
+    return root;
+  }
   function openMap() {
     closePart(); modalLast = document.activeElement;
+    var mobile = window.matchMedia && matchMedia('(max-width: 760px)').matches;
     // Fino a cinque parti una riga, da sei a otto 4 colonne; oltre, griglia 3 x 3.
     var P = SA.plot, t = SA.theme(), W = 1050, np = SA.catalog.length, cols = np >= 9 ? 3 : (np > 5 ? 4 : np), rows = Math.ceil(np / cols), RH = rows > 1 ? 345 : 560, H = RH * rows;
     var colW = W / cols, NW = Math.min(168, colW - 12), pos = {}, cx = function (ci) { return colW * (ci % cols + 0.5); }, top = function (ci) { return RH * Math.floor(ci / cols); };
     SA.catalog.forEach(function (p, ci) { var n = p.labs.length; p.labs.forEach(function (l, li) { pos[l.id] = { x: cx(ci), y: top(ci) + 90 + (RH - 110) * (li + 0.5) / Math.max(n, rows > 1 ? 4 : 1), lab: l, part: p }; }); });
-    var caption = el('div.feedback', { role: 'status', style: 'max-width:none;margin-top:12px' }, 'Passa sopra un laboratorio per vedere i suoi legami; clicca per aprirlo.');
-    var box = el('div.atlas-map');
+    var caption = el('div.feedback', { role: 'status', style: 'max-width:none;margin-top:12px' }, mobile ? 'Tocca un laboratorio per vedere da dove viene e dove porta; poi aprilo.' : 'Passa sopra un laboratorio per vedere i suoi legami; clicca per aprirlo. Su schermo touch: il primo tocco mostra i legami, il secondo apre.');
+    var box = el('div.atlas-map'), touchSel = null;
+    if (mobile) box = mapList(caption);
+    if (!mobile) {
     var svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Mappa dei legami tra i laboratori', 'font-family': t.sans }, box);
     SA.catalog.forEach(function (p, ci) {
       P.svg('rect', { x: colW * (ci % cols) + 6, y: top(ci) + 8, width: colW - 12, height: RH - 16, rx: 12, fill: (ci + Math.floor(ci / cols)) % 2 ? t.paper_2 : t.card, stroke: t.rule }, svg);
@@ -12079,10 +12243,13 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         })));
       };
       var off = function () { edges.forEach(function (e) { e.path.setAttribute('stroke', t.rule_2); e.path.setAttribute('stroke-width', 1.6); e.path.setAttribute('stroke-opacity', 1); }); Object.keys(nodes).forEach(function (k) { nodes[k].setAttribute('opacity', 1); }); };
-      var go = function () { closePart(); location.hash = '#/' + id; };
+      var go = function () { closePart(); location.hash = '#/' + id; }, lastType = 'mouse';
+      g.addEventListener('pointerdown', function (ev) { lastType = ev.pointerType || 'mouse'; });
       g.addEventListener('mouseenter', on); g.addEventListener('focus', on); g.addEventListener('mouseleave', off);
-      g.addEventListener('click', go); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+      // tablet: il primo tocco mostra i legami, il secondo apre
+      g.addEventListener('click', function () { if (lastType === 'touch' && touchSel !== id) { touchSel = id; on(); return; } go(); }); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
     });
+    }
     modalBack = el('div.modal-back', { onclick: closePart });
     modal = el('div.modal.modal-wide', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'modal-title' },
       el('div.modal-head.modal-head-plain', el('div', el('div.kicker', 'Sfoglia l’atlante'), el('h2', { id: 'modal-title' }, 'Come si collegano i laboratori'),
@@ -12449,7 +12616,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       for (i = 0; i < S.counts.length; i++) ymax = Math.max(ymax, Math.min(S.counts[i] / (S.k * bw), ymax * 1.6));
     }
     ymax = +(ymax * 1.12).toPrecision(2);
-    var f = P.frame(figPdf, { W: 720, H: 280, x: xr, y: [0, ymax], xlabel: 'x', ylabel: disc ? 'P(X = x)' : 'f(x)', xTicks: disc ? Math.min(12, hi - lo + 1) : 8, label: 'Densità o probabilità' });
+    var f = P.frame(figPdf, { W: 720, H: 280, x: xr, y: [0, ymax], xlabel: 'x', ylabel: disc ? 'P(X = x)' : 'f(x)', xTicks: disc ? Math.min(12, hi - lo + 1) : 8, label: 'Densità o probabilità', ySmooth: true });
     t = f.t; var g = f.g, yb = f.y(0), top = f.m.t;
     var clip = function (v) { return Math.max(top, f.y(v)); };
     if (disc) {
@@ -15180,7 +15347,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     for (i = 0; i <= 100; i++) { var v = S.hlo + (S.hhi - S.hlo) * i / 100; peak = Math.max(peak, ex && ex.d ? ex.d(v) : 0, isNaN(asd) ? 0 : SA.dens.norm(v, S.theta, asd)); }
     if (S.k) { var bw = (S.hhi - S.hlo) / BINS; for (i = 0; i < BINS; i++) peak = Math.max(peak, Math.min(S.counts[i] / (S.k * bw), peak * 1.5)); }
     if (!(peak > 0)) peak = 1;
-    var f = P.frame(figB, { W: 720, H: 260, x: [+S.hlo.toPrecision(3), +S.hhi.toPrecision(3)], y: [0, +(peak * 1.3).toPrecision(2)], xlabel: 'θ̂', ylabel: 'densità', label: 'Distribuzione campionaria dello stimatore' });
+    var f = P.frame(figB, { W: 720, H: 260, x: [+S.hlo.toPrecision(3), +S.hhi.toPrecision(3)], y: [0, +(peak * 1.3).toPrecision(2)], xlabel: 'θ̂', ylabel: 'densità', label: 'Distribuzione campionaria dello stimatore', ySmooth: true });
     var t = f.t, g = f.g;
     P.hist(f, S.counts, S.hlo, S.hhi, S.k, t.c1);
     if (!isNaN(asd)) P.curve(f, function (v) { return SA.dens.norm(v, S.theta, asd); }, S.hlo, S.hhi, { stroke: t.c2, 'stroke-dasharray': '7 4' });
@@ -15941,7 +16108,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 /* StatAtlas · Lab 10 — Regressione lineare interattiva.
  * Spunto da Simul2000 (regressione interattiva); implementazione e testi originali. */
 (function () {
-  var el, S, BINS = 36, X0 = 0, X1 = 10;
+  var el, S, BINS = 36, X0 = 0, X1 = 10, UID = 0, run = null, figE, legE, cvE = null, layerE = null, scene = null;
   var tq = function (p, df) { return SA.laws.get('t').q(p, { df: df }); };
   var ERR = {
     norm: { label: 'Normali', gen: function (g, n) { var o = new Float64Array(n); for (var i = 0; i < n; i++) o[i] = g.norm(); return o; }, r: 'rnorm(n)' },
@@ -15958,6 +16125,9 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var xs = design(s.n); s.pts = xs.map(function (x) { return [x, 0]; });
     var sxx = 0, xm = (X0 + X1) / 2; xs.forEach(function (x) { sxx += (x - xm) * (x - xm); }); s.sdSlope = s.sigma / Math.sqrt(sxx);
     s.hlo = s.b1 - 4.5 * s.sdSlope; s.hhi = s.b1 + 4.5 * s.sdSlope;
+    // covarianza esatta di (β̂₀, β̂₁) = σ²(XᵀX)⁻¹ per il disegno fisso: ellissi di equiprobabilità
+    var nn = xs.length; s.V = [s.sigma * s.sigma * (1 / nn + xm * xm / sxx), -s.sigma * s.sigma * xm / sxx, s.sigma * s.sigma / sxx];
+    s.icpts = new Float64Array(s.B); s.in95 = 0; s.prevPts = null; s.prevB = null; s.lastB = null; s.tStart = 0; s.dur = 0; s.uid = ++UID;
     return s;
   }
   /* minimi quadrati con diagnostiche */
@@ -15979,12 +16149,21 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   /* una replica: nuove risposte agli stessi x, poi una nuova Y₀ in x₀ (ordine identico in R) */
   function step() {
     if (S.k >= S.B) return false;
-    var xs = design(S.n), e = ERR[S.err].gen(S.rng, S.n), e0 = ERR[S.err].gen(S.rng, 1)[0];
+    var xs = design(S.n), e = ERR[S.err].gen(S.rng, S.n), e0 = ERR[S.err].gen(S.rng, 1)[0], oldPts = S.manual ? null : S.pts;
     S.pts = xs.map(function (x, i) { return [x, S.b0 + S.b1 * x + S.sigma * e[i]]; }); S.manual = false;
     var f = ols(S.pts), y0 = S.b0 + S.b1 * S.x0 + S.sigma * e0, m0 = S.b0 + S.b1 * S.x0, fit0 = f.b0 + f.b1 * S.x0;
     if (Math.abs(fit0 - m0) <= f.tc * f.seMean(S.x0)) S.covM++;
     if (Math.abs(y0 - fit0) <= f.tc * f.sePred(S.x0)) S.covP++;
-    S.slopes[S.k] = f.b1;
+    S.slopes[S.k] = f.b1; S.icpts[S.k] = f.b0;
+    // dentro l'ellisse al 95%? distanza di Mahalanobis² ≤ −2 ln 0,05 (chi-quadrato con 2 gradi di libertà)
+    var V = S.V, det = V[0] * V[2] - V[1] * V[1], d0 = f.b0 - S.b0, d1 = f.b1 - S.b1;
+    if ((V[2] * d0 * d0 - 2 * V[1] * d0 * d1 + V[0] * d1 * d1) / det <= -2 * Math.log(0.05)) S.in95++;
+    // motore di Simul2000: l'ultimo campione scivola dal precedente; con «Completa» niente animazione
+    S.prevPts = oldPts; S.prevB = S.lastB; S.lastB = [f.b0, f.b1];
+    var anim = run && !run.task && SA.flow;
+    S.tStart = anim ? SA.flow.now() : 0; S.dur = anim ? SA.flow.duration(run.running ? SA.ui.speedRate(run.speed) : 1) : 0;
+    if (layerE) layerE.pending.push([f.b0, f.b1]);
+    if (scene) { if (S.dur) scene.animate(S.dur); else scene.invalidate(); }
     var b = Math.floor((f.b1 - S.hlo) / ((S.hhi - S.hlo) / BINS)); if (b >= 0 && b < BINS) S.counts[b]++;
     S.k++; return true;
   }
@@ -15996,8 +16175,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     S.pts.forEach(function (p) { lo = Math.min(lo, p[1] - 1); hi = Math.max(hi, p[1] + 1); });
     return [Math.floor(lo), Math.ceil(hi)];
   }
+  function tween() { if (!S.tStart || !S.dur) return 1; return SA.flow.ease((SA.flow.now() - S.tStart) / S.dur); }
+  function shownPts() {
+    var tt = tween(), a = S.prevPts;
+    if (tt >= 1 || !a || a.length !== S.pts.length || drag != null) return S.pts;
+    return S.pts.map(function (p, i) { return [p[0], a[i][1] + (p[1] - a[i][1]) * tt]; }); // OLS di punti interpolati = interpolazione dei coefficienti
+  }
   function drawMain() {
-    var P = SA.plot, f = ols(S.pts), yr = S.yr || (S.yr = yRange());
+    var P = SA.plot, pts = shownPts(), f = ols(pts), yr = S.yr || (S.yr = yRange());
     var F = frameA = P.frame(figA, { W: 720, H: 380, x: [-0.5, 10.5], y: yr, xlabel: 'x', ylabel: 'y', label: 'Dati, retta dei minimi quadrati e bande al 95%' });
     var t = F.t, g = F.g, i, up = [], dn = [], pu = [], pd = [];
     F.root.style.touchAction = 'none'; F.root.style.cursor = 'crosshair';
@@ -16012,7 +16197,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.svg('line', { x1: F.x(S.x0), x2: F.x(S.x0), y1: F.m.t, y2: F.y(yr[0]), stroke: t.accent, 'stroke-dasharray': '4 3' }, g);
     P.text(g, F.x(S.x0) + 4, F.m.t + 10, 'x₀', { fill: t.accent, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
     var maxC = 0, imax = -1; f.diag.forEach(function (d, j) { if (d.cook > maxC) { maxC = d.cook; imax = j; } });
-    S.pts.forEach(function (p, j) {
+    pts.forEach(function (p, j) {
       var d = f.diag[j], yh = f.b0 + f.b1 * p[0], infl = d.cook > 0.5;
       P.svg('line', { x1: F.x(p[0]), x2: F.x(p[0]), y1: F.y(p[1]), y2: F.y(yh), stroke: t.c2, 'stroke-opacity': 0.6, 'stroke-width': 1 }, g);
       P.svg('circle', { cx: F.x(p[0]), cy: F.y(p[1]), r: 4 + 14 * Math.min(1, d.h), fill: infl ? t.c2 : t.c1, 'fill-opacity': 0.35, stroke: infl ? t.c2 : t.c1, 'stroke-width': j === imax && maxC > 0.5 ? 2.5 : 1.2,
@@ -16059,6 +16244,44 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.curve(F, function (b) { return SA.dens.norm(b, S.b1, sd); }, S.hlo, S.hhi, { stroke: t.c_theory });
     P.svg('line', { x1: F.x(S.b1), x2: F.x(S.b1), y1: F.m.t, y2: F.y(0), stroke: t.ink, 'stroke-dasharray': '3 3' }, F.g);
   }
+  /* ---------- coppie di stime ed ellissi di equiprobabilità (canvas, motore di Simul2000) ---------- */
+  function ellipseRange() { var s0 = Math.sqrt(S.V[0]), s1 = Math.sqrt(S.V[2]); return [S.b0 - 4.2 * s0, S.b0 + 4.2 * s0, S.b1 - 4.2 * s1, S.b1 + 4.2 * s1]; }
+  function drawEllipses() {
+    var c = SA.flow.fit(cvE); if (!c) return;
+    var ctx = c.ctx, th = SA.theme(), br = ellipseRange();
+    ctx.clearRect(0, 0, c.w, c.h);
+    var A = SA.flow.axes(ctx, c.w, c.h, [br[0], br[1]], [br[2], br[3]], { nx: 6, xlabel: 'β̂₀ (intercetta)', ylabel: 'β̂₁ (pendenza)' });
+    // strato permanente: ogni coppia si disegna una sola volta
+    layerE.sync(c, [c.w, c.h, c.d, S.uid, SA.theme._key || ''].join('|'), function () { var a = []; for (var j = 0; j < S.k; j++) a.push([S.icpts[j], S.slopes[j]]); return a; });
+    var keep = tween() < 1 && layerE.pending.length ? layerE.pending.pop() : null; // l'ultima coppia entra nello strato a fine scivolata
+    layerE.paint(c, function (x, list) {
+      x.save(); x.beginPath(); x.rect(A.L, A.T, A.pw, A.ph); x.clip();
+      var r = S.B > 2000 ? 1.4 : S.B > 500 ? 2 : 2.6; x.fillStyle = th.c1; x.globalAlpha = S.B > 2000 ? 0.45 : 0.75; x.beginPath();
+      list.forEach(function (q) { var px = A.X(q[0]), py = A.Y(q[1]); x.moveTo(px + r, py); x.arc(px, py, r, 0, 6.2832); });
+      x.fill(); x.restore(); x.globalAlpha = 1;
+    });
+    if (keep) layerE.pending.push(keep);
+    layerE.blit(c);
+    A.clip();
+    var v0 = S.V[0], cv = S.V[1], v1 = S.V[2], tr = v0 + v1, dt = v0 * v1 - cv * cv, disc = Math.sqrt(Math.max(0, tr * tr / 4 - dt)), l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+    var ang = Math.abs(cv) < 1e-15 ? (v0 >= v1 ? 0 : Math.PI / 2) : Math.atan2(l1 - v0, cv), ex = [Math.cos(ang), Math.sin(ang)], ey = [-Math.sin(ang), Math.cos(ang)];
+    [[0.5, th.c3], [0.8, th.c2], [0.95, th.accent], [0.99, th.ink]].forEach(function (pc) {
+      var cc = Math.sqrt(-2 * Math.log(1 - pc[0])); ctx.strokeStyle = pc[1]; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (var j = 0; j <= 120; j++) { var a = 2 * Math.PI * j / 120, u = cc * Math.sqrt(l1) * Math.cos(a), w = cc * Math.sqrt(Math.max(0, l2)) * Math.sin(a), X = S.b0 + u * ex[0] + w * ey[0], Y = S.b1 + u * ex[1] + w * ey[1]; if (j) ctx.lineTo(A.X(X), A.Y(Y)); else ctx.moveTo(A.X(X), A.Y(Y)); }
+      ctx.stroke();
+      var q = Math.PI / 4, uu = cc * Math.sqrt(l1) * Math.cos(q), vv = cc * Math.sqrt(Math.max(0, l2)) * Math.sin(q), lx = S.b0 + uu * ex[0] + vv * ey[0], ly = S.b1 + uu * ex[1] + vv * ey[1];
+      ctx.fillStyle = pc[1]; ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('p = ' + SA.fmt(pc[0], 2), A.X(lx) + 4, A.Y(ly) - 2);
+    });
+    ctx.strokeStyle = th.ink; ctx.lineWidth = 1.6; var px = A.X(S.b0), py = A.Y(S.b1); ctx.beginPath(); ctx.moveTo(px - 8, py); ctx.lineTo(px + 8, py); ctx.moveTo(px, py - 8); ctx.lineTo(px, py + 8); ctx.stroke();
+    if (S.lastB && !S.manual) { // l'ultima coppia scivola dalla precedente
+      var tt = tween(), pb = S.prevB || S.lastB, ca = pb[0] + (S.lastB[0] - pb[0]) * tt, cb = pb[1] + (S.lastB[1] - pb[1]) * tt;
+      ctx.fillStyle = th.accent; ctx.strokeStyle = th.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(A.X(ca), A.Y(cb), 6, 0, 6.2832); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = th.ink_3; ctx.font = '11.5px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + 6);
+  }
+  function drawScene() { if (tween() < 1) drawMain(); drawEllipses(); }
   function legends() {
     var t = SA.theme(), sw = SA.plot.legendSwatch; legA.innerHTML = ''; legB.innerHTML = ''; legC.innerHTML = '';
     legA.append(el('span', sw(t.c1, null), 'retta stimata'), el('span', sw(t.ink_3, '2 3'), 'retta vera'),
@@ -16066,6 +16289,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       el('span', el('i', { style: 'display:inline-block;width:18px;height:10px;border:1px dashed ' + t.c3 + ';border-radius:2px' }), 'intervallo di previsione'));
     legB.append(el('span', sw(t.c1, null, 'circle'), 'osservazioni'), el('span', sw(t.c2, null, 'diamond'), 'influenti (Cook > 0,5)'), el('span', sw(t.ink_3, '4 3'), 'curve di livello di Cook'));
     legC.append(el('span', sw(t.c1, null), 'pendenze stimate'), el('span', sw(t.c_theory, null), 'N(β₁, σ²/Sxx)'));
+    if (legE) { legE.innerHTML = ''; legE.append(el('span', sw(t.c1, null, 'circle'), '(β̂₀, β̂₁) di ogni campione'), el('span', '+ valori veri'), el('span', sw(t.accent, null), 'ellissi di equiprobabilità ' + (S.err === 'norm' ? '(esatte)' : '(approssimate: errori non normali)'))); }
   }
 
   /* ---------- tabella ---------- */
@@ -16121,13 +16345,23 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       '  fit <- lm(y ~ x)',
       '  ci <- predict(fit, tibble(x = x0), interval = "confidence")',
       '  pi <- predict(fit, tibble(x = x0), interval = "prediction")',
-      '  tibble(pendenza = coef(fit)[2],',
+      '  tibble(intercetta = coef(fit)[1], pendenza = coef(fit)[2],',
       '         copre_media = ci[2] <= b0 + b1 * x0 & b0 + b1 * x0 <= ci[3],',
       '         copre_y0    = pi[2] <= y0 & y0 <= pi[3])',
       '}', 'sim <- map(seq_len(B), \\(b) replica()) |> list_rbind()', '',
       'sim |> summarise(media_pendenza = mean(pendenza), sd_pendenza = sd(pendenza),',
       '                 copertura_media = mean(copre_media), copertura_previsione = mean(copre_y0))',
       'c(sd_teorica = sigma / sqrt(sum((x - mean(x))^2)))', '',
+      '# Coppie (intercetta, pendenza) ed ellissi di equiprobabilità: V = sigma^2 (X\'X)^-1',
+      'X <- cbind(1, x); V <- sigma^2 * solve(crossprod(X)); e <- eigen(V)',
+      'ellisse <- function(p) { th <- seq(0, 2 * pi, length.out = 200); cc <- sqrt(-2 * log(1 - p))',
+      '  Z <- cbind(cc * sqrt(e$values[1]) * cos(th), cc * sqrt(e$values[2]) * sin(th)) %*% t(e$vectors)',
+      '  tibble(b0 = b0 + Z[, 1], b1 = b1 + Z[, 2], p = factor(p)) }',
+      'd2 <- mahalanobis(cbind(sim$intercetta, sim$pendenza), c(b0, b1), V)',
+      'c(dentro_95 = mean(d2 <= qchisq(0.95, 2)))   # ' + (S.k ? 'browser: ' + SA.fmt(S.in95 / S.k, 4).replace(',', '.') : ''),
+      'ggplot(sim, aes(intercetta, pendenza)) + geom_point(alpha = 0.4, size = 1) +',
+      '  geom_path(data = map(c(0.5, 0.8, 0.95, 0.99), ellisse) |> list_rbind(), aes(b0, b1, colour = p)) +',
+      '  annotate("point", x = b0, y = b1, shape = 3, size = 4) + labs(title = "Ellissi di equiprobabilità delle stime") + theme_minimal()', '',
       '# Diagnostiche di un campione: leva e distanza di Cook',
       'set.seed(' + S.seed + ')', 'y <- b0 + b1 * x + sigma * errori(n)', 'fit <- lm(y ~ x)',
       'tibble(x, y, leva = hatvalues(fit), cook = cooks.distance(fit), res_std = rstandard(fit)) |> arrange(desc(cook)) |> head()', '',
@@ -16164,7 +16398,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   var run, codeBox, ctrlBox;
   function refresh(light) { S.yr = drag != null ? S.yr : null; drawMain(); drawInfluence(); if (!light) { updateTable(); } }
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); if (scene) scene.invalidate(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -16214,6 +16448,8 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         el('div.fig', el('div.fig-title', el('h3', 'Dati e retta'), legA), el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Trascina un punto · clic su un’area vuota per aggiungerne uno · doppio clic per eliminarlo'), figA),
         el('div.fig', el('div.fig-title', el('h3', 'Residui standardizzati e leverage'), legB), figB),
         el('div.fig', el('div.fig-title', el('h3', 'Pendenza stimata nei campioni ripetuti'), legC), figC),
+        el('div.fig', el('div.fig-title', el('h3', 'Coppie di stime ed ellissi di equiprobabilità'), legE = el('div.legend')),
+          el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Ogni punto è la coppia (intercetta, pendenza) stimata su un campione. Le ellissi contengono, con probabilità p, la coppia stimata: N((β₀, β₁), σ²(XᵀX)⁻¹). La loro inclinazione mostra che intercetta e pendenza stimate sono correlate.'), figE = el('div')),
         el('div.toolbar', SA.ui.button('Dati CSV', { icon: 'download', cls: 'btn-ghost', onclick: function () {
           var rows = [['x', 'y']]; S.pts.forEach(function (p) { rows.push([p[0], p[1]]); }); SA.ui.download('statatlas_lab10_dati.csv', SA.ui.csv(rows), 'text/csv'); } }),
           SA.ui.button('Figura PNG', { icon: 'download', cls: 'btn-ghost', onclick: function () { SA.ui.exportPNG([figA.querySelector('svg'), figB.querySelector('svg')], 'statatlas_lab10.png', ['Regressione lineare', S.pts.length + ' punti · seed ' + S.seed]); } })))));
@@ -16225,11 +16461,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       var s6 = SA.ui.step('6', 'Riproduci in R', 'lm(), predict() e diagnostiche'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab10_regressione.R');
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
+      cvE = SA.flow.canvas(figE, 720, 440, 'Coppie di stime di intercetta e pendenza con le ellissi di equiprobabilità'); layerE = SA.flow.layer();
+      if (scene) scene.stop(); scene = SA.flow.scene(drawScene);
+      if (window.ResizeObserver) new ResizeObserver(function () { if (scene) scene.invalidate(); }).observe(figE);
       step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag();
       document.addEventListener('keydown', run.key);
     },
-    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
-    redraw: function () { legends(); render(true); }
+    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (scene) scene.stop(); scene = null; },
+    redraw: function () { legends(); render(true); if (layerE) layerE.reset(); if (scene) scene.invalidate(); }
   });
 })();
 

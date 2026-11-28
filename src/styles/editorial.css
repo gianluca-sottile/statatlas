@@ -315,3 +315,25 @@ a.eqref { color: var(--accent); text-decoration: none; font-variant-numeric: tab
 .pedagogy-equation { margin: 22px 0 12px; }
 .pedagogy-equation > .muted { font-size: .78rem; margin-bottom: 7px; }
 .pedagogy-equation .eq { max-width: 100%; }
+
+/* mappa dei laboratori su smartphone: elenco per parti con legami toccabili */
+.atlas-list { display: grid; gap: 8px; }
+.atlas-part { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.atlas-part > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; cursor: pointer; font: 650 .95rem var(--sans); color: var(--ink); list-style: none; }
+.atlas-part > summary::-webkit-details-marker { display: none; }
+.atlas-part > summary::after { content: '+'; margin-left: auto; font-weight: 700; color: var(--ink-3); }
+.atlas-part[open] > summary::after { content: '−'; }
+.atlas-num { font: 700 1rem var(--serif); color: var(--accent); min-width: 2.2em; }
+.atlas-count { margin-left: auto; font: 500 .75rem var(--sans); color: var(--ink-3); white-space: nowrap; }
+.atlas-part > summary .atlas-count { margin-left: 0; }
+.atlas-cards { display: grid; gap: 6px; padding: 0 10px 10px; }
+.atlas-card { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 10px; text-align: left; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); font: 600 .9rem/1.25 var(--sans); cursor: pointer; }
+.atlas-card .atlas-title { flex: 1; }
+.atlas-card.linked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+.atlas-card.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.atlas-card.on .atlas-num, .atlas-card.on .atlas-count { color: var(--paper); }
+.atlas-links { display: grid; gap: 6px; margin: 0 0 10px; }
+.atlas-links button { display: grid; gap: 1px; text-align: left; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: .85rem/1.3 var(--sans); cursor: pointer; }
+.atlas-dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.atlas-why { color: var(--ink-2); font-size: .8rem; }
+@media (max-width: 760px) { .modal-wide .feedback { position: sticky; bottom: 0; max-height: 45vh; overflow: auto; box-shadow: 0 -8px 18px -14px rgba(0,0,0,.35); } }

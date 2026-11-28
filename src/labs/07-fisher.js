@@ -155,7 +155,7 @@
     for (i = 0; i <= 100; i++) { var v = S.hlo + (S.hhi - S.hlo) * i / 100; peak = Math.max(peak, ex && ex.d ? ex.d(v) : 0, isNaN(asd) ? 0 : SA.dens.norm(v, S.theta, asd)); }
     if (S.k) { var bw = (S.hhi - S.hlo) / BINS; for (i = 0; i < BINS; i++) peak = Math.max(peak, Math.min(S.counts[i] / (S.k * bw), peak * 1.5)); }
     if (!(peak > 0)) peak = 1;
-    var f = P.frame(figB, { W: 720, H: 260, x: [+S.hlo.toPrecision(3), +S.hhi.toPrecision(3)], y: [0, +(peak * 1.3).toPrecision(2)], xlabel: 'θ̂', ylabel: 'densità', label: 'Distribuzione campionaria dello stimatore' });
+    var f = P.frame(figB, { W: 720, H: 260, x: [+S.hlo.toPrecision(3), +S.hhi.toPrecision(3)], y: [0, +(peak * 1.3).toPrecision(2)], xlabel: 'θ̂', ylabel: 'densità', label: 'Distribuzione campionaria dello stimatore', ySmooth: true });
     var t = f.t, g = f.g;
     P.hist(f, S.counts, S.hlo, S.hhi, S.k, t.c1);
     if (!isNaN(asd)) P.curve(f, function (v) { return SA.dens.norm(v, S.theta, asd); }, S.hlo, S.hhi, { stroke: t.c2, 'stroke-dasharray': '7 4' });

@@ -1,7 +1,7 @@
 /* StatAtlas · Lab 10 — Regressione lineare interattiva.
  * Spunto da Simul2000 (regressione interattiva); implementazione e testi originali. */
 (function () {
-  var el, S, BINS = 36, X0 = 0, X1 = 10;
+  var el, S, BINS = 36, X0 = 0, X1 = 10, UID = 0, run = null, figE, legE, cvE = null, layerE = null, scene = null;
   var tq = function (p, df) { return SA.laws.get('t').q(p, { df: df }); };
   var ERR = {
     norm: { label: 'Normali', gen: function (g, n) { var o = new Float64Array(n); for (var i = 0; i < n; i++) o[i] = g.norm(); return o; }, r: 'rnorm(n)' },
@@ -18,6 +18,9 @@
     var xs = design(s.n); s.pts = xs.map(function (x) { return [x, 0]; });
     var sxx = 0, xm = (X0 + X1) / 2; xs.forEach(function (x) { sxx += (x - xm) * (x - xm); }); s.sdSlope = s.sigma / Math.sqrt(sxx);
     s.hlo = s.b1 - 4.5 * s.sdSlope; s.hhi = s.b1 + 4.5 * s.sdSlope;
+    // covarianza esatta di (β̂₀, β̂₁) = σ²(XᵀX)⁻¹ per il disegno fisso: ellissi di equiprobabilità
+    var nn = xs.length; s.V = [s.sigma * s.sigma * (1 / nn + xm * xm / sxx), -s.sigma * s.sigma * xm / sxx, s.sigma * s.sigma / sxx];
+    s.icpts = new Float64Array(s.B); s.in95 = 0; s.prevPts = null; s.prevB = null; s.lastB = null; s.tStart = 0; s.dur = 0; s.uid = ++UID;
     return s;
   }
   /* minimi quadrati con diagnostiche */
@@ -39,12 +42,21 @@
   /* una replica: nuove risposte agli stessi x, poi una nuova Y₀ in x₀ (ordine identico in R) */
   function step() {
     if (S.k >= S.B) return false;
-    var xs = design(S.n), e = ERR[S.err].gen(S.rng, S.n), e0 = ERR[S.err].gen(S.rng, 1)[0];
+    var xs = design(S.n), e = ERR[S.err].gen(S.rng, S.n), e0 = ERR[S.err].gen(S.rng, 1)[0], oldPts = S.manual ? null : S.pts;
     S.pts = xs.map(function (x, i) { return [x, S.b0 + S.b1 * x + S.sigma * e[i]]; }); S.manual = false;
     var f = ols(S.pts), y0 = S.b0 + S.b1 * S.x0 + S.sigma * e0, m0 = S.b0 + S.b1 * S.x0, fit0 = f.b0 + f.b1 * S.x0;
     if (Math.abs(fit0 - m0) <= f.tc * f.seMean(S.x0)) S.covM++;
     if (Math.abs(y0 - fit0) <= f.tc * f.sePred(S.x0)) S.covP++;
-    S.slopes[S.k] = f.b1;
+    S.slopes[S.k] = f.b1; S.icpts[S.k] = f.b0;
+    // dentro l'ellisse al 95%? distanza di Mahalanobis² ≤ −2 ln 0,05 (chi-quadrato con 2 gradi di libertà)
+    var V = S.V, det = V[0] * V[2] - V[1] * V[1], d0 = f.b0 - S.b0, d1 = f.b1 - S.b1;
+    if ((V[2] * d0 * d0 - 2 * V[1] * d0 * d1 + V[0] * d1 * d1) / det <= -2 * Math.log(0.05)) S.in95++;
+    // motore di Simul2000: l'ultimo campione scivola dal precedente; con «Completa» niente animazione
+    S.prevPts = oldPts; S.prevB = S.lastB; S.lastB = [f.b0, f.b1];
+    var anim = run && !run.task && SA.flow;
+    S.tStart = anim ? SA.flow.now() : 0; S.dur = anim ? SA.flow.duration(run.running ? SA.ui.speedRate(run.speed) : 1) : 0;
+    if (layerE) layerE.pending.push([f.b0, f.b1]);
+    if (scene) { if (S.dur) scene.animate(S.dur); else scene.invalidate(); }
     var b = Math.floor((f.b1 - S.hlo) / ((S.hhi - S.hlo) / BINS)); if (b >= 0 && b < BINS) S.counts[b]++;
     S.k++; return true;
   }
@@ -56,8 +68,14 @@
     S.pts.forEach(function (p) { lo = Math.min(lo, p[1] - 1); hi = Math.max(hi, p[1] + 1); });
     return [Math.floor(lo), Math.ceil(hi)];
   }
+  function tween() { if (!S.tStart || !S.dur) return 1; return SA.flow.ease((SA.flow.now() - S.tStart) / S.dur); }
+  function shownPts() {
+    var tt = tween(), a = S.prevPts;
+    if (tt >= 1 || !a || a.length !== S.pts.length || drag != null) return S.pts;
+    return S.pts.map(function (p, i) { return [p[0], a[i][1] + (p[1] - a[i][1]) * tt]; }); // OLS di punti interpolati = interpolazione dei coefficienti
+  }
   function drawMain() {
-    var P = SA.plot, f = ols(S.pts), yr = S.yr || (S.yr = yRange());
+    var P = SA.plot, pts = shownPts(), f = ols(pts), yr = S.yr || (S.yr = yRange());
     var F = frameA = P.frame(figA, { W: 720, H: 380, x: [-0.5, 10.5], y: yr, xlabel: 'x', ylabel: 'y', label: 'Dati, retta dei minimi quadrati e bande al 95%' });
     var t = F.t, g = F.g, i, up = [], dn = [], pu = [], pd = [];
     F.root.style.touchAction = 'none'; F.root.style.cursor = 'crosshair';
@@ -72,7 +90,7 @@
     P.svg('line', { x1: F.x(S.x0), x2: F.x(S.x0), y1: F.m.t, y2: F.y(yr[0]), stroke: t.accent, 'stroke-dasharray': '4 3' }, g);
     P.text(g, F.x(S.x0) + 4, F.m.t + 10, 'x₀', { fill: t.accent, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
     var maxC = 0, imax = -1; f.diag.forEach(function (d, j) { if (d.cook > maxC) { maxC = d.cook; imax = j; } });
-    S.pts.forEach(function (p, j) {
+    pts.forEach(function (p, j) {
       var d = f.diag[j], yh = f.b0 + f.b1 * p[0], infl = d.cook > 0.5;
       P.svg('line', { x1: F.x(p[0]), x2: F.x(p[0]), y1: F.y(p[1]), y2: F.y(yh), stroke: t.c2, 'stroke-opacity': 0.6, 'stroke-width': 1 }, g);
       P.svg('circle', { cx: F.x(p[0]), cy: F.y(p[1]), r: 4 + 14 * Math.min(1, d.h), fill: infl ? t.c2 : t.c1, 'fill-opacity': 0.35, stroke: infl ? t.c2 : t.c1, 'stroke-width': j === imax && maxC > 0.5 ? 2.5 : 1.2,
@@ -119,6 +137,44 @@
     P.curve(F, function (b) { return SA.dens.norm(b, S.b1, sd); }, S.hlo, S.hhi, { stroke: t.c_theory });
     P.svg('line', { x1: F.x(S.b1), x2: F.x(S.b1), y1: F.m.t, y2: F.y(0), stroke: t.ink, 'stroke-dasharray': '3 3' }, F.g);
   }
+  /* ---------- coppie di stime ed ellissi di equiprobabilità (canvas, motore di Simul2000) ---------- */
+  function ellipseRange() { var s0 = Math.sqrt(S.V[0]), s1 = Math.sqrt(S.V[2]); return [S.b0 - 4.2 * s0, S.b0 + 4.2 * s0, S.b1 - 4.2 * s1, S.b1 + 4.2 * s1]; }
+  function drawEllipses() {
+    var c = SA.flow.fit(cvE); if (!c) return;
+    var ctx = c.ctx, th = SA.theme(), br = ellipseRange();
+    ctx.clearRect(0, 0, c.w, c.h);
+    var A = SA.flow.axes(ctx, c.w, c.h, [br[0], br[1]], [br[2], br[3]], { nx: 6, xlabel: 'β̂₀ (intercetta)', ylabel: 'β̂₁ (pendenza)' });
+    // strato permanente: ogni coppia si disegna una sola volta
+    layerE.sync(c, [c.w, c.h, c.d, S.uid, SA.theme._key || ''].join('|'), function () { var a = []; for (var j = 0; j < S.k; j++) a.push([S.icpts[j], S.slopes[j]]); return a; });
+    var keep = tween() < 1 && layerE.pending.length ? layerE.pending.pop() : null; // l'ultima coppia entra nello strato a fine scivolata
+    layerE.paint(c, function (x, list) {
+      x.save(); x.beginPath(); x.rect(A.L, A.T, A.pw, A.ph); x.clip();
+      var r = S.B > 2000 ? 1.4 : S.B > 500 ? 2 : 2.6; x.fillStyle = th.c1; x.globalAlpha = S.B > 2000 ? 0.45 : 0.75; x.beginPath();
+      list.forEach(function (q) { var px = A.X(q[0]), py = A.Y(q[1]); x.moveTo(px + r, py); x.arc(px, py, r, 0, 6.2832); });
+      x.fill(); x.restore(); x.globalAlpha = 1;
+    });
+    if (keep) layerE.pending.push(keep);
+    layerE.blit(c);
+    A.clip();
+    var v0 = S.V[0], cv = S.V[1], v1 = S.V[2], tr = v0 + v1, dt = v0 * v1 - cv * cv, disc = Math.sqrt(Math.max(0, tr * tr / 4 - dt)), l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+    var ang = Math.abs(cv) < 1e-15 ? (v0 >= v1 ? 0 : Math.PI / 2) : Math.atan2(l1 - v0, cv), ex = [Math.cos(ang), Math.sin(ang)], ey = [-Math.sin(ang), Math.cos(ang)];
+    [[0.5, th.c3], [0.8, th.c2], [0.95, th.accent], [0.99, th.ink]].forEach(function (pc) {
+      var cc = Math.sqrt(-2 * Math.log(1 - pc[0])); ctx.strokeStyle = pc[1]; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (var j = 0; j <= 120; j++) { var a = 2 * Math.PI * j / 120, u = cc * Math.sqrt(l1) * Math.cos(a), w = cc * Math.sqrt(Math.max(0, l2)) * Math.sin(a), X = S.b0 + u * ex[0] + w * ey[0], Y = S.b1 + u * ex[1] + w * ey[1]; if (j) ctx.lineTo(A.X(X), A.Y(Y)); else ctx.moveTo(A.X(X), A.Y(Y)); }
+      ctx.stroke();
+      var q = Math.PI / 4, uu = cc * Math.sqrt(l1) * Math.cos(q), vv = cc * Math.sqrt(Math.max(0, l2)) * Math.sin(q), lx = S.b0 + uu * ex[0] + vv * ey[0], ly = S.b1 + uu * ex[1] + vv * ey[1];
+      ctx.fillStyle = pc[1]; ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('p = ' + SA.fmt(pc[0], 2), A.X(lx) + 4, A.Y(ly) - 2);
+    });
+    ctx.strokeStyle = th.ink; ctx.lineWidth = 1.6; var px = A.X(S.b0), py = A.Y(S.b1); ctx.beginPath(); ctx.moveTo(px - 8, py); ctx.lineTo(px + 8, py); ctx.moveTo(px, py - 8); ctx.lineTo(px, py + 8); ctx.stroke();
+    if (S.lastB && !S.manual) { // l'ultima coppia scivola dalla precedente
+      var tt = tween(), pb = S.prevB || S.lastB, ca = pb[0] + (S.lastB[0] - pb[0]) * tt, cb = pb[1] + (S.lastB[1] - pb[1]) * tt;
+      ctx.fillStyle = th.accent; ctx.strokeStyle = th.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(A.X(ca), A.Y(cb), 6, 0, 6.2832); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = th.ink_3; ctx.font = '11.5px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + 6);
+  }
+  function drawScene() { if (tween() < 1) drawMain(); drawEllipses(); }
   function legends() {
     var t = SA.theme(), sw = SA.plot.legendSwatch; legA.innerHTML = ''; legB.innerHTML = ''; legC.innerHTML = '';
     legA.append(el('span', sw(t.c1, null), 'retta stimata'), el('span', sw(t.ink_3, '2 3'), 'retta vera'),
@@ -126,6 +182,7 @@
       el('span', el('i', { style: 'display:inline-block;width:18px;height:10px;border:1px dashed ' + t.c3 + ';border-radius:2px' }), 'intervallo di previsione'));
     legB.append(el('span', sw(t.c1, null, 'circle'), 'osservazioni'), el('span', sw(t.c2, null, 'diamond'), 'influenti (Cook > 0,5)'), el('span', sw(t.ink_3, '4 3'), 'curve di livello di Cook'));
     legC.append(el('span', sw(t.c1, null), 'pendenze stimate'), el('span', sw(t.c_theory, null), 'N(β₁, σ²/Sxx)'));
+    if (legE) { legE.innerHTML = ''; legE.append(el('span', sw(t.c1, null, 'circle'), '(β̂₀, β̂₁) di ogni campione'), el('span', '+ valori veri'), el('span', sw(t.accent, null), 'ellissi di equiprobabilità ' + (S.err === 'norm' ? '(esatte)' : '(approssimate: errori non normali)'))); }
   }
 
   /* ---------- tabella ---------- */
@@ -181,13 +238,23 @@
       '  fit <- lm(y ~ x)',
       '  ci <- predict(fit, tibble(x = x0), interval = "confidence")',
       '  pi <- predict(fit, tibble(x = x0), interval = "prediction")',
-      '  tibble(pendenza = coef(fit)[2],',
+      '  tibble(intercetta = coef(fit)[1], pendenza = coef(fit)[2],',
       '         copre_media = ci[2] <= b0 + b1 * x0 & b0 + b1 * x0 <= ci[3],',
       '         copre_y0    = pi[2] <= y0 & y0 <= pi[3])',
       '}', 'sim <- map(seq_len(B), \\(b) replica()) |> list_rbind()', '',
       'sim |> summarise(media_pendenza = mean(pendenza), sd_pendenza = sd(pendenza),',
       '                 copertura_media = mean(copre_media), copertura_previsione = mean(copre_y0))',
       'c(sd_teorica = sigma / sqrt(sum((x - mean(x))^2)))', '',
+      '# Coppie (intercetta, pendenza) ed ellissi di equiprobabilità: V = sigma^2 (X\'X)^-1',
+      'X <- cbind(1, x); V <- sigma^2 * solve(crossprod(X)); e <- eigen(V)',
+      'ellisse <- function(p) { th <- seq(0, 2 * pi, length.out = 200); cc <- sqrt(-2 * log(1 - p))',
+      '  Z <- cbind(cc * sqrt(e$values[1]) * cos(th), cc * sqrt(e$values[2]) * sin(th)) %*% t(e$vectors)',
+      '  tibble(b0 = b0 + Z[, 1], b1 = b1 + Z[, 2], p = factor(p)) }',
+      'd2 <- mahalanobis(cbind(sim$intercetta, sim$pendenza), c(b0, b1), V)',
+      'c(dentro_95 = mean(d2 <= qchisq(0.95, 2)))   # ' + (S.k ? 'browser: ' + SA.fmt(S.in95 / S.k, 4).replace(',', '.') : ''),
+      'ggplot(sim, aes(intercetta, pendenza)) + geom_point(alpha = 0.4, size = 1) +',
+      '  geom_path(data = map(c(0.5, 0.8, 0.95, 0.99), ellisse) |> list_rbind(), aes(b0, b1, colour = p)) +',
+      '  annotate("point", x = b0, y = b1, shape = 3, size = 4) + labs(title = "Ellissi di equiprobabilità delle stime") + theme_minimal()', '',
       '# Diagnostiche di un campione: leva e distanza di Cook',
       'set.seed(' + S.seed + ')', 'y <- b0 + b1 * x + sigma * errori(n)', 'fit <- lm(y ~ x)',
       'tibble(x, y, leva = hatvalues(fit), cook = cooks.distance(fit), res_std = rstandard(fit)) |> arrange(desc(cook)) |> head()', '',
@@ -224,7 +291,7 @@
   var run, codeBox, ctrlBox;
   function refresh(light) { S.yr = drag != null ? S.yr : null; drawMain(); drawInfluence(); if (!light) { updateTable(); } }
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); if (scene) scene.invalidate(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -274,6 +341,8 @@
         el('div.fig', el('div.fig-title', el('h3', 'Dati e retta'), legA), el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Trascina un punto · clic su un’area vuota per aggiungerne uno · doppio clic per eliminarlo'), figA),
         el('div.fig', el('div.fig-title', el('h3', 'Residui standardizzati e leverage'), legB), figB),
         el('div.fig', el('div.fig-title', el('h3', 'Pendenza stimata nei campioni ripetuti'), legC), figC),
+        el('div.fig', el('div.fig-title', el('h3', 'Coppie di stime ed ellissi di equiprobabilità'), legE = el('div.legend')),
+          el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Ogni punto è la coppia (intercetta, pendenza) stimata su un campione. Le ellissi contengono, con probabilità p, la coppia stimata: N((β₀, β₁), σ²(XᵀX)⁻¹). La loro inclinazione mostra che intercetta e pendenza stimate sono correlate.'), figE = el('div')),
         el('div.toolbar', SA.ui.button('Dati CSV', { icon: 'download', cls: 'btn-ghost', onclick: function () {
           var rows = [['x', 'y']]; S.pts.forEach(function (p) { rows.push([p[0], p[1]]); }); SA.ui.download('statatlas_lab10_dati.csv', SA.ui.csv(rows), 'text/csv'); } }),
           SA.ui.button('Figura PNG', { icon: 'download', cls: 'btn-ghost', onclick: function () { SA.ui.exportPNG([figA.querySelector('svg'), figB.querySelector('svg')], 'statatlas_lab10.png', ['Regressione lineare', S.pts.length + ' punti · seed ' + S.seed]); } })))));
@@ -285,10 +354,13 @@
       var s6 = SA.ui.step('6', 'Riproduci in R', 'lm(), predict() e diagnostiche'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab10_regressione.R');
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
+      cvE = SA.flow.canvas(figE, 720, 440, 'Coppie di stime di intercetta e pendenza con le ellissi di equiprobabilità'); layerE = SA.flow.layer();
+      if (scene) scene.stop(); scene = SA.flow.scene(drawScene);
+      if (window.ResizeObserver) new ResizeObserver(function () { if (scene) scene.invalidate(); }).observe(figE);
       step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag();
       document.addEventListener('keydown', run.key);
     },
-    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
-    redraw: function () { legends(); render(true); }
+    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (scene) scene.stop(); scene = null; },
+    redraw: function () { legends(); render(true); if (layerE) layerE.reset(); if (scene) scene.invalidate(); }
   });
 })();
