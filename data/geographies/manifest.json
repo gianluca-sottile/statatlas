@@ -1,0 +1,167 @@
+{
+  "id": "sicilia-comuni-2026",
+  "generated": "2026-11-28",
+  "script": "scripts/build_geo_data.py",
+  "geometry_source": "Istat — Confini delle unità amministrative a fini statistici al 1° gennaio 2026, versione generalizzata (Limiti01012026_g, strato Com01012026_g)",
+  "source_url": "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/",
+  "download_url": "https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip",
+  "valid_on": "2026-01-01",
+  "license": "CC BY 4.0 (https://www.istat.it/note-legali/) — citazione della fonte e indicazione delle modifiche",
+  "modifications": "selezione dei comuni della Sicilia (COD_REG = 19); riproiezione da EPSG:32632 a EPSG:32633; semplificazione topologica degli archi (Douglas-Peucker, 110 m); quantizzazione a 10 m; riquadro Italia dalle regioni semplificate a 4000 m",
+  "source_crs": "WGS 84 / UTM zone 32N",
+  "source_epsg": 32632,
+  "display_crs": "EPSG:32633",
+  "metric_crs": "EPSG:32632 (pesi, aree, centroidi) · EPSG:32633 (distanze e disegno)",
+  "indicator_mode": "synthetic — valori simulati nel browser, non dati osservati",
+  "sha256": {
+    "Com01012026_g_WGS84.dbf": "d1ad9f13093276ede95919e79301c5146f72f4ecbc0966c422bc09d03f992801",
+    "Com01012026_g_WGS84.prj": "10a2674d7bc43a70df19daf98d0b1deb3f5222f03659e1b4d82b395c20177cb9",
+    "Com01012026_g_WGS84.shp": "39dfbb7344a3bb06b8ca2787d2ebdd27fd7c02e37db5c9002b90f362f768435c",
+    "Com01012026_g_WGS84.shx": "d7f1223aac17ad410ed22b818fdf20f2a46ce6e002951657f4ca326f0265b802"
+  },
+  "output_sha256": "5efd80c45fbb7206f82b62cf6ffa3adacdfae35514a9ae6d3fc3e0535dbecdb8",
+  "output_bytes": 252344,
+  "qa": {
+    "n_units": 391,
+    "n_main_island": 383,
+    "n_minor_islands": 8,
+    "source_vertices": 57826,
+    "output_vertices": 13410,
+    "arcs": 2013,
+    "arcs_kept_unsimplified": 61,
+    "invalid_source_geometries": [
+      "Santa Ninfa",
+      "Bronte"
+    ],
+    "invalid_after_simplification": [],
+    "weights_from": "geometria originale nel CRS sorgente (prima della semplificazione)",
+    "queen_links": 2126,
+    "rook_links": 2072,
+    "queen_isolates": [
+      "Favignana",
+      "Pantelleria",
+      "Ustica",
+      "Lipari",
+      "Lampedusa e Linosa"
+    ],
+    "rook_isolates": [
+      "Favignana",
+      "Pantelleria",
+      "Ustica",
+      "Lipari",
+      "Lampedusa e Linosa"
+    ],
+    "symmetric": true,
+    "rook_subset_of_queen": true,
+    "queen_only_pairs": [
+      [
+        "Castell'Umberto",
+        "Ucria"
+      ],
+      [
+        "Librizzi",
+        "Montalbano Elicona"
+      ],
+      [
+        "Patti",
+        "San Piero Patti"
+      ],
+      [
+        "Sinagra",
+        "Tortorici"
+      ],
+      [
+        "Adrano",
+        "Belpasso"
+      ],
+      [
+        "Adrano",
+        "Castiglione di Sicilia"
+      ],
+      [
+        "Adrano",
+        "Maletto"
+      ],
+      [
+        "Adrano",
+        "Randazzo"
+      ],
+      [
+        "Adrano",
+        "Sant'Alfio"
+      ],
+      [
+        "Adrano",
+        "Zafferana Etnea"
+      ],
+      [
+        "Belpasso",
+        "Bronte"
+      ],
+      [
+        "Belpasso",
+        "Castiglione di Sicilia"
+      ],
+      [
+        "Belpasso",
+        "Randazzo"
+      ],
+      [
+        "Belpasso",
+        "Sant'Alfio"
+      ],
+      [
+        "Biancavilla",
+        "Bronte"
+      ],
+      [
+        "Biancavilla",
+        "Castiglione di Sicilia"
+      ],
+      [
+        "Biancavilla",
+        "Randazzo"
+      ],
+      [
+        "Biancavilla",
+        "Sant'Alfio"
+      ],
+      [
+        "Biancavilla",
+        "Zafferana Etnea"
+      ],
+      [
+        "Bronte",
+        "Castiglione di Sicilia"
+      ],
+      [
+        "Bronte",
+        "Sant'Alfio"
+      ],
+      [
+        "Bronte",
+        "Zafferana Etnea"
+      ],
+      [
+        "Castiglione di Sicilia",
+        "Piedimonte Etneo"
+      ],
+      [
+        "Castiglione di Sicilia",
+        "Zafferana Etnea"
+      ],
+      [
+        "Linguaglossa",
+        "Sant'Alfio"
+      ],
+      [
+        "Randazzo",
+        "Sant'Alfio"
+      ],
+      [
+        "Randazzo",
+        "Zafferana Etnea"
+      ]
+    ]
+  }
+}

@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versione" src="https://img.shields.io/badge/versione-2.1-9A3412">
+  <img alt="Versione" src="https://img.shields.io/badge/versione-2.2-9A3412">
   <img alt="Lingue" src="https://img.shields.io/badge/lingue-IT%20%2B%20EN-1C1B19">
   <img alt="Offline" src="https://img.shields.io/badge/runtime-offline-1F6F43">
   <img alt="Licenze" src="https://img.shields.io/badge/licenze-MIT%20%2B%20CC%20BY%204.0-6B3E8A">
@@ -35,7 +35,9 @@ StatAtlas è un ambiente di apprendimento *esperienziale*: lo studente formula u
 - **93 Challenges** (Comprensione, Applicazione, Avanzato) basate su attività sperimentali reali.
 - **Esperimenti riproducibili:** seed controllato, Salva/Apri JSON, Copia link, esportazione dello script R dell'esperimento corrente.
 - **Bilingue IT/EN** e collegato al corso [From Data to Models with R](https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/).
-- **Offline:** `index.html` contiene tutto; solo i link al corso richiedono connessione.
+- **Mappe reali:** i laboratori 26–31 usano i confini ISTAT 2026 dei 391 comuni siciliani (valori sempre simulati e dichiarati tali), con tre livelli Esplora · Comprendi · Approfondisci.
+- **Telefono e tablet:** comandi principali sempre visibili in una barra in basso, pannelli richiudibili.
+- **Offline:** `index.html` contiene tutto, mappe comprese; solo i link al corso richiedono connessione.
 
 ![StatAtlas su desktop](docs/MACROFASE_B_DESKTOP.png)
 
@@ -68,14 +70,14 @@ StatAtlas è un ambiente di apprendimento *esperienziale*: lo studente formula u
 | **VII · Riduzione dimensionale e clustering** | 23 · Componenti principali | Scree plot, biplot, ricostruzione, stabilità degli assi |
 | | 24 · k-means e clustering gerarchico | Algoritmo di Lloyd, minimi locali, dendrogrammi, indice di Rand corretto |
 | | 25 · DBSCAN e confronto tra metodi | Core, bordo e rumore, scelta di ε, confronto con k-means e Ward |
-| **VIII · Statistica spaziale** | 26 · Autocorrelazione spaziale e Moran | Punti modificabili, heatmap e Moran globale con vicini kNN |
-| | 27 · Autocorrelazione locale, hotspot e MAUP | Quadranti LISA descrittivi HH/LL/HL/LH |
-| | 28 · Processi puntuali spaziali | Eventi trascinabili, KDE e curva L(r)−r |
-| | 29 · Variogrammi e campi aleatori | Semivarianze empiriche e superficie IDW illustrativa |
-| | 30 · Kriging e disegno dei sensori | Ordinary kriging, posizionamento dei sensori, varianza condizionale |
-| | 31 · Regressione spaziale | OLS Y~X contro Y~X+coordinate, validazione geografica |
+| **VIII · Statistica spaziale** | 26 · Autocorrelazione spaziale e Moran | Comuni siciliani reali: mescola gli stessi valori, cambia il vicinato (queen, rook, kNN, distanza), test per permutazione |
+| | 27 · Autocorrelazione locale, hotspot e MAUP | Quadranti descrittivi separati dai test locali, BH/BY, comuni contro province |
+| | 28 · Processi puntuali spaziali | Eventi nel confine reale di Palermo, L(r)−r con correzione di bordo, envelope con n fissato, intensità contro interazione |
+| | 29 · Variogrammi e campi aleatori | Sensori simulati sull'isola, coppie scelte sulla mappa, classi di distanza con conteggi |
+| | 30 · Kriging e disegno dei sensori | Previsione e incertezza come strati distinti, nuovo sensore sullo stesso campo, concentrati contro distribuiti |
+| | 31 · Regressione spaziale | Immobili simulati a Palermo e dintorni: residui sulla mappa, CV a blocchi geografici, SAR contro SEM |
 
-Ogni laboratorio segue lo schema *domanda → previsione → esperimento → confronto con la teoria → interpretazione → Riproduci in R*. Nei laboratori 01–25 la velocità di simulazione si regola con un cursore 0–100; nei laboratori 01–09 la numerosità arriva fino a n = 100.000.
+Ogni laboratorio segue lo schema *domanda → previsione → esperimento → confronto con la teoria → interpretazione → Riproduci in R*. La velocità delle simulazioni si regola con un cursore 0–100; nei laboratori 01–09 la numerosità arriva fino a n = 100.000.
 
 ## Per i docenti
 
@@ -87,7 +89,9 @@ Ogni laboratorio segue lo schema *domanda → previsione → esperimento → con
 
 Il generatore pseudo-casuale riproduce in JavaScript il Mersenne–Twister e l'inversione normale di R. Ogni laboratorio esporta uno script R con i parametri correnti. Tutti i 31 script sono eseguiti in GNU R, e per i laboratori 01–25 esistono 84 confronti numerici R/JavaScript sugli scenari iniziali. Le verifiche teoriche sono documentate nell'[audit formale](docs/AUDIT_FORMALE_TEORICO_31.md) e nella [matrice delle verifiche](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
 
-Limiti dichiarati: i quadranti LISA non sono p-value locali, la curva L(r)−r non è da sola un test CSR, la superficie IDW non fornisce una varianza di kriging; le verifiche automatiche di accessibilità non sono una certificazione WCAG.
+Nei laboratori 26–31 gli script R contengono codici ISTAT, valori simulati, liste dei vicini e seed: riproducono gli stessi numeri con spdep, spatstat, gstat e spatialreg (le permutazioni di localmoran_perm e gli envelope di spatstat usano un flusso casuale diverso e coincidono solo in distribuzione).
+
+Limiti dichiarati: i quadranti LISA sono descrittivi (i test locali sono separati e corretti per confronti multipli); i valori sulle mappe sono simulati, non dati dei comuni; le verifiche automatiche di accessibilità non sono una certificazione WCAG.
 
 ## Sviluppo
 
@@ -112,3 +116,4 @@ Ispirato in parte a [Simul2000 di Marcello Chiodi](https://github.com/marcelloch
 
 - **Software:** [MIT](LICENSE)
 - **Materiali didattici:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it)
+- **Confini amministrativi:** Istat, *Confini delle unità amministrative a fini statistici al 1° gennaio 2026* (CC BY 4.0), selezionati, riproiettati e semplificati: vedi [docs/GEO_DATA_PROVENANCE.md](docs/GEO_DATA_PROVENANCE.md) e [data/geographies/manifest.json](data/geographies/manifest.json).

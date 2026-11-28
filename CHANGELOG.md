@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2 — 28 novembre 2026
+
+- **Cartografia reale (Macrofase B):** confini ISTAT al 1/1/2026 dei 391 comuni siciliani incorporati nel file (nessun fetch), CRS EPSG:32633, archi condivisi semplificati senza rompere la topologia; pesi queen/rook calcolati sulla geometria originale; kNN e distanza sui centroidi metrici. Renderer SVG offline con zoom, ricerca accessibile, scala, riquadro Italia e badge «Confini reali ISTAT 2026 · valori simulati, non dati osservati». Provenienza in `data/geographies/manifest.json` e `docs/GEO_DATA_PROVENANCE.md`.
+- **LAB 26 Moran riprogettato (pilota Macrofase C):** domanda, previsione, azione sulla mappa (mescola gli stessi valori, crea un gruppo simile, cambia vicinato), grafico di Moran collegato alla mappa, distribuzione di permutazione, tabella teoria/simulazione, tre livelli Esplora/Comprendi/Approfondisci, codice R spdep con stessi valori, stesso W e stesse permutazioni; nuove Challenges e stato JSON `geo-moran-v1`.
+- **LAB 27–31 riprogettati (Macrofase C completata):** stessa struttura in sei scene e tre livelli, valori sempre dichiarati simulati.
+  - 27 LISA: quadranti (descrittivi) separati dalla mappa di significatività; permutazione condizionata, α, BH/BY, falsi positivi attesi; MAUP comuni → province.
+  - 28 Processi puntuali: finestra = confine reale del comune di Palermo; generazione progressiva con pausa per la previsione; KDE; L di Ripley con correzione border; envelope e test MAD condizionati a n, nullo CSR o Poisson inomogeneo.
+  - 29 Variogrammi: sensori simulati sull'isola, coppie scelte sulla mappa, classi esplicite con conteggi, spostamento di sensori sullo stesso campo latente, modello vero e trend.
+  - 30 Kriging: un'unica realizzazione del campo; previsione e incertezza come strati distinti; anteprima prima di aggiungere un sensore; pesi di kriging; concentrati contro distribuiti; errore e copertura rispetto alla verità simulata.
+  - 31 Regressione spaziale: immobili simulati a Palermo e comuni confinanti; retta OLS con esclusione di punti, residui sulla mappa, modello con posizione, CV casuale contro blocchi geografici, SAR e SEM distinti.
+- **Macrofase A (fluidità, tutti i lab):** runner con budget di calcolo per frame (~10 ms, passi in coda invece di frame bloccati), errori dichiarati con messaggio invece di blocchi silenziosi, nessun recupero di passi a scheda nascosta, annuncio di completamento accessibile; colori del tema letti una volta per tema (≈ 20% di tempo in meno nei lab pesanti, stessi numeri); sostituzione atomica dei grafici svg (niente salti di layout); `core/animation.js` per transizioni solo grafiche con `prefers-reduced-motion`; aggiornamenti costosi dei lab spaziali limitati nel tempo e permutazioni più rapide per impostazione (LAB 27: 499 permutazioni in circa 2 s invece di 17).
+- **LAB 28:** la pausa a metà generazione (prima ambigua: sembrava un blocco) ora compare solo con «Avvia», una volta, con la domanda di previsione nella scheda dei risultati e ripresa automatica dopo la risposta o con «Salta e continua»; «Completa» e «Un evento» non si fermano.
+- **Mobile e tablet (≤ 900 px):** nei lab 26–31 barra fissa in basso con i comandi principali del livello scelto (inoltra i pulsanti originali, ne rispecchia stato ed etichette) e schede laterali richiudibili; nei lab 01–25 trasporto persistente esteso ai tablet e pannello «Controlli» richiudibile con Avvia/Passo/Completa sempre visibili. Le barre spariscono sotto Challenges, codice R, teoria e menu.
+- Nuovo `core/geo-lab-kit.js` (geometria nei poligoni reali, griglia dell'isola, campo latente, UI comune); renderer con vista su un sottoinsieme di comuni e livello sovrapposto. `spatial-unified.js` e `spatial-studio.js` non sono più inclusi nella build.
+
 ## 2.1 — novembre 2026
 
 - **Edizione inglese:** guide, teoria a due livelli, esempi, esercizi e 93 Challenges in inglese; link al corso R in IT/EN.

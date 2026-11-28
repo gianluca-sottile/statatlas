@@ -26,7 +26,7 @@ SA.workbench = (function () {
     var head=page.querySelector('.lab-head');
     var firstStep=page.querySelector('section.step');
     var experimentStep=Array.prototype.find.call(page.querySelectorAll('section.step'),function(s){
-      return s.querySelector('.lab-grid, .spatial-studio');
+      return s.querySelector('.lab-grid, .spatial-studio, .geo-lab');
     });
     var bridge=page.querySelector('.course-bridge');
     var share=page.querySelector('.experiment-panel');
@@ -107,7 +107,7 @@ SA.workbench = (function () {
     // Compact instructions preceding the actual interactive controls; no information lost.
     if(experimentStep){
       var expBody=experimentStep.querySelector('.step-body');
-      var grid=experimentStep.querySelector('.lab-grid, .spatial-studio');
+      var grid=experimentStep.querySelector('.lab-grid, .spatial-studio, .geo-lab');
       if(expBody && grid){
         var extras=[];var before=grid.previousElementSibling;
         while(before && before!==expBody.querySelector(':scope > h2') && !before.classList.contains('step-label')) {

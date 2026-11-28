@@ -3,7 +3,15 @@
  * l'esportazione PNG/SVG conservi l'aspetto del grafico. */
 var SA = window.SA || (window.SA = {});
 
+/* Macrofase A: i colori del tema si leggono una volta per tema (getComputedStyle a ogni grafico forzava il
+ * ricalcolo degli stili a ogni frame). La cache si invalida cambiando data-theme o lo schema di colori. */
 SA.theme = function () {
+  var root = document.documentElement, dark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)').matches : false;
+  var key = (root.getAttribute('data-theme') || '') + '|' + dark;
+  if (SA.theme._key === key && SA.theme._t) return SA.theme._t;
+  var t = SA.theme._read(); SA.theme._key = key; SA.theme._t = t; return t;
+};
+SA.theme._read = function () {
   var cs = getComputedStyle(document.documentElement), t = {};
   ['paper', 'paper-2', 'card', 'ink', 'ink-2', 'ink-3', 'rule', 'rule-2', 'accent', 'c1', 'c2', 'c3', 'c4', 'c-theory']
     .forEach(function (k) { t[k.replace('-', '_')] = cs.getPropertyValue('--' + k).trim(); });
@@ -38,9 +46,13 @@ SA.plot = (function () {
   /* Crea un'area di disegno con assi. Restituisce {root, g, x, y, W, H, m, t} */
   function frame(container, o) {
     var t = SA.theme(), W = o.W || 720, H = o.H || 300, m = o.m || { t: 16, r: 16, b: 42, l: 48 };
-    container.innerHTML = '';
+    // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
+    // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).
+    var old = container.childNodes.length === 1 && container.firstChild.nodeName.toLowerCase() === 'svg' ? container.firstChild : null;
+    if (!old) container.innerHTML = '';
     var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label || '',
-      'font-family': t.sans, 'font-size': 13, xmlns: NS }, container);
+      'font-family': t.sans, 'font-size': 13, xmlns: NS });
+    if (old) container.replaceChild(root, old); else container.appendChild(root);
     var x = scale(o.x[0], o.x[1], m.l, W - m.r);
     var y = o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null;
     var ax = svg('g', { stroke: t.rule, 'stroke-width': 1 }, root);

@@ -23,7 +23,7 @@ SA.mobileTransport = (function () {
     var standard=page.querySelector('.lab-grid');
     var spatial=page.querySelector('.spatial-studio');
     if(!standard && !spatial)return;
-    var match=window.matchMedia('(max-width: 640px)');
+    var match=window.matchMedia('(max-width: 900px)'); // smartphone e tablet verticali
     var bar=newElement('nav','sa-mobile-transport');
     bar.hidden=true;
     bar.setAttribute('aria-label',tr('Azioni della simulazione sempre disponibili','Persistent experiment actions'));
@@ -31,6 +31,16 @@ SA.mobileTransport = (function () {
     var buttons=[];
     var disposed=false, frame=0, observer=null, visibilityObserver=null, observed=null, lastMode='none';
     page.appendChild(bar);
+    // Pannello dei controlli richiudibile (≤ 900 px): restano sempre visibili i comandi di simulazione.
+    var panelToggles=[];
+    page.querySelectorAll('.lab-grid .panel.controls').forEach(function(panel){
+      if(panel.querySelector(':scope > .controls-toggle'))return;
+      var b=newElement('button','controls-toggle');b.type='button';
+      var setT=function(closed){panel.classList.toggle('controls-collapsed',closed);b.setAttribute('aria-expanded',String(!closed));
+        b.textContent=closed?tr('Mostra i parametri','Show parameters'):tr('Nascondi i parametri','Hide parameters');};
+      b.addEventListener('click',function(){setT(!panel.classList.contains('controls-collapsed'));schedule();});
+      panel.insertBefore(b,panel.firstChild);setT(false);panelToggles.push(b);
+    });
     var names={
       play:['Avvia','Start'], step:['Passo','Step'], finish:['Completa','Finish'], reset:['Reset','Reset'],
       params:['Strumenti','Tools']

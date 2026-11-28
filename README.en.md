@@ -27,7 +27,9 @@ StatAtlas is an *experiential* learning environment: students make a prediction,
 - **93 Challenges** (Understanding, Application, Advanced) built on real experimental activity.
 - **Reproducible experiments:** controlled seeds, Save/Open JSON, Copy link, and export of the R script for the current experiment.
 - **Bilingual IT/EN**, linked to the course [From Data to Models with R](https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/).
-- **Offline:** `index.html` contains everything; only course links need a connection.
+- **Real maps:** labs 26–31 use the ISTAT 2026 boundaries of Sicily's 391 municipalities (values are always simulated and labelled as such), with three levels Explore · Understand · Go deeper.
+- **Phones and tablets:** main controls always visible in a bottom bar, collapsible panels.
+- **Offline:** `index.html` contains everything, maps included; only course links need a connection.
 
 The English edition is a self-contained scientific edition, not a line-by-line translation of every Italian paragraph; some dynamic plot annotations may keep the original terminology.
 
@@ -48,7 +50,9 @@ Each lab follows *question → prediction → experiment → comparison with the
 
 The pseudo-random generator reproduces R's Mersenne–Twister and normal inversion in JavaScript. Every lab exports an R script with the current parameters. All 31 scripts run in GNU R, and labs 01–25 have 84 numerical R/JavaScript comparisons on their default scenarios. See the [formal audit](docs/AUDIT_FORMALE_TEORICO_31.md) and the [verification matrix](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
 
-Stated limits: LISA quadrants are not local p-values, L(r)−r alone is not a CSR test, the IDW surface carries no kriging variance; automated accessibility checks are not a WCAG certification.
+In labs 26–31 the R scripts embed ISTAT codes, simulated values, neighbour lists and seeds and reproduce the same numbers with spdep, spatstat, gstat and spatialreg (localmoran_perm and spatstat envelopes use a different random stream and agree in distribution only).
+
+Stated limits: LISA quadrants are descriptive (local tests are separate and adjusted for multiple comparisons); map values are simulated, not municipal data; automated accessibility checks are not a WCAG certification.
 
 ## Development
 
@@ -69,3 +73,4 @@ History: [CHANGELOG.md](CHANGELOG.md).
 
 - **Software:** [MIT](LICENSE)
 - **Teaching materials:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Administrative boundaries:** Istat, *Confini delle unità amministrative a fini statistici al 1° gennaio 2026* (CC BY 4.0), selected, reprojected and simplified: see [docs/GEO_DATA_PROVENANCE.md](docs/GEO_DATA_PROVENANCE.md).

@@ -23,3 +23,8 @@ docs/*.png
 !docs/MACROFASE_C_FINALE_EN_DESKTOP.png
 docs/*.json
 docs/AUDIT_31_MATRICE.csv
+
+# shapefile ISTAT originali (19 MB): si scaricano dal link in data/geographies/manifest.json;
+# nel repository restano solo i dati derivati src/data/geo-sicilia-comuni-2026.js e il manifest
+Limiti01012026_g/
+*.zip

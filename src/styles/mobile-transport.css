@@ -1,7 +1,7 @@
 /* StatAtlas responsive simulation transport: replaces, never stacks on, the
    existing mobile section-navigation while a chart or map is being studied. */
 .sa-mobile-transport{display:none}
-@media (max-width:640px){
+@media (max-width:900px){
  .ux-workbench.sa-mobile-transport-active .lab-mobile-nav{visibility:hidden!important;pointer-events:none!important}
  .sa-mobile-transport:not([hidden]){
    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
@@ -39,3 +39,14 @@
 }
 @media (min-width:641px){.sa-mobile-transport{display:none!important}}
 @media print{.sa-mobile-transport{display:none!important}}
+
+/* pannello dei controlli richiudibile (lab 01–25) */
+.controls-toggle{display:none}
+@media (max-width:900px){
+ .panel.controls > .controls-toggle{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;width:100%;min-height:44px;padding:8px 12px;
+   border:1px solid var(--rule);border-radius:10px;background:var(--paper-2);color:var(--ink);font:650 .88rem var(--sans);cursor:pointer;order:-5}
+ .panel.controls > .controls-toggle::after{content:'−';font-weight:700}
+ .panel.controls.controls-collapsed > .controls-toggle::after{content:'+'}
+ .panel.controls.controls-collapsed > :not(.controls-toggle):not(.transport):not(.progress){display:none!important}
+ .panel.controls.controls-collapsed::before{display:none}
+}

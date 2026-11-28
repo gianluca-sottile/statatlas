@@ -309,22 +309,40 @@ SA.ui = (function () {
       r.playBtn.setAttribute('aria-pressed', String(r.running));
       bar.style.width = (100 * o.progress()) + '%';
     }
+    /* Macrofase A: i passi statistici dipendono solo dal numero di passi richiesti, non dai frame.
+     * Budget di calcolo per frame (~10 ms): i passi non eseguiti restano in coda (credito) e vengono
+     * recuperati nei frame successivi; il disegno avviene una sola volta per frame. Un errore non blocca
+     * più la pagina in silenzio: il runner si ferma e lo dichiara. */
+    function now_() { return window.performance && performance.now ? performance.now() : Date.now(); }
+    function fail(err) {
+      r.running = false; if (r.raf) cancelAnimationFrame(r.raf); r.raf = null; r.lastTick = null; r.speedCredit = 0;
+      if (window.console) console.error('StatAtlas runner', err);
+      toast((SA.i18n && SA.i18n.isEnglish() ? 'Simulation stopped by an error: ' : 'Simulazione interrotta da un errore: ') + (err && err.message || err));
+      try { o.render(true); } catch (e) {}
+      label();
+    }
     function loop(now) {
       r.raf = null; if (!r.running) return;
-      var n = speedBatch(r, now); r.frame++;
-      if (n > 0) {
-        for (var i = 0; i < n; i++) if (advance() === false) break;
-        o.render(false); bar.style.width = (100 * o.progress()) + '%';
-      }
-      if (o.done()) { r.set(false); return; }
+      try {
+        var n = speedBatch(r, now) + (r.backlog || 0); r.backlog = 0; r.frame++;
+        if (n > 0) {
+          var t0 = now_(), i = 0;
+          for (; i < n; i++) { if (advance() === false) break; if (now_() - t0 > 10) { i++; break; } }
+          if (i < n && !o.done()) r.backlog = Math.min(48, n - i);
+          o.render(false); bar.style.width = (100 * o.progress()) + '%';
+        }
+        if (o.done()) { r.set(false); announce(); return; }
+      } catch (err) { fail(err); return; }
       r.raf = requestAnimationFrame(loop);
     }
+    var live = el('p.sr-only.runner-live', { 'aria-live': 'polite' });
+    function announce() { live.textContent = (SA.i18n && SA.i18n.isEnglish() ? 'Completed: ' : 'Completato: ') + experimentSteps + (SA.i18n && SA.i18n.isEnglish() ? ' steps.' : ' passi.'); }
     r.set = function (on) {
       if (r.task) return;
       if (on && o.done()) { o.reset(); experimentSteps = 0; o.render(true); } // simulazione finita: «Riavvia» ricomincia con lo stesso seed
       var wasRunning = r.running;
       r.running = !!on && !o.done();
-      if (r.running && !wasRunning) { r.lastTick = null; r.speedCredit = 0; }
+      if (r.running && !wasRunning) { r.lastTick = null; r.speedCredit = 0; r.backlog = 0; }
       if (r.running && !r.raf) r.raf = requestAnimationFrame(loop);
       if (!r.running) {
         if (r.raf) cancelAnimationFrame(r.raf);
@@ -333,7 +351,9 @@ SA.ui = (function () {
       }
       label();
     };
-    r.stepOnce = function () { if (r.task) return; r.stop(); advance(); o.render(true); label(); };
+    r.stepOnce = function () { if (r.task) return; r.stop(); try { advance(); o.render(true); } catch (err) { fail(err); } label(); };
+    // scheda nascosta: rAF si ferma da solo; al ritorno nessun recupero di passi «invisibili»
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { r.lastTick = null; r.speedCredit = 0; r.backlog = 0; } });
     /* Completa: sincrono per i lab leggeri; con o.coop a fette di ~30 ms (UI-01), annullabile, con avanzamento.
      * Durante il lavoro playBtn ha data-busy = "1" (usato anche dagli smoke test). */
     function endBusy() { r.task = null; r.playBtn.removeAttribute('data-busy'); r.playBtn.disabled = false; }
@@ -346,9 +366,11 @@ SA.ui = (function () {
       (function slice() {
         if (!tk.alive) return;
         var t0 = Date.now(), more = true;
-        while (Date.now() - t0 < 30) if (o.done() || advance() === false) { more = false; break; }
-        if (more && !o.done()) { o.render(false); bar.style.width = (100 * o.progress()) + '%'; setTimeout(slice, 0); }
-        else { endBusy(); o.render(true); label(); }
+        try {
+          while (Date.now() - t0 < 30) if (o.done() || advance() === false) { more = false; break; }
+          if (more && !o.done()) { o.render(false); bar.style.width = (100 * o.progress()) + '%'; setTimeout(slice, 0); }
+          else { endBusy(); o.render(true); label(); announce(); }
+        } catch (err) { endBusy(); fail(err); }
       })();
     };
     r.restart = function () { r.stop(); o.reset(); experimentSteps = 0; o.render(true); label(); };
@@ -396,7 +418,7 @@ SA.ui = (function () {
           button('', { icon: 'step', cls: 'btn-icon', aria: stepTitle || 'Un passo', title: (stepTitle || 'Un passo') + ' (→)', onclick: r.stepOnce }),
           button('', { icon: 'fast', cls: 'btn-icon', aria: 'Completa l’esperimento', title: 'Completa l’esperimento', onclick: r.finish }),
           button('', { icon: 'reset', cls: 'btn-icon', aria: 'Ricomincia', title: 'Ricomincia con lo stesso seed', onclick: r.restart })),
-        el('div.progress', { 'aria-hidden': 'true' }, bar),
+        el('div.progress', { 'aria-hidden': 'true' }, bar), live,
         el('p.muted', { style: 'margin:0;font-size:.78rem' }, 'Tastiera: spazio avvia/pausa, → un passo.')];
     };
     return r;

@@ -1,0 +1,22 @@
+/* Macrofase A e mobile (2.2): contratto statico.
+ * Runner con budget per frame ed errori dichiarati; cache del tema; sostituzione atomica degli svg; animazioni
+ * solo grafiche con prefers-reduced-motion; barra comandi fissa e pannelli richiudibili nei lab 26–31;
+ * pannello parametri richiudibile e trasporto persistente fino a 900 px nei lab 01–25. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const r=f=>fs.readFileSync(f,'utf8');
+const ui=r('src/core/ui.js'),plot=r('src/core/plot.js'),anim=r('src/core/animation.js'),kit=r('src/core/geo-lab-kit.js'),mt=r('src/core/mobile-transport.js');
+const css=r('src/styles/geo-map.css'),mtcss=r('src/styles/mobile-transport.css'),build=r('build.py');
+assert.ok(/now_\(\) - t0 > 10/.test(ui)&&/r\.backlog/.test(ui),'budget per frame');
+assert.ok(/function fail\(err\)/.test(ui)&&/catch \(err\) \{ fail\(err\)/.test(ui),'errori dichiarati');
+assert.ok(/visibilitychange/.test(ui)&&/runner-live/.test(ui),'scheda nascosta e annuncio di completamento');
+assert.ok(/SA\.theme\._key/.test(plot)&&/replaceChild\(root, old\)/.test(plot),'cache tema e swap svg');
+assert.ok(/prefers-reduced-motion/.test(anim)&&!/RRNG|rng/.test(anim),'animazione solo grafica');
+assert.ok(build.includes('core/animation.js'));
+assert.ok(/function mobileDock/.test(kit)&&/function collapsible/.test(kit)&&/max-width: 900px/.test(kit));
+for(const f of ['26-moran','27-lisa','28-processi-puntuali','29-variogrammi','30-kriging','31-regressione-spaziale']){
+  const s=r('src/labs/'+f+'.js');assert.ok(/K\.mobileDock\(/.test(s)&&/K\.collapsible\(/.test(s)&&/dock\.destroy\(\)/.test(s),f+' senza barra mobile');
+}
+assert.ok(/\.geo-dock:not\(\[hidden\]\)/.test(css)&&/mo-collapsed > :not\(h3\)/.test(css)&&/ux-modal-open \.geo-dock/.test(css));
+assert.ok(/max-width: 900px/.test(mt)&&/controls-toggle/.test(mt)&&/controls-collapsed > :not\(\.controls-toggle\):not\(\.transport\)/.test(mtcss));
+console.log('PASS Macrofase A (runner, tema, svg, animazioni) e mobile (barra fissa, pannelli a scomparsa, 900 px)');

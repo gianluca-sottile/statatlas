@@ -23,6 +23,6 @@ const mt=read('src/core/mobile-transport.js'), mtcss=read('src/styles/mobile-tra
 assert(build.includes('mobile-transport.js')&&build.includes('mobile-transport.css'));
 assert(html.includes('SA.mobileTransport.mount(page,id)')&&html.includes('SA.mobileTransport.teardown()'));
 assert(mt.includes('target.click()') && mt.includes('lastMode') && mt.includes('MutationObserver'));
-assert(mtcss.includes('safe-area-inset-bottom')&&mtcss.includes('max-width:640px'));
+assert(mtcss.includes('safe-area-inset-bottom')&&mtcss.includes('max-width:900px'));
 assert(html.includes('window.SA.buildId = '));
 console.log('PASS UX static contract: unified workbench, non-reflow overlays, keyboard support, teacher and student modes');
