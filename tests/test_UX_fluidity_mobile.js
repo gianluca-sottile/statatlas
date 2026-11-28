@@ -11,6 +11,7 @@ assert.ok(/now_\(\) - t0 > 10/.test(ui)&&/r\.backlog/.test(ui),'budget per frame
 assert.ok(/function fail\(err\)/.test(ui)&&/catch \(err\) \{ fail\(err\)/.test(ui),'errori dichiarati');
 assert.ok(/visibilitychange/.test(ui)&&/runner-live/.test(ui),'scheda nascosta e annuncio di completamento');
 assert.ok(/SA\.theme\._key/.test(plot)&&/replaceChild\(root, old\)/.test(plot),'cache tema e swap svg');
+assert.ok(/function morph\(a, b\)/.test(plot)&&/M\.pointer/.test(plot)&&/o\.morph !== false/.test(plot)&&/rasterDots/.test(plot)&&!/RRNG/.test(plot),'transizioni tra fotogrammi e canvas per punti densi');
 assert.ok(/prefers-reduced-motion/.test(anim)&&!/RRNG|rng/.test(anim),'animazione solo grafica');
 assert.ok(build.includes('core/animation.js'));
 assert.ok(/function mobileDock/.test(kit)&&/function collapsible/.test(kit)&&/max-width: 900px/.test(kit));
