@@ -8,7 +8,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 200; n_test <- 1000; p <- 5; eps <- 0.1; mtry <- 2; B <- 100
+n <- 100; n_test <- 1000; p <- 5; eps <- 0.1; mtry <- 2; B <- 1000
 prof_max <- 30; min_foglia <- 1
 confine <- function(X) 8 / pi - X[, 1]^2 - X[, 2]^2
 

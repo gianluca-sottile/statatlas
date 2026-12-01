@@ -11,7 +11,7 @@
   function mean(x) { return B0 + S.b1 * x + S.delta * Math.max(0, x - S.psi); }
 
   function newState(prev) {
-    var s = { n: 80, b1: 0.5, delta: 1.2, psi: 6, sigma: 1, err: 'norm', B: 300, seed: 2026, pred: null };
+    var s = { n: 50, b1: 0.5, delta: 1.2, psi: 6, sigma: 1, err: 'norm', B: 1000, seed: 2026, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.fits = []; s.boot = null;
     s.x = []; for (var i = 0; i < s.n; i++) s.x.push(10 * (i + 0.5) / s.n);
@@ -191,7 +191,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { if (bootTask) { bootTask.cancel(); bootTask = null; } run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); if (bootBtn) { bootBtn.disabled = false; bootBtn.textContent = 'Test bootstrap dell’esistenza del cambiamento'; } }
-  function render(full) { drawFit(); if (full || run.frame % 3 === 0 || !run.running) { drawProfile(); drawMC(); drawCompare(); updateTable(); } if (full && !run.running && codeBox) codeBox.refresh(); }
+  function render(full) { drawFit(); drawProfile(); drawMC(); drawCompare(); if (full || run.due('tbl', 200)) updateTable(); if (full && !run.running && codeBox) codeBox.refresh(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -199,10 +199,10 @@
       el('label.field', el('span', 'Errori'), el('select', { onchange: function () { S.err = this.value; restart(); } }, Object.keys(ERR).map(function (k) { return el('option', { value: k, selected: k === S.err }, ERR[k].label); }))),
       sl('Cambio di pendenza δ (0 = nessun breakpoint)', 'delta', -2, 2, 0.1, 1), sl('Posizione vera ψ', 'psi', 1.5, 8.5, 0.5, 1), sl('Pendenza iniziale β₁', 'b1', -1, 1, 0.1, 1), sl('Rumore σ', 'sigma', 0.2, 3, 0.1, 1),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [40, 80, 150, 300].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
-        el('label.field', el('span', 'Campioni B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
+        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
+        el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
-    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
+    if (!run._sp) { run.speed = 20; run._sp = 1; } // velocità iniziale uniforme
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 
@@ -212,7 +212,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione segmentata', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Una relazione che a un certo punto cambia pendenza. Dove? E come distinguere un vero cambiamento da una fluttuazione del caso?')),

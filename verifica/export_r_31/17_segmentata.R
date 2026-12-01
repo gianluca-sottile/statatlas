@@ -7,7 +7,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 80; b0 <- 1; b1 <- 0.5; delta <- 1.2; psi <- 6; sigma <- 1; B <- 300
+n <- 50; b0 <- 1; b1 <- 0.5; delta <- 1.2; psi <- 6; sigma <- 1; B <- 1000
 x <- 10 * (seq_len(n) - 0.5) / n
 media <- b0 + b1 * x + delta * pmax(0, x - psi)
 errori <- function(n) rnorm(n)

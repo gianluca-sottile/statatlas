@@ -11,7 +11,7 @@ SA.experiments = (function () {
   function pageNow() { return document.querySelector('#main .page'); }
   function eligibleFields(page) {
     return Array.prototype.filter.call(page.querySelectorAll('.controls input, .controls select, .controls textarea'), function (f) {
-      return !f.closest('.experiment-panel') && f.type !== 'hidden' && f.getAttribute('aria-label') !== 'Versione dei dati spaziali';
+      return !f.closest('.experiment-panel') && !f.closest('.speed-ctl') && f.type !== 'hidden' && f.getAttribute('aria-label') !== 'Versione dei dati spaziali';
     });
   }
   function readFields(page) {
@@ -74,8 +74,14 @@ SA.experiments = (function () {
         })) throw Error('Invalid or unsupported manually edited observations');
     }
     if(data.spatial!==null&&data.spatial!==undefined){
-      if(!data.spatial||data.spatial.kind!=='spatial-points-v1'||!Array.isArray(data.spatial.points)||data.spatial.points.length>175)
+      // 2.2+: i laboratori 26–31 su confini ISTAT esportano stati «geo-…-vN», convalidati in dettaglio
+      // dall'importatore del laboratorio; resta accettato il vecchio formato a punti.
+      var sk=data.spatial&&data.spatial.kind;
+      if(sk==='spatial-points-v1'){
+        if(!Array.isArray(data.spatial.points)||data.spatial.points.length>175)throw Error('Invalid spatial data');
+      } else if(!(typeof sk==='string'&&/^geo-[a-z-]+-v[0-9]+$/.test(sk)&&typeof data.spatial==='object'&&!Array.isArray(data.spatial)))
         throw Error('Invalid spatial data');
+      if(!SA.labs[data.lab]||!SA.labs[data.lab].importExperimentState)throw Error('Spatial adapter unavailable');
     }
     return data;
   }

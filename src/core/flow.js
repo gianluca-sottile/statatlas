@@ -75,7 +75,9 @@ SA.flow = (function () {
       if (s.alive && (s.dirty || t < s.until || s.wasAnim)) more = true;
     });
     scenes = scenes.filter(function (s) { return s.alive; });
-    if (more) raf = requestAnimationFrame(loop);
+    // 2.4 · un disegno può chiamare animate()/invalidate() → kick() ha già prenotato il prossimo fotogramma:
+    // prenotarne un altro qui duplicava il ciclo a ogni fotogramma (catene rAF in crescita, scatti nel LAB 13)
+    if (more && !raf) raf = requestAnimationFrame(loop);
   }
   function kick() { if (!raf && window.requestAnimationFrame) raf = requestAnimationFrame(loop); }
   function scene(draw) {

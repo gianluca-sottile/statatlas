@@ -3,7 +3,7 @@
   var el, S, BINS = 48, Phi = SA.sf.pnorm, q = SA.qnorm;
 
   function newState(prev) {
-    var s = { n: 100, delta: 0.5, alpha: 0.05, alt: 'two', B: 1000, seed: 2026, pred: null };
+    var s = { n: 100, delta: 0.2, alpha: 0.05, alt: 'two', B: 1000, seed: 2026, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.rej0 = 0; s.rej1 = 0;
     s.z0 = new Float64Array(s.B); s.z1 = new Float64Array(s.B);
@@ -182,7 +182,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawZ(); drawPower(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { drawZ(); drawPower(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sel = function (label, key, vals, fmt) {
@@ -205,7 +205,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Test e potenza', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Ogni replica simula due mondi: uno in cui H₀ è vera e uno in cui non lo è. Il test sbaglia in entrambi, con frequenze che possiamo controllare.')),

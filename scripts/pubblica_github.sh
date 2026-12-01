@@ -6,7 +6,7 @@ set -eu
 case "${1:-}" in ''|--no-push) ;; *) echo 'Uso: sh scripts/pubblica_github.sh [--no-push]' >&2; exit 2;; esac
 SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 URL=${STATATLAS_REPO_URL:-https://github.com/gianluca-sottile/statatlas.git}
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/statatlas-v21-XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/statatlas-v221-XXXXXX")
 trap 'rm -rf "$WORK"' EXIT HUP INT TERM
 # Gate obbligatorio: non pubblicare un report storico o una build diversa.
 if [ ! -f "$SOURCE/verifica/REPORT_VALIDAZIONE_R_31.csv" ]; then
@@ -57,6 +57,10 @@ sha=hashlib.sha256((root/'index.html').read_bytes()).hexdigest()
 assert data.get('format')=='statatlas.ux-acceptance' and data.get('html_sha256')==sha, 'UX gate is tied to another build'
 assert data.get('gates',{}).get('workbench_labs')==31, 'UX laboratory coverage is incomplete'
 assert data.get('gates',{}).get('non_reflowing_overlays')=='PASS', 'UX overlay tests are incomplete'
+assert data.get('gates',{}).get('simul2000_graphics_engine')=='PASS', 'Graphics engine browser gate missing; run UX acceptance on Mac'
+assert data.get('gates',{}).get('mixed_canvas_svg_export')=='PASS', 'Mixed Canvas/SVG export gate missing; run UX acceptance on Mac'
+assert data.get('gates',{}).get('simulation_defaults_counters_fluidity')=='PASS', 'Simulation controls/counters browser gate missing; run UX acceptance on Mac'
+assert data.get('gates',{}).get('glm_joint_and_long_arima')=='PASS', 'GLM joint plot and long ARIMA browser gate missing; run UX acceptance on Mac'
 if (root/'src/core/mobile-transport.js').exists():
     assert data.get('gates',{}).get('mobile_floating_transport')=='PASS', 'Mobile transport QA gate missing; run UX acceptance on Mac'
 print('Gate UX: 31 laboratories + teacher/student UI PASS, exact HTML SHA-256',sha)
@@ -67,8 +71,9 @@ git clone --quiet "$URL" "$WORK/repo"
 cd "$WORK/repo"
 BRANCH=$(git branch --show-current)
 if [ "$BRANCH" != main ]; then echo "ERRORE: il ramo corrente e' $BRANCH, atteso main." >&2; exit 1; fi
+python3 "$SOURCE/scripts/verifica_base_pubblicazione.py" "$SOURCE" "$WORK/repo" --prune
 printf '2/5 Copio la versione conclusiva senza modificare la cronologia Git...\n'
-rsync -a --delete --exclude='.git/' --exclude='_archivio/' --exclude='.venv/' --exclude='.venv_backup*/' --exclude='node_modules/' --exclude='__pycache__/' \
+rsync -a --exclude='.git/' --exclude='_archivio/' --exclude='.venv/' --exclude='.venv_backup*/' --exclude='node_modules/' --exclude='__pycache__/' \
   --exclude='*.pyc' --exclude='*.log' --exclude='verifica/runs/' \
   --exclude='verifica/REPORT_VALIDAZIONE_R_31.csv' --exclude='verifica/REPORT_MACROFASE_E.json' --exclude='verifica/REPORT_MACROFASE_UX.json' "$SOURCE/" "$WORK/repo/"
 printf '3/5 Ricostruisco la versione offline...\n'
@@ -98,6 +103,6 @@ if [ -z "$(git status --porcelain)" ]; then
 fi
 printf '5/5 Creo un unico commit e pubblico su main...\n'
 git add -A
-git commit -m 'StatAtlas 2.1: bilingual lab UX and required teacher path title'
+git commit -m 'StatAtlas 2.3: velocità Simul2000, fluidità dei grafici, LAB 04/10/25, smartphone e collaudo aggiornato'
 git push origin main
 printf 'PUBBLICAZIONE COMPLETATA. Ora verifica GitHub Actions e la checklist conclusiva.\n'

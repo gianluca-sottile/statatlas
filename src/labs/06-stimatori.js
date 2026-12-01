@@ -52,11 +52,11 @@
     }
   };
 
-  var el, S; // stato
+  var el, S, speedBox = null, estAt = 0; // stato
 
   function newState(prev) {
-    var s = { model: 'normal', nIdx: 1, M: 1000, seed: 2026, speed: 15, prediction: null };
-    if (prev) ['model', 'nIdx', 'M', 'seed', 'speed', 'prediction'].forEach(function (k) { s[k] = prev[k]; });
+    var s = { model: 'normal', nIdx: 1, M: 1000, seed: 2026, ups: 20, per: 1, prediction: null };
+    if (prev) ['model', 'nIdx', 'M', 'seed', 'ups', 'per', '_speedSet', 'prediction'].forEach(function (k) { s[k] = prev[k]; });
     s.n = N_VALUES[s.nIdx];
     s.rng = new SA.RRNG(s.seed);
     s.k = 0; s.running = false; s.frame = 0; s.last = null; s.lastTick = null; s.speedCredit = 0;
@@ -241,7 +241,7 @@
 
   /* ---------- interpretazione ---------- */
   function interpretation() {
-    var n = S.n, mc = ' Le quantità simulate sono stime Monte Carlo: con M = ' + S.M + ' repliche la deviazione standard simulata ha un errore relativo dell’ordine di 1/√(2M) ≈ ' + SA.fmt(100 / Math.sqrt(2 * S.M), 1) + '%.';
+    var n = S.n, mc = ' Le quantità simulate sono stime Monte Carlo: con B = ' + S.M + ' repliche la deviazione standard simulata ha un errore relativo dell’ordine di 1/√(2B) ≈ ' + SA.fmt(100 / Math.sqrt(2 * S.M), 1) + '%.';
     var txt = {
       normal: '<p>Con dati normali la <strong>media</strong> è lo stimatore di massima verosimiglianza ed è esattamente N(θ, 1/n): raggiunge il limite di Cramér–Rao, e nessuno stimatore non distorto fa meglio. La <strong>mediana</strong> ha varianza asintotica π/(2n): per ottenere la stessa precisione servono circa π/2 ≈ 1,57 volte più osservazioni.</p><p><strong>Condizione:</strong> il vantaggio della media dipende dall’ipotesi di normalità. Basta una piccola quota di osservazioni da code pesanti per ribaltare il confronto: prova il modello Laplace o Cauchy.</p>',
       laplace: '<p>Con code esponenziali il confronto si ribalta. La <strong>mediana</strong> è lo stimatore di massima verosimiglianza (minimizza Σ|xᵢ − θ|) e ha varianza asintotica 1/n, la metà di quella della <strong>media</strong> (2/n). La media resta non distorta e asintoticamente normale per il teorema del limite centrale, ma spreca informazione.</p><p><strong>Attenzione:</strong> per n = ' + n + ' le curve teoriche sono approssimazioni asintotiche; con n piccolo la distribuzione della mediana non è ancora normale.</p>',
@@ -264,7 +264,7 @@
     return [
       '# ───────────────────────────────────────────────────────────────',
       '# StatAtlas · Lab 06 — Media, mediana e massima verosimiglianza',
-      '# Modello: ' + m.law.replace('θ', 'θ = ' + THETA) + ' · n = ' + S.n + ' · M = ' + S.M + ' · seed = ' + S.seed,
+      '# Modello: ' + m.law.replace('θ', 'θ = ' + THETA) + ' · n = ' + S.n + ' · B = ' + S.M + ' · seed = ' + S.seed,
       '# Con R ≥ 4.1 e il generatore predefinito (Mersenne-Twister,',
       '# normal.kind = "Inversion") i campioni coincidono con quelli di StatAtlas.',
       '# ───────────────────────────────────────────────────────────────',
@@ -273,14 +273,14 @@
       '# Parametri -------------------------------------------------------',
       'theta <- ' + THETA + '        # vero parametro di posizione',
       'n     <- ' + S.n + ' '.repeat(Math.max(1, 9 - String(S.n).length)) + '# numerosità di ogni campione',
-      'M     <- ' + S.M + ' '.repeat(Math.max(1, 9 - String(S.M).length)) + '# numero di campioni (repliche)',
+      'B     <- ' + S.M + ' '.repeat(Math.max(1, 9 - String(S.M).length)) + '# numero di campioni (repliche)',
       'set.seed(' + S.seed + ')',
       '',
       '# Modello generatore ----------------------------------------------',
       m.rGen + mleNote,
       '',
-      '# 1. Simulazione: M campioni generati uno dopo l’altro ------------',
-      'sim <- tibble(replica = seq_len(M)) |>',
+      '# 1. Simulazione: B campioni generati uno dopo l’altro ------------',
+      'sim <- tibble(replica = seq_len(B)) |>',
       '  mutate(campione = map(replica, \\(r) genera(n)))',
       '',
       'stime <- sim |>',
@@ -328,7 +328,7 @@
       'stime_lunghe |>',
       '  filter(abs(stima - theta) <= lim) |>',
       '  ggplot(aes(stima, colour = stimatore, fill = stimatore)) +',
-      '  geom_histogram(aes(y = after_stat(count) / (M * bw)),   # densità rispetto a tutte le M stime',
+      '  geom_histogram(aes(y = after_stat(count) / (B * bw)),   # densità rispetto a tutte le B stime',
       '                 binwidth = bw, boundary = theta - lim,',
       '                 alpha = 0.15, position = "identity") +',
       '  geom_line(data = teoria, aes(x, densita), linewidth = 0.9) +',
@@ -336,7 +336,7 @@
       '  scale_colour_manual(values = colori, aesthetics = c("colour", "fill")) +',
       '  labs(',
       '    title    = "Distribuzione campionaria degli stimatori di posizione",',
-      '    subtitle = sprintf("' + m.label + '(θ = %g), n = %d, M = %d · area: simulazione, curva: teoria", theta, n, M),',
+      '    subtitle = sprintf("' + m.label + '(θ = %g), n = %d, B = %d · area: simulazione, curva: teoria", theta, n, B),',
       '    x = "stima di θ", y = "densità", colour = NULL, fill = NULL',
       '  ) +',
       '  theme_statatlas()',
@@ -390,17 +390,21 @@
         '<div class="eq" data-tex="\\theta_{k+1} = \\frac{\\sum_i w_i x_i}{\\sum_i w_i}, \\quad w_i = \\frac{1}{1 + (x_i - \\theta_k)^2}"></div>' +
         '<p>È un algoritmo MM: poiché log(1 + u) è concava in u, ogni passo massimizza una minorante della log-verosimiglianza, che quindi non diminuisce. Converge a un massimo locale; partendo da un valore iniziale consistente si ottiene la radice efficiente. L’informazione di Fisher per osservazione è I(θ) = 1/2, quindi Var(MLE) ≈ 2/n e l’efficienza della mediana rispetto all’MLE è 8/π² ≈ 0,81.</p>' +
         '<h3>Errore Monte Carlo</h3>' +
-        '<p>Con M repliche indipendenti e stimatore approssimativamente normale, la deviazione standard simulata ha errore standard ≈ σ/√(2(M − 1)). Quando la varianza teorica non esiste (media Cauchy) questa garanzia cade: la deviazione standard empirica non converge.</p>' +
+        '<p>Con B repliche indipendenti e stimatore approssimativamente normale, la deviazione standard simulata ha errore standard ≈ σ/√(2(B − 1)). Quando la varianza teorica non esiste (media Cauchy) questa garanzia cade: la deviazione standard empirica non converge.</p>' +
         '<div class="callout">Lo script R usa lo stesso generatore e lo stesso seed: i campioni, e quindi le stime, coincidono con quelle mostrate qui (a meno di differenze nell’ultima cifra decimale).</div>' });
     }
   };
 
   /* ---------- controlli e ciclo ---------- */
-  var playBtn, progress, codeBox, raf = null, figRoot;
+  var playBtn, progress, counter, codeBox, raf = null, figRoot;
+
+  function updateCounter() { if (counter) counter.textContent = S.k + ' / ' + S.M + (SA.i18n && SA.i18n.isEnglish() ? ' replications' : ' repliche'); }
 
   function render(full) {
     drawSample(); drawDist();
     progress.style.width = (100 * S.k / S.M) + '%';
+    updateCounter();
+    if (speedBox) { var tn = Date.now(); if (full || tn - estAt > 250) { estAt = tn; speedBox.sync(); } }
     if (full || S.frame % 6 === 0 || !S.running) updateTable();
   }
   function setRunning(on) {
@@ -421,16 +425,17 @@
     var batch = SA.ui.speedBatch(S, now); S.frame++;
     if (batch > 0) {
       for (var i = 0; i < batch; i++) if (!replicate()) break;
-      if (SA.flow) SA.flow.mark(SA.flow.duration(SA.ui.speedRate(S.speed))); // l'ultima stima scivola (motore di Simul2000)
+      if (SA.flow) SA.flow.mark(SA.flow.duration(S.ups)); // l'ultima stima scivola per l'intervallo fra due aggiornamenti (Simul2000)
       render(false);
     }
     if (S.k >= S.M) { setRunning(false); return; }
-    raf = requestAnimationFrame(loop);
+    if (!raf && S.running) raf = requestAnimationFrame(loop);
   }
   function reset(changes) {
     cancelFinish();
     var keep = S; if (changes) for (var k in changes) keep[k] = changes[k];
     S = newState(keep);
+    if (!S._speedSet) S.per = SA.ui.autoPer(S.M);
     buildLegend(); interpretation(); codeBox.refresh();
     setRunning(false);
   }
@@ -443,7 +448,7 @@
     cancelFinish(); setRunning(false);
     playBtn.setAttribute('data-busy', '1'); playBtn.disabled = true;
     finishTask = SA.ui.chunked(S.M - S.k, function () { replicate(); },
-      function () { progress.style.width = (100 * S.k / S.M) + '%'; },
+      function () { progress.style.width = (100 * S.k / S.M) + '%'; updateCounter(); },
       function () { finishTask = null; playBtn.removeAttribute('data-busy'); playBtn.disabled = false; setRunning(false); });
   }
 
@@ -458,10 +463,12 @@
     var nOut = el('output', String(S.n));
     var nIn = el('input', { type: 'range', min: 0, max: N_VALUES.length - 1, step: 1, value: S.nIdx, 'aria-label': 'Numerosità campionaria n',
       oninput: function () { nOut.textContent = N_VALUES[this.value]; }, onchange: function () { reset({ nIdx: +this.value }); } });
-    var mSel = el('select', { 'aria-label': 'Numero di repliche M', onchange: function () { reset({ M: +this.value }); } },
+    var mSel = el('select', { 'aria-label': 'Numero di repliche B', onchange: function () { reset({ M: +this.value }); } },
       [200, 500, 1000, 2000, 5000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }));
     var seedIn = el('input', { type: 'number', value: S.seed, min: 1, max: 99999, step: 1, 'aria-label': 'Seed', onchange: function () { reset({ seed: Math.max(1, Math.floor(+this.value || 1)) }); } });
-    var speedControl = SA.ui.speedSlider(S.speed, function (v) { S.speed = v; });
+    if (!S._speedSet) S.per = SA.ui.autoPer(S.M);
+    var speedControl = SA.ui.speedControl(function () { return S; }, function () { return [S.k, S.M, 'repliche']; });
+    speedBox = speedControl;
     playBtn = SA.ui.button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { cancelFinish(); setRunning(!S.running); } });
     var stepBtn = SA.ui.button('', { icon: 'step', cls: 'btn-icon', aria: 'Un campione alla volta', title: 'Un campione (→)', onclick: function () { cancelFinish(); setRunning(false); replicate(); if (SA.flow) SA.flow.mark(SA.flow.duration(1)); render(true); } });
     var allBtn = SA.ui.button('', { icon: 'fast', cls: 'btn-icon', aria: 'Completa tutte le repliche', title: 'Completa tutte le repliche', onclick: runAll });
@@ -471,10 +478,10 @@
       el('div.field', el('span', 'Modello dei dati'), modelSeg),
       el('label.field', el('div.field-row', el('span', 'Numerosità n'), nOut), nIn),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'Repliche M'), mSel), el('label.field', el('span', 'Seed'), seedIn)),
+        el('label.field', el('span', 'Repliche B'), mSel), el('label.field', el('span', 'Seed'), seedIn)),
       speedControl,
       el('div.transport', playBtn, stepBtn, allBtn, resetBtn),
-      el('div.progress', { 'aria-hidden': 'true' }, progress),
+      counter = el('div.sim-counter', '0 / ' + S.M + ' repliche'), el('div.progress', { 'aria-hidden': 'true' }, progress),
       el('p.muted', { style: 'margin:0;font-size:.78rem' }, 'Tastiera: spazio avvia/pausa, → un campione.'));
   }
 
@@ -507,7 +514,7 @@
   function exportSummary() {
     var sm = summary(), m = MODELS[S.model];
     var lines = ['# StatAtlas · Lab 06 — riepilogo esperimento', '',
-      '- Modello: ' + m.law + ' con θ = ' + THETA, '- n = ' + S.n + ', M = ' + S.M + ' (generati ' + S.k + '), seed = ' + S.seed,
+      '- Modello: ' + m.law + ' con θ = ' + THETA, '- n = ' + S.n + ', B = ' + S.M + ' (generati ' + S.k + '), seed = ' + S.seed,
       '- Previsione: ' + (S.prediction || 'non indicata'), '',
       '| Stimatore | Centro | Dev. std (sim) | Dev. std (teoria) | IQR | MSE |', '|---|---|---|---|---|---|'];
     m.est.forEach(function (e) {
@@ -554,7 +561,7 @@
     mount: function (page, info) {
       el = SA.ui.el;
       S = newState(S);
-      S.speed = 15; // ogni nuova apertura comincia con la stessa velocita' degli altri laboratori
+      S.ups = 20; S.per = SA.ui.autoPer(S.M); S._speedSet = false; // ogni apertura riparte dalla velocità proposta
       if (SA.challenges) SA.challenges.traces.stimatori = {steps:0};
       var theoryBtn = SA.ui.button('Approfondisci', { icon: 'book', onclick: function () { SA.ui.openDrawer('Stimatori di posizione', THEORY); } });
       page.appendChild(el('header.lab-head',

@@ -14,9 +14,10 @@
   function row(x, D) { var u = 2 * x - 1, r = [1, u]; for (var k = 1; k < D; k++) r.push(((2 * k + 1) * u * r[k] - k * r[k - 1]) / (k + 1)); return r.slice(0, D + 1); }
 
   function newState(prev) {
-    var s = { fun: 'sin', n: 60, pt: 0.3, sigma: 0.3, K: 5, B: 200, seed: 2026, dShow: 3, pred: null };
+    var s = { fun: 'sin', n: 100, pt: 0.3, sigma: 0.3, K: 5, B: 1000, seed: 2026, dShow: 3, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.nTest = Math.round(s.pt * s.n); s.m = s.n - s.nTest;
+    if (s.K > s.m) s.K = 5;
     s.D = Math.min(DMAX, s.m - Math.ceil(s.m / s.K) - 2); s.dShow = Math.min(s.dShow, s.D);
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.partOK = true;
     s.gx = []; s.fg = []; s.GR = [];
@@ -216,10 +217,10 @@
   };
 
   var run, codeBox, ctrlBox, showSlider;
-  function restart() { var D0 = S.D; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.D !== D0) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawFit(); drawCurves(); if (full || run.frame % 3 === 0 || !run.running) { drawBias(); drawChoice(); updateTable(); } if (full && !run.running && codeBox) codeBox.refresh(); }
+  function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); buildControls(); render(true); run.refresh(); }
+  function render(full) { drawFit(); drawCurves(); drawBias(); drawChoice(); if (full || run.due('tbl', 200)) updateTable(); if (full && !run.running && codeBox) codeBox.refresh(); }
   function buildControls() {
-    ctrlBox.innerHTML = '';
+    var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sel = function (lab, key, vals, fmtv) { return el('label.field', el('span', lab), el('select', { onchange: function () { S[key] = +this.value; restart(); } }, vals.map(function (v) { return el('option', { value: v, selected: v === S[key] }, fmtv ? fmtv(v) : String(v)); }))); };
     showSlider = SA.ui.slider('Grado mostrato nel grafico', { min: 0, max: S.D, step: 1, value: S.dShow, format: function (v) { return String(v); }, onchange: function (v) { S.dShow = v; drawFit(); drawCurves(); } });
     ctrlBox.append(
@@ -227,8 +228,8 @@
       SA.ui.slider('Rumore σ', { min: 0.1, max: 1, step: 0.05, value: S.sigma, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.sigma = v; restart(); } }),
       showSlider,
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('n', 'n', [30, 60, 120, 250]), sel('Quota di test', 'pt', [0.2, 0.3, 0.5], function (v) { return SA.fmt(v, 1); }),
-        sel('Fold K', 'K', [5, 10]), sel('Repliche B', 'B', [100, 200, 500, 1000]),
+        sel('n', 'n', [10, 25, 50, 100, 250]), sel('Quota di test', 'pt', [0.2, 0.3, 0.5], function (v) { return SA.fmt(v, 1); }),
+        sel('Fold K', 'K', [5, 10].filter(function (v) { return v <= S.m; })), sel('Repliche B', 'B', [100, 200, 500, 1000]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       el('p.muted', { style: 'font-size:.85rem;margin:0' }, 'Gradi da 0 a ' + S.D + (S.D < DMAX ? ' (limitato dalla numerosità dei fold)' : '') + '.'));
     run.controls('Una nuova replica').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -244,7 +245,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Validazione e overfitting', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Un modello più flessibile si adatta sempre meglio ai dati che ha visto. Su quelli nuovi, no. Come lo si scopre senza ingannarsi?')),

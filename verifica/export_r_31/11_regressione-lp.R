@@ -5,7 +5,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 30; M <- 1000; sigma <- 1; p <- 1.5; b0 <- 1; b1 <- 0.5
+n <- 50; B <- 1000; sigma <- 1; p <- 1.5; b0 <- 1; b1 <- 0.5
 x <- (seq_len(n) - 0.5) / n * 10
 errori <- function(n) rnorm(n)
 
@@ -25,7 +25,7 @@ fit_lp <- function(x, y, p, maxit = 500) {
 }
 # Per L1 esiste anche l’algoritmo esatto: quantreg::rq(y ~ x, tau = 0.5)
 
-sim <- tibble(replica = seq_len(M)) |>
+sim <- tibble(replica = seq_len(B)) |>
   mutate(y  = map(replica, \(r) b0 + b1 * x + sigma * errori(n)),
          L2 = map_dbl(y, \(y) fit_lp(x, y, 2)[2]),
          L1 = map_dbl(y, \(y) fit_lp(x, y, 1)[2]),
@@ -45,6 +45,6 @@ ggplot(stime, aes(pendenza, colour = metodo, fill = metodo)) +
   geom_density(alpha = 0.1) +
   geom_vline(xintercept = b1, linetype = "dashed") +
   scale_colour_manual(values = c(L2 = "#0072B2", L1 = "#D55E00", Lp = "#009E73"), aesthetics = c("colour", "fill")) +
-  coord_cartesian(xlim = b1 + c(-1, 1) * 0.3966) +
+  coord_cartesian(xlim = b1 + c(-1, 1) * 0.3071) +
   labs(title = "Pendenze stimate con tre criteri", x = "pendenza", y = "densità") +
   theme_statatlas()

@@ -7,6 +7,14 @@ from sys import argv
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text()
 LABS='''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
+GEO_ACTIONS={'moran':['Crea un gruppo simile'],'lisa':['Rendi diverso questo comune'],'processi-puntuali':['Un evento','Un evento'],
+ 'variogrammi':['Coppia a caso','Sposta il sensore selezionato'],'kriging':['Dove l’incertezza è massima','Aggiungi qui il sensore'],
+ 'regressione-spaziale':['Mostra dove sono']}
+def geo_edit(page,lab):
+ # 2.2: azioni reali sui laboratori con confini ISTAT (nessuna modifica fittizia del DOM)
+ for name in GEO_ACTIONS[lab]:
+  b=page.get_by_role('button',name=name,exact=True).first
+  if b.count() and b.is_enabled(): b.click(); page.wait_for_timeout(120)
 width=int(argv[1]) if len(argv)>1 else 1366
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True, executable_path=which('chromium') or which('google-chrome') or None,args=['--no-sandbox'])
@@ -30,17 +38,15 @@ with sync_playwright() as p:
     assert page.evaluate('SA.experiments.capture().checkpoint.steps')==snap['checkpoint']['steps'],lab
    else: print('NO_RUNNER',lab,flush=True)
   else:
-   # Trigger an actual map edit by pressing Enter on the interactive SVG map;
-   # no DOM-only fake state mutation.
-   page.locator('.spatial-studio [data-action="map"]').focus()
-   page.keyboard.press('Enter')
+   geo_edit(page,lab)
    snap=page.evaluate('SA.experiments.capture()')
-   before=page.locator('.spatial-studio').get_attribute('data-moran')
+   assert snap['spatial'] and snap['spatial']['kind'].startswith('geo-'),(lab,'geographic state')
    code=page.locator('pre').last.inner_text()
+   table=page.locator('.mo-table').first.inner_text()
    page.evaluate('async x=>await SA.experiments.restore(x)',snap)
    snap2=page.evaluate('SA.experiments.capture()')
-   assert snap2['spatial']['points']==snap['spatial']['points'],(lab,'edited points')
-   assert before==page.locator('.spatial-studio').get_attribute('data-moran'),(lab,'numeric map')
+   assert snap2['spatial']==snap['spatial'],(lab,'edited spatial state')
+   assert table==page.locator('.mo-table').first.inner_text(),(lab,'numeric table')
    assert code==page.locator('pre').last.inner_text(),(lab,'R script')
   assert not errors,(lab,errors)
   print('PASS changed D round-trip',i,lab,flush=True)

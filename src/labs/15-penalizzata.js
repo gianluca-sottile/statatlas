@@ -73,7 +73,7 @@
   }
 
   function newState(prev) {
-    var s = { view: 'geo', pen: 'lasso', alpha: 0.5, r: 0.5, bh: [1.8, 0.4], t: 1, n: 50, M: 300, seed: 2026, lamIdx: 20, pred: null };
+    var s = { view: 'geo', pen: 'lasso', alpha: 0.5, r: 0.5, bh: [1.8, 0.4], t: 1, n: 50, M: 1000, seed: 2026, lamIdx: 20, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.lastPath = null;
     return s;
@@ -243,7 +243,7 @@
       '  scale_fill_manual(values = c(`FALSE` = NA, `TRUE` = "#0072B2")) +', '  coord_equal() + labs(x = expression(beta[1]), y = expression(beta[2]), title = "' + PEN[S.pen] + '") +', '  theme_statatlas()', ''].join('\n');
     return ['# ───────────────────────────────────────────────────────────────', '# StatAtlas · Lab 15 — ' + PEN[S.pen] + ': percorsi e distorsione–varianza', '# Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi dati di StatAtlas.', '# ───────────────────────────────────────────────────────────────',
       'library(tidyverse)', 'library(glmnet)   # per il confronto con lo standard', '', 'set.seed(' + S.seed + ')',
-      'n <- ' + S.n + '; p <- 8; r <- ' + S.r + '; sigma <- 3; a <- ' + a + '; M <- ' + S.M, 'beta <- c(3, 1.5, 0, 0, 2, 0, 0, 0)',
+      'n <- ' + S.n + '; p <- 8; r <- ' + S.r + '; sigma <- 3; a <- ' + a + '; B <- ' + S.M, 'beta <- c(3, 1.5, 0, 0, 2, 0, 0, 0)',
       'Sigma <- r^abs(outer(1:p, 1:p, "-"))   # correlazione ρ^|i−j| (Tibshirani, 1996)', 'Z <- matrix(rnorm(n * p), n, p, byrow = TRUE)', 'X <- Z %*% chol(Sigma)              # disegno fisso', '',
       '# Discesa coordinata per (1/2n)‖y − Xb‖² + λ[(1 − a)/2 ‖b‖² + a‖b‖₁] con X standardizzata (stesso algoritmo di StatAtlas)',
       'Xs <- scale(X, scale = apply(X, 2, \\(v) sqrt(mean((v - mean(v))^2))))', 'sdx <- attr(Xs, "scaled:scale")',
@@ -256,9 +256,9 @@
       'matplot(log10(lambdas), t(B1), type = "l", lty = 1, lwd = 2, col = ifelse(beta != 0, "#0072B2", "grey60"),', '        xlab = expression(log[10] ~ lambda), ylab = "coefficienti", main = "Percorsi: ' + PEN[S.pen] + '")', 'abline(h = 0, col = "grey80")', '',
       '# Confronto con glmnet (per a < 1 glmnet riscala y internamente: piccole differenze sono attese)',
       'coef(glmnet(X, y1, alpha = a, lambda = lambdas[' + (S.lamIdx + 1) + ']))', '',
-      '# Distorsione² e varianza su M campioni con X fisso',
-      'stime <- map(seq_len(M - 1), \\(m) percorso(drop(X %*% beta + sigma * rnorm(n)), lambdas))', 'stime <- c(list(B1), stime)',
-      'media <- Reduce(`+`, stime) / M', 'distorsione2 <- colSums((media - beta)^2)', 'varianza <- colSums(Reduce(`+`, map(stime, \\(B) (B - media)^2)) / (M - 1))',
+      '# Distorsione² e varianza su B campioni con X fisso',
+      'stime <- map(seq_len(B - 1), \\(m) percorso(drop(X %*% beta + sigma * rnorm(n)), lambdas))', 'stime <- c(list(B1), stime)',
+      'media <- Reduce(`+`, stime) / B', 'distorsione2 <- colSums((media - beta)^2)', 'varianza <- colSums(Reduce(`+`, map(stime, \\(coefficienti) (coefficienti - media)^2)) / (B - 1))',
       'tibble(log_lambda = log10(lambdas), distorsione2, varianza, mse = distorsione2 + varianza) |>',
       '  pivot_longer(-log_lambda) |>', '  ggplot(aes(log_lambda, value, colour = name)) + geom_line(linewidth = 1) +',
       '  labs(x = expression(log[10] ~ lambda), y = NULL, colour = NULL, title = "Distorsione e varianza") + theme_minimal()', ''].join('\n');
@@ -283,7 +283,7 @@
   function render(full) {
     if (S.view === 'geo') { drawGeo(); figBWrap.hidden = true; }
     else { drawPaths(); drawBV(); figBWrap.hidden = false; }
-    if (full || run.frame % 4 === 0 || !run.running) updateTable();
+    if (full || run.due('tbl', 200)) updateTable();
   }
   function toData(ev) {
     var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !frameA) return null;
@@ -292,7 +292,7 @@
   }
   function bind() {
     figA.addEventListener('pointerdown', function (ev) { if (S.view !== 'geo') return; var q = toData(ev); if (!q) return; drag = true; S.bh = q; figA.setPointerCapture(ev.pointerId); drawGeo(); });
-    figA.addEventListener('pointermove', function (ev) { if (!drag) return; var q = toData(ev); if (!q) return; S.bh = q; drawGeo(); });
+    figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (!q) return; S.bh = q; drawGeo(); }));
     figA.addEventListener('pointerup', function () { if (!drag) return; drag = false; updateTable(); codeBox.refresh(); });
   }
   function buildControls() {
@@ -316,8 +316,8 @@
       ctrlBox.append(SA.ui.slider('λ (posizione nella griglia)', { min: 0, max: NL - 1, step: 1, value: S.lamIdx, format: function (v) { return S.grid ? SA.fmt(S.grid[v], 3) : String(v); },
         oninput: function (v) { S.lamIdx = v; render(true); }, onchange: function () { codeBox.refresh(); } }),
         el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-          el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [30, 50, 100].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
-          el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
+          el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
+          el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
           el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
       run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
     }
@@ -329,7 +329,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.view !== 'path' || S.k >= S.M; }, progress: function () { return S.view === 'path' ? S.k / S.M : 0; }, reset: function () { S = newState(S); if (S.view === 'path') initPath(); } });
+      run = SA.ui.runner({ count: function () { return S.view === 'path' ? [S.k,S.M,'repliche'] : null; }, coop: true, step: step, render: render, done: function () { return S.view !== 'path' || S.k >= S.M; }, progress: function () { return S.view === 'path' ? S.k / S.M : 0; }, reset: function () { S = newState(S); if (S.view === 'path') initPath(); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione penalizzata', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Ridge, lasso ed elastic net: la stessa idea, regioni di vincolo diverse. La geometria spiega perché il lasso seleziona le variabili e il ridge no.')),

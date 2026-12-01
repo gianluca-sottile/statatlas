@@ -623,8 +623,8 @@
     if (!soft) run.refresh();
   }
   function render(full) {
-    if (full || run.frame % 5 === 0 || !run.running) updateTable();
-    if (dim !== '3d' || full || run.frame % 4 === 0) drawDensity(); // in 3D ridisegno diradato
+    if (full || run.due('tbl', 200)) updateTable();
+    if (dim !== '3d' || full || run.due('3d', 66)) drawDensity(); // in 3D al massimo 15 volte al secondo
     drawCdf();
   }
 
@@ -645,7 +645,7 @@
     mount: function (page, info) {
       el = SA.ui.el;
       S = newState(S);
-      run = SA.ui.runner({ coop: true, step: draw1, render: render,
+      run = SA.ui.runner({ count: function () { return [S.k,S.N,'osservazioni']; }, coop: true, step: draw1, render: render,
         done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; },
         reset: function () { S = newState({ law: S.law, N: S.N, seed: S.seed, guess: S.guess, a: S.a, b: S.b }); } });
       var openT = function (lvl) { SA.ui.openDrawer('Distribuzioni di probabilità', THEORY, lvl); };

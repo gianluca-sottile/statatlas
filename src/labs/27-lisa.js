@@ -294,7 +294,7 @@
   SA.registerLab('lisa', {
     mount: function (page, info) {
       K = SA.geoKit; el = SA.ui.el; D = K.ds(); curriculum(); S = newState(S);
-      run = SA.ui.runner({ coop: true, step: permStep, render: render, done: function () { return S.samples.length >= S.B; }, progress: function () { return S.samples.length / S.B; }, reset: function () { resetPerms(S); } });
+      run = SA.ui.runner({ count: function () { return [S.samples.length,S.B,'permutazioni']; }, coop: true, step: permStep, render: render, done: function () { return S.samples.length >= S.B; }, progress: function () { return S.samples.length / S.B; }, reset: function () { resetPerms(S); } });
       var openT = function (l) { SA.ui.openDrawer(t('LISA su aree reali', 'LISA on real areas'), THEORY, l); };
       K.header(page, info, t('Quale comune è diverso dai suoi vicini? Stessi confini reali del lab 26: dai quadranti descrittivi ai test locali, fino al cambio di scala.', 'Which municipality is unlike its neighbours? Same real boundaries as lab 26: from descriptive quadrants to local tests and a change of scale.'), openT);
       var s1 = SA.ui.step('1', t('Domanda', 'Question'));

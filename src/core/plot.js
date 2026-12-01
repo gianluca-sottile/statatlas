@@ -61,9 +61,23 @@ SA.plot = (function () {
     // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
     // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).
     var old = container.childNodes.length === 1 && container.firstChild.nodeName.toLowerCase() === 'svg' ? container.firstChild : null;
+    /* 2.3 · strato fisso degli assi (come lo sfondo di Simul2000): se dimensioni, intervalli, etichette, tema e
+     * lingua non cambiano, si conserva l'svg con griglia, tacche e testi e si ridisegnano solo i dati. Durante una
+     * simulazione si evita così di ricreare a ogni fotogramma decine di nodi di testo e linee identici. */
+    var en = !!(SA.i18n && SA.i18n.isEnglish());
+    var sig = [W, H, m.t, m.r, m.b, m.l, o.x[0], o.x[1], o.y ? o.y[0] : '', o.y ? o.y[1] : '', o.xTicks || 8, o.yTicks,
+      o.xlabel || '', o.ylabel || '', o.label || '', en].join('|');
+    if (old && old._sig === sig && old._theme === t && SA.plot.reuseAxes !== false) {
+      if (old.querySelector('[data-flow]')) flowKeys(old, old); // le posizioni di partenza si leggono prima di svuotare
+      for (var c = old.lastChild; c; ) { var prev = c.previousSibling; if (!c._axis) old.removeChild(c); c = prev; }
+      old._histIdx = 0;
+      var gx = svg('g', null, old);
+      return { root: old, g: gx, x: scale(o.x[0], o.x[1], m.l, W - m.r), y: o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null, W: W, H: H, m: m, t: t };
+    }
     if (!old) container.innerHTML = '';
     var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label || '',
       'font-family': t.sans, 'font-size': 13, xmlns: NS });
+    root._sig = sig; root._theme = t;
     if (old) container.replaceChild(root, old); else container.appendChild(root);
     root._histIdx = 0; // ordine degli istogrammi in questo fotogramma (per ritrovare le altezze già mostrate)
     if (old && old.querySelector && old.querySelector('[data-flow]')) flowKeys(old, root);
@@ -91,6 +105,7 @@ SA.plot = (function () {
       var yl = svg('text', { x: m.l + 6, y: Math.max(10, m.t - 4), fill: t.ink_3, 'font-size': 11 }, root);
       yl.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.ylabel) : o.ylabel;
     }
+    for (var ch = root.firstChild; ch; ch = ch.nextSibling) ch._axis = true; // assi ed etichette: strato fisso
     var g = svg('g', null, root);
     return { root: root, g: g, x: x, y: y, W: W, H: H, m: m, t: t };
   }

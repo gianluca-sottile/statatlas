@@ -288,7 +288,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { drawLik(); drawSampling(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { drawLik(); drawSampling(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var m = M(), sel = function (label, key, vals) {
@@ -299,7 +299,7 @@
       el('label.field', el('span', 'Modello'), el('select', { onchange: function () { S.model = this.value; S.theta = MODELS[S.model].def; S.pred = null; buildControls(); buildPrediction(); restart(); } },
         Object.keys(MODELS).map(function (k) { return el('option', { value: k, selected: k === S.model }, MODELS[k].label); }))),
       SA.ui.slider(m.par + ' vero', { min: m.min, max: m.max, step: m.step, value: S.theta, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.theta = v; restart(); } }),
-      el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, sel('n', 'n', [10, 100, 1000, 10000, 100000]), sel('Campioni B', 'B', [200, 1000, 5000]),
+      el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' }, sel('n', 'n', [10, 100, 1000, 10000, 100000]), sel('Repliche B', 'B', [200, 1000, 5000]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
     run.controls('Un campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
@@ -310,7 +310,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Verosimiglianza e informazione', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'La forma della verosimiglianza di un campione racconta quanto è precisa la stima. Ripetendo l’esperimento, la curvatura diventa l’informazione di Fisher.')),

@@ -2,7 +2,7 @@
 """Targeted WCAG-oriented smoke checks; not an independent WCAG conformance audit."""
 from pathlib import Path
 from shutil import which
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text('utf-8')
@@ -41,8 +41,10 @@ def main():
     dlg=page.get_by_role('dialog')
     assert dlg.count()==1
     assert dlg.get_attribute('aria-modal')=='true'
-    assert dlg.locator('[role="link"][tabindex="0"]').count()==31
-    last=dlg.locator('[role="link"][tabindex="0"]').last
+    # Desktop exposes SVG links; mobile intentionally exposes 31 semantic buttons in a list.
+    links=dlg.locator('.atlas-card') if mobile else dlg.locator('[role="link"][tabindex="0"]')
+    expect(links).to_have_count(31, timeout=10000)
+    last=dlg.locator('.atlas-part summary').last if mobile else links.last
     last.focus()
     page.keyboard.press('Tab')
     assert page.evaluate('document.activeElement.classList.contains("modal-close")'), 'dialog Tab focus must wrap to first control'

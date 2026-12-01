@@ -54,7 +54,8 @@ SA.geoMap = (function () {
       var u = ds.units[L.index]; if (!u) return;
       var o = shift[L.index] || [0, 0], g = svg('g', { class: 'geo-label' }, gLabels), x = tx(u.cx + o[0]), y = ty(u.cy + o[1]);
       svg('circle', { cx: x, cy: y, r: 3.2 }, g);
-      var tt = svg('text', { x: x + 6, y: y - 5 }, g); tt.textContent = L.text || u.name;
+      // i nomi dei comuni sono nomi propri italiani: lang="it" per lettori di schermo e controlli linguistici
+      var tt = svg('text', { x: x + 6, y: y - 5, lang: 'it' }, g); tt.textContent = L.text || u.name;
     });
     frame.appendChild(s);
     // scala, riquadro Italia, legenda e provenienza sono HTML/SVG sovrapposti: non si deformano con lo zoom
@@ -69,7 +70,14 @@ SA.geoMap = (function () {
     frame.append(tools, scale, badge);
     if (ds.italy && opts.inset !== false) frame.appendChild(inset(ds));
     var legend = h('div', 'geo-legend');
-    var credit = h('p', 'geo-credit', ds.attribution);
+    // fonte: in inglese si traduce la cornice e si lascia il titolo ufficiale Istat in italiano (lang="it")
+    var credit = h('p', 'geo-credit');
+    if (SA.i18n && SA.i18n.isEnglish() && /^Confini: Istat, /.test(ds.attribution || '')) {
+      var m = /^Confini: Istat, (.*?), CC BY 4\.0\./.exec(ds.attribution);
+      credit.appendChild(document.createTextNode('Boundaries: Istat, '));
+      var off = h('span', null, m ? m[1] : ''); off.setAttribute('lang', 'it'); credit.appendChild(off);
+      credit.appendChild(document.createTextNode(', CC BY 4.0. StatAtlas processing: reprojection to UTM 33N and topological simplification.'));
+    } else credit.textContent = ds.attribution;
     // ricerca accessibile: alternativa alla selezione col puntatore (audit §6.3)
     var findWrap = h('label', 'geo-find'), findLbl = h('span', null, t('Cerca un comune', 'Find a municipality'));
     var find = h('input'); find.type = 'search'; find.setAttribute('list', 'geo-list-' + ds.id); find.placeholder = t('es. Enna', 'e.g. Enna');

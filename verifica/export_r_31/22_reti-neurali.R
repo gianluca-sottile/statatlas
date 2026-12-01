@@ -6,7 +6,7 @@
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
-n <- 200; sigma <- 0.1; n_val <- 60; H <- 4; eta <- 0.5; lambda <- 0; E <- 2000
+n <- 100; sigma <- 0.1; n_val <- 30; H <- 4; eta <- 0.5; lambda <- 0; E <- 1000
 set.seed(2026)
 U <- matrix(runif(2 * n), ncol = 2, byrow = TRUE); Z <- matrix(rnorm(2 * n), ncol = 2, byrow = TRUE)
 X0 <- 2 * U - 1; y <- as.numeric(X0[, 1] * X0[, 2] > 0)

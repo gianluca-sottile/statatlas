@@ -1,8 +1,8 @@
 # StatAtlas · Lab 21 — Gradient boosting didattico (R0 dati, R2 regole CART)
 # Regole identiche al browser per le foglie e gli split; non eguaglianza con gbm/xgboost.
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(2026)
-n <- 120; nval <- 100; ntest <- 220
-B <- 100; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
+n <- 100; nval <- 100; ntest <- 220
+B <- 1000; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
 family <- "gaussian"; sigma <- 0.4
 f <- function(x) 1.4 * sin(1.6 * x) + 0.25 * x
 xtr <- runif(n, -2, 2); xva <- runif(nval, -2, 2); xte <- runif(ntest, -2, 2)

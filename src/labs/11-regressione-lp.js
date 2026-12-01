@@ -56,7 +56,7 @@
   }
 
   function newState(prev) {
-    var s = { n: 30, err: 'norm', sigma: 1, p: 1.5, M: 1000, seed: 2026, pred: null };
+    var s = { n: 50, err: 'norm', sigma: 1, p: 1.5, M: 1000, seed: 2026, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.last = null; s.x = xs(s.n);
     var sxx = 0; for (var i = 0; i < s.n; i++) sxx += (s.x[i] - 5) * (s.x[i] - 5); s.sxx = sxx;
@@ -159,7 +159,7 @@
     return ['# ───────────────────────────────────────────────────────────────', '# StatAtlas · Lab 11 — Regressione L1, L2 e Lp',
       '# Errori: ' + E.label + ' · con R ≥ 4.1 e lo stesso seed si ottengono gli stessi campioni.', '# ───────────────────────────────────────────────────────────────',
       'library(tidyverse)', '', 'set.seed(' + S.seed + ')',
-      'n <- ' + S.n + '; M <- ' + S.M + '; sigma <- ' + S.sigma + '; p <- ' + S.p + '; b0 <- ' + B0 + '; b1 <- ' + B1,
+      'n <- ' + S.n + '; B <- ' + S.M + '; sigma <- ' + S.sigma + '; p <- ' + S.p + '; b0 <- ' + B0 + '; b1 <- ' + B1,
       'x <- (seq_len(n) - 0.5) / n * 10', 'errori <- function(n) ' + E.r, '',
       '# Regressione Lp per minimi quadrati ponderati iterativi (IRLS) (stesso algoritmo di StatAtlas)',
       'fit_lp <- function(x, y, p, maxit = 500) {',
@@ -168,7 +168,7 @@
       '  for (i in seq_len(maxit)) {', '    w <- pmax(abs(y - b[1] - b[2] * x), 1e-6)^(p - 2)', '    b_new <- wls(w)',
       '    if (sum(abs(b_new - b)) < 1e-10) { b <- b_new; break }', '    b <- b_new', '  }', '  b', '}',
       '# Per L1 esiste anche l’algoritmo esatto: quantreg::rq(y ~ x, tau = 0.5)', '',
-      'sim <- tibble(replica = seq_len(M)) |>',
+      'sim <- tibble(replica = seq_len(B)) |>',
       '  mutate(y  = map(replica, \\(r) b0 + b1 * x + sigma * errori(n)),',
       '         L2 = map_dbl(y, \\(y) fit_lp(x, y, 2)[2]),',
       '         L1 = map_dbl(y, \\(y) fit_lp(x, y, 1)[2]),',
@@ -200,7 +200,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawData(); drawSlopes(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { drawData(); drawSlopes(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     ctrlBox.append(
@@ -208,10 +208,10 @@
       SA.ui.slider('Esponente p del criterio Lp', { min: 1.1, max: 3, step: 0.1, value: S.p, format: function (v) { return SA.fmt(v, 1); }, onchange: function (v) { S.p = v; legends(); restart(); } }),
       SA.ui.slider('Scala degli errori σ', { min: 0.2, max: 3, step: 0.1, value: S.sigma, format: function (v) { return SA.fmt(v, 1); }, onchange: function (v) { S.sigma = v; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 20, 30, 50, 100].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
-        el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 1000, 3000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
+        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
+        el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 1000, 3000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
-    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
+    if (!run._sp) { run.speed = 20; run._sp = 1; } // velocità iniziale uniforme
     run.controls('Un campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 
@@ -221,7 +221,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.M,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione L1, L2, Lp', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Stessi dati, tre modi di misurare l’errore. Quando gli errori hanno code pesanti, la scelta del criterio conta più della numerosità.')),

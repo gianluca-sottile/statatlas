@@ -5,7 +5,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 100; B <- 1000; alpha <- 0.05; delta <- 0.5   # effetto in unità di σ (σ = 1, μ₀ = 0)
+n <- 100; B <- 1000; alpha <- 0.05; delta <- 0.2   # effetto in unità di σ (σ = 1, μ₀ = 0)
 z_crit <- qnorm(1 - alpha / 2)
 rifiuta <- function(z) abs(z) > z_crit
 

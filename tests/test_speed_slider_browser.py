@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Live 25-lab speed control QA, desktop and mobile (does not modify statistical engines)."""
+"""Comando di velocità 2.3 (modello di Simul2000) nei 25 laboratori animati, desktop e mobile.
+Aggiornamenti al secondo (1…60) × passi per aggiornamento, con durata stimata; non modifica i motori statistici."""
 from pathlib import Path
 import argparse
 from shutil import which
@@ -12,74 +13,80 @@ LABS = ('distribuzioni bivariata simulazione lgn-tcl adattamento stimatori '
         'penalizzata spline segmentata validazione knn alberi boost reti-neurali '
         'pca clustering dbscan').split()
 SPATIAL = 'moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
+UPS = 'input[aria-label="Aggiornamenti al secondo"]'
+PER = 'select[aria-label="Passi per aggiornamento"]'
+# laboratori che fissano una cadenza propria (un campione per volta, che scivola): 17 aggiornamenti/s, 1 passo
+FIXED = {'regressione': ('17', '1'), 'regressione-lp': ('17', '1'), 'glm': ('17', '1'), 'quantilica': ('17', '1'), 'segmentata': ('17', '1')}
 
-parser=argparse.ArgumentParser()
-parser.add_argument('--width',type=int, choices=(390,1366))
-parser.add_argument('--no-motion-test',action='store_true')
-args=parser.parse_args()
+parser = argparse.ArgumentParser()
+parser.add_argument('--width', type=int, choices=(390, 1366))
+parser.add_argument('--no-motion-test', action='store_true')
+args = parser.parse_args()
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True, executable_path=which('chromium') or which('google-chrome') or None,
                           args=['--no-sandbox', '--disable-dev-shm-usage'])
     try:
-        for width in ((args.width,) if args.width else (390,1366)):
-            page=b.new_page(viewport={'width':width,'height':844})
-            failures=[]
-            page.on('pageerror',lambda e:failures.append(str(e)))
-            page.set_content(HTML,wait_until='load')
+        for width in ((args.width,) if args.width else (390, 1366)):
+            page = b.new_page(viewport={'width': width, 'height': 844})
+            failures = []
+            page.on('pageerror', lambda e: failures.append(str(e)))
+            page.set_content(HTML, wait_until='load')
             for lab in LABS:
-                page.evaluate('(id)=>location.hash="#/"+id',lab)
-                page.wait_for_function('(id)=>window.SA.currentLab===id',arg=lab)
+                page.evaluate('(id)=>location.hash="#/"+id', lab)
+                page.wait_for_function('(id)=>window.SA.currentLab===id', arg=lab)
                 if lab == 'penalizzata':
-                    page.get_by_role('button',name='Percorsi',exact=True).first.click()
-                slider=page.locator('input[aria-label="Velocità"]')
-                assert slider.count()==1, (width,lab,'slider count',slider.count())
-                assert slider.get_attribute('min')=='0'
-                assert slider.get_attribute('max')=='100'
-                assert slider.get_attribute('step')=='1'
-                assert slider.input_value()=='25', (lab,slider.input_value())
-                out=slider.locator('xpath=..').locator('output')
-                assert out.text_content()=='25/100', (lab,out.text_content())
-                slider.fill('26')
-                assert slider.input_value()=='26' and out.text_content()=='26/100', lab
-                slider.fill('25')
-                assert not failures, (lab,failures)
-            # LAB 06 has a custom runner. Reopening it must restore 25, not
-            # carry over a previously selected speed.
+                    page.get_by_role('button', name='Percorsi', exact=True).first.click()
+                ups, per = page.locator(UPS), page.locator(PER)
+                assert ups.count() == 1 and per.count() == 1, (width, lab, ups.count(), per.count())
+                assert ups.get_attribute('min') == '1' and ups.get_attribute('max') == '60'
+                if lab in FIXED:
+                    assert (ups.input_value(), per.input_value()) == FIXED[lab], (lab, ups.input_value(), per.input_value())
+                assert 1 <= int(ups.input_value()) <= 60 and int(per.input_value()) >= 1, lab
+                est = page.locator('.speed-est').first.text_content()
+                assert 'al secondo' in est and 'alla fine' in est, (lab, est)
+                ups.fill('30')
+                out = ups.locator('xpath=..').locator('output')
+                assert out.text_content() == '30/s', (lab, out.text_content())
+                assert not failures, (lab, failures)
+            # LAB 06 ha un motore proprio: riaprendolo la velocità torna a quella proposta (20 aggiornamenti/s)
             page.evaluate("location.hash='#/stimatori'")
             page.wait_for_function("window.SA.currentLab==='stimatori'")
-            page.locator('input[aria-label="Velocità"]').fill('96')
+            page.locator(UPS).fill('55')
             page.evaluate("location.hash='#/simulazione'")
             page.wait_for_function("window.SA.currentLab==='simulazione'")
             page.evaluate("location.hash='#/stimatori'")
             page.wait_for_function("window.SA.currentLab==='stimatori'")
-            assert page.locator('input[aria-label="Velocità"]').input_value()=='25', 'LAB06 speed must reset on remount'
+            assert page.locator(UPS).input_value() == '20', 'LAB06 speed must reset on remount'
             for lab in SPATIAL:
-                page.evaluate('(id)=>location.hash="#/"+id',lab)
-                page.wait_for_function('(id)=>window.SA.currentLab===id',arg=lab)
-                assert page.locator('input[aria-label="Velocità"]').count()==0, lab
-                assert not failures,(lab,failures)
-            print(f'PASS {width}px: 25 animated labs with 0..100 default25, 6 spatial maps without inert speed controls, no JS exceptions')
+                page.evaluate('(id)=>location.hash="#/"+id', lab)
+                page.wait_for_function('(id)=>window.SA.currentLab===id', arg=lab)
+                assert page.locator(UPS).count() == ({'moran': 1, 'lisa': 1, 'processi-puntuali': 2}.get(lab, 0)), lab
+                assert not failures, (lab, failures)
+            print(f'PASS {width}px: 25 animated labs and spatial simulation speed controls, no JS exceptions')
             page.close()
 
         if args.no_motion_test:
             exit(0)
-        page=b.new_page()
-        page.set_content(HTML,wait_until='load')
+        page = b.new_page()
+        page.set_content(HTML, wait_until='load')
         page.evaluate("location.hash='#/distribuzioni'")
         page.wait_for_function("window.SA.currentLab==='distribuzioni'")
-        slider=page.locator('input[aria-label="Velocità"]')
-        progress=page.locator('.progress i').first
-        def advance(level):
-            page.get_by_role('button',name='Ricomincia').first.click()
-            slider.fill(str(level))
-            page.get_by_role('button',name='Avvia',exact=True).first.click()
+        progress = page.locator('.progress i').first
+
+        def advance(ups, per_last):
+            page.get_by_role('button', name='Ricomincia').first.click()
+            page.locator(UPS).fill(str(ups))
+            page.evaluate("""(last) => { const s = document.querySelector('select[aria-label="Passi per aggiornamento"]');
+              s.value = s.options[last ? s.options.length - 1 : 0].value; s.dispatchEvent(new Event('change', {bubbles: true})); }""", per_last)
+            page.get_by_role('button', name='Avvia', exact=True).first.click()
             page.wait_for_timeout(450)
-            page.get_by_role('button',name='Pausa',exact=True).first.click()
+            if page.get_by_role('button', name='Pausa', exact=True).count():
+                page.get_by_role('button', name='Pausa', exact=True).first.click()
             return float(progress.evaluate('(e)=>parseFloat(e.style.width)||0'))
-        slow=advance(0)
-        fast=advance(100)
-        assert fast>slow+1, ('speed slider has no measurable effect',slow,fast)
-        print(f'PASS: actual animation at 0 vs 100: progress {slow:.2f}% vs {fast:.2f}%')
+        slow = advance(1, False)
+        fast = advance(60, True)
+        assert fast > slow + 1, ('speed control has no measurable effect', slow, fast)
+        print(f'PASS: actual animation at 1×1 vs 60×max: progress {slow:.2f}% vs {fast:.2f}%')
         page.close()
     finally:
         b.close()

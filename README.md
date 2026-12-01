@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versione" src="https://img.shields.io/badge/versione-2.2-9A3412">
+  <img alt="Versione" src="https://img.shields.io/badge/versione-2.3-9A3412">
   <img alt="Lingue" src="https://img.shields.io/badge/lingue-IT%20%2B%20EN-1C1B19">
   <img alt="Offline" src="https://img.shields.io/badge/runtime-offline-1F6F43">
   <img alt="Licenze" src="https://img.shields.io/badge/licenze-MIT%20%2B%20CC%20BY%204.0-6B3E8A">
@@ -36,10 +36,9 @@ StatAtlas è un ambiente di apprendimento *esperienziale*: lo studente formula u
 - **Esperimenti riproducibili:** seed controllato, Salva/Apri JSON, Copia link, esportazione dello script R dell'esperimento corrente.
 - **Bilingue IT/EN** e collegato al corso [From Data to Models with R](https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/).
 - **Mappe reali:** i laboratori 26–31 usano i confini ISTAT 2026 dei 391 comuni siciliani (valori sempre simulati e dichiarati tali), con tre livelli Esplora · Comprendi · Approfondisci.
-- **Telefono e tablet:** comandi principali sempre visibili in una barra in basso, pannelli richiudibili.
+- **Telefono e tablet:** grafici in primo piano, comandi della simulazione sempre nella barra in basso, parametri in un foglio che si chiude toccando fuori.
+- **Velocità come in Simul2000:** aggiornamenti al secondo (1–60) e passi per aggiornamento, con il tempo stimato alla fine.
 - **Offline:** `index.html` contiene tutto, mappe comprese; solo i link al corso richiedono connessione.
-
-![StatAtlas su desktop](docs/MACROFASE_B_DESKTOP.png)
 
 ## I laboratori
 
@@ -77,7 +76,7 @@ StatAtlas è un ambiente di apprendimento *esperienziale*: lo studente formula u
 | | 30 · Kriging e disegno dei sensori | Previsione e incertezza come strati distinti, nuovo sensore sullo stesso campo, concentrati contro distribuiti |
 | | 31 · Regressione spaziale | Immobili simulati a Palermo e dintorni: residui sulla mappa, CV a blocchi geografici, SAR contro SEM |
 
-Ogni laboratorio segue lo schema *domanda → previsione → esperimento → confronto con la teoria → interpretazione → Riproduci in R*. La velocità delle simulazioni si regola con un cursore 0–100; nei laboratori 01–09 la numerosità arriva fino a n = 100.000.
+Ogni laboratorio segue lo schema *domanda → previsione → esperimento → confronto con la teoria → interpretazione → Riproduci in R*. La velocità si regola come in Simul2000: **aggiornamenti al secondo** (1–60) e **passi per aggiornamento**, con la durata stimata dell'esperimento; nei laboratori 01–09 la numerosità arriva fino a n = 100.000.
 
 ## Per i docenti
 
@@ -87,24 +86,38 @@ Ogni laboratorio segue lo schema *domanda → previsione → esperimento → con
 
 ## Riproducibilità in R
 
-Il generatore pseudo-casuale riproduce in JavaScript il Mersenne–Twister e l'inversione normale di R. Ogni laboratorio esporta uno script R con i parametri correnti. Tutti i 31 script sono eseguiti in GNU R, e per i laboratori 01–25 esistono 84 confronti numerici R/JavaScript sugli scenari iniziali. Le verifiche teoriche sono documentate nell'[audit formale](docs/AUDIT_FORMALE_TEORICO_31.md) e nella [matrice delle verifiche](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
+Il generatore pseudo-casuale riproduce in JavaScript il Mersenne–Twister e l'inversione normale di R. Ogni laboratorio esporta uno script R con i parametri correnti. La catena di collaudo esegue i 31 script in GNU R e comprende 84 confronti numerici R/JavaScript per gli scenari iniziali; i relativi esiti devono essere rigenerati sulla build corrente. Le verifiche teoriche sono documentate nell'[audit formale](docs/AUDIT_FORMALE_TEORICO_31.md) e nella [matrice delle verifiche](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
 
 Nei laboratori 26–31 gli script R contengono codici ISTAT, valori simulati, liste dei vicini e seed: riproducono gli stessi numeri con spdep, spatstat, gstat e spatialreg (le permutazioni di localmoran_perm e gli envelope di spatstat usano un flusso casuale diverso e coincidono solo in distribuzione).
 
 Limiti dichiarati: i quadranti LISA sono descrittivi (i test locali sono separati e corretti per confronti multipli); i valori sulle mappe sono simulati, non dati dei comuni; le verifiche automatiche di accessibilità non sono una certificazione WCAG.
 
-## Sviluppo
+## Sviluppo e pubblicazione
 
-HTML, CSS e JavaScript nativi, senza framework né backend. `build.py` unisce `src/` nell'unico `index.html`.
+HTML, CSS e JavaScript nativi, senza framework né backend. Apri `index.html` per usare il progetto offline. Se modifichi i sorgenti, `python3 build.py` rigenera l’HTML.
 
-```bash
-python3 build.py                                  # ricostruisce index.html
-for f in tests/test_*.js; do node "$f" || exit 1; done
-Rscript verifica/valida_tutti_31.R --timeout=900  # validazione completa in R
-sh tests/run_macrofase_UX.sh                      # collaudo completo (R, Playwright, Node)
+Prima di pubblicare, apri `index.html` e l’HTML studenti di esempio direttamente in Safari. Verifica la riproduzione del Lab 13 e apri un percorso studenti offline. Il collaudo automatico usa Chromium e non sostituisce questa prova.
+
+Preparazione una tantum, dalla cartella del progetto (servono Python 3, Node e GNU R):
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install playwright numpy scipy
+.venv/bin/python -m playwright install chromium
+npm install jsdom
+Rscript -e 'install.packages(c("tidyverse","quantreg","segmented","cluster","spdep","sf","spatstat","gstat","sp","spatialreg"), repos="https://cloud.r-project.org")'
 ```
 
-Il workflow [StatAtlas QA](.github/workflows/scientific-qa.yml) esegue build e test JavaScript a ogni push; i test completi si avviano a mano da *Actions*. Cronologia: [CHANGELOG.md](CHANGELOG.md).
+Collaudo completo e pubblicazione:
+
+```sh
+sh scripts/collauda_e_pubblica.sh --no-push   # solo collaudo e prova su un clone pulito
+sh scripts/collauda_e_pubblica.sh --push      # collaudo, poi un unico commit su main
+```
+
+Il comando rigenera dal browser i 31 script R e li esegue in R, esegue i test nel browser a 320–1366 px (italiano e inglese), confronta 84 valori R/JavaScript, verifica che su GitHub non ci siano modifiche successive alla base e pubblica solo se tutto passa. Se si ferma, le ultime righe compaiono nel terminale e il dettaglio è in `COLLAUDO_FINALE_STATATLAS.log`.
+
+Il workflow [StatAtlas QA](.github/workflows/scientific-qa.yml) esegue build e test JavaScript a ogni push. Cronologia: [CHANGELOG.md](CHANGELOG.md).
 
 ## Citazione e licenze
 
@@ -112,7 +125,7 @@ Il workflow [StatAtlas QA](.github/workflows/scientific-qa.yml) esegue build e t
 
 > Sottile, G. (2026). *StatAtlas: un atlante interattivo di probabilità, inferenza, machine learning e statistica spaziale*. https://github.com/gianluca-sottile/statatlas
 
-Ispirato in parte a [Simul2000 di Marcello Chiodi](https://github.com/marcellochiodi/simul2000). Il motore di disegno continuo dei grafici (`src/core/flow.js`) e la tecnica degli istogrammi che scivolano derivano da Simul2000.
+Ispirato in parte a [Simul2000 di Marcello Chiodi](https://github.com/marcellochiodi/simul2000). Il motore di disegno continuo dei grafici (`src/core/flow.js`), la tecnica degli istogrammi che scivolano e i livelli Canvas incrementali derivano da Simul2000 e sono adattati in StatAtlas con l'autorizzazione del professor Marcello Chiodi.
 
 - **Software:** [MIT](LICENSE)
 - **Materiali didattici:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it)

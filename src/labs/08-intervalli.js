@@ -264,7 +264,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawIntervals(); drawCoverage(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { drawIntervals(); drawCoverage(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var m = M(), sel = function (label, key, vals, fmt) {
@@ -281,7 +281,7 @@
       par,
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
         sel('n', 'n', [10, 100, 1000, 10000, 100000]), sel('Livello', 'level', [0.8, 0.9, 0.95, 0.99], function (v) { return Math.round(v * 100) + '%'; }),
-        sel('Intervalli B', 'B', [100, 500, 1000, 5000]),
+        sel('Repliche B', 'B', [100, 500, 1000, 5000]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
     run.controls('Un intervallo').forEach(function (n) { ctrlBox.appendChild(n); });
   }
@@ -296,7 +296,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'intervalli']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Intervalli di confidenza', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Il parametro sta fermo, gli intervalli si muovono. Il livello di confidenza è una promessa sul metodo: vediamo se la mantiene.')),

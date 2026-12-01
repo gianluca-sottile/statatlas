@@ -7,6 +7,6 @@ authors:
     given-names: Gianluca
 repository-code: "https://github.com/gianluca-sottile/statatlas"
 url: "https://gianluca-sottile.github.io/statatlas/"
-version: "2.2.0"
+version: "2.3.0"
 license: MIT
-date-released: "2026-11-28"
+date-released: "2026-12-01"

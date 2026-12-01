@@ -31,7 +31,7 @@
   function design(n) { var x = []; for (var i = 0; i < n; i++) x.push(10 * (i + 0.5) / n); return x; }
 
   function newState(prev) {
-    var s = { n: 50, err: 'norm', tau: 0.5, M: 500, seed: 2026, pred: null };
+    var s = { n: 50, err: 'norm', tau: 0.5, M: 1000, seed: 2026, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.manual = false; s.pts = [];
     s.est = new Float64Array(s.M); s.ols = new Float64Array(s.M); s.counts = new Uint32Array(BINS); s.countsO = new Uint32Array(BINS);
@@ -111,7 +111,7 @@
       var c = ev.target.closest && ev.target.closest('circle[data-i]'), q = toData(ev); if (!q) return; run.stop();
       if (c) { drag = +c.getAttribute('data-i'); figA.setPointerCapture(ev.pointerId); } else { S.pts.push(q); S.manual = true; refresh(); }
     });
-    figA.addEventListener('pointermove', function (ev) { if (drag == null) return; var q = toData(ev); if (!q) return; S.pts[drag] = q; S.manual = true; refresh(true); });
+    figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (drag == null) return; var q = toData(ev); if (!q) return; S.pts[drag] = q; S.manual = true; refresh(true); }));
     figA.addEventListener('pointerup', function () { if (drag != null) { drag = null; refresh(); } });
     figA.addEventListener('dblclick', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-i]'); if (!c || S.pts.length <= 4) return; S.pts.splice(+c.getAttribute('data-i'), 1); S.manual = true; refresh(); });
   }
@@ -155,7 +155,7 @@
     var E = ERR[S.err];
     return ['# ───────────────────────────────────────────────────────────────', '# StatAtlas · Lab 14 — Regressione quantilica', '# Errori: ' + E.label + ' · stessi campioni di StatAtlas con R ≥ 4.1',
       '# ───────────────────────────────────────────────────────────────', 'library(tidyverse)', 'library(quantreg)   # install.packages("quantreg")', '',
-      'set.seed(' + S.seed + ')', 'n <- ' + S.n + '; M <- ' + S.M + '; tau <- ' + S.tau,
+      'set.seed(' + S.seed + ')', 'n <- ' + S.n + '; B <- ' + S.M + '; tau <- ' + S.tau,
       'b0 <- ' + B0 + '; b1 <- ' + B1 + '; s0 <- ' + S0 + '; s1 <- ' + S1 + '   # y = b0 + b1 x + (s0 + s1 x) e', 'x <- 10 * (seq_len(n) - 0.5) / n',
       'errori <- function(n) ' + E.r, '', '# Pendenza vera del quantile tau: b1 + s1 * q_tau(e)', 'pendenza_vera <- b1 + s1 * ' + E.rq, '',
       '# Primo campione e rette per cinque quantili',
@@ -171,7 +171,7 @@
       '  scale_colour_viridis_d(end = 0.85) +', '  labs(title = "Rette quantiliche e retta dei minimi quadrati", colour = expression(tau)) +', '  theme_statatlas()', '',
       '# Campioni ripetuti: distribuzione della pendenza quantilica (il primo campione è già stato generato)',
       'set.seed(' + S.seed + ')',
-      'sim <- map(seq_len(M), \\(m) {', '  y <- b0 + b1 * x + (s0 + s1 * x) * errori(n)',
+      'sim <- map(seq_len(B), \\(m) {', '  y <- b0 + b1 * x + (s0 + s1 * x) * errori(n)',
       '  tibble(quantilica = coef(rq(y ~ x, tau = tau))[2], minimi_quadrati = coef(lm(y ~ x))[2])', '}) |> list_rbind()',
       'sim |> summarise(across(everything(), list(media = mean, dev_std = sd)))', 'pendenza_vera', ''].join('\n');
   }
@@ -192,18 +192,18 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); setRange(); step(); fitsCache = null; legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { fitsCache = null; S.yr = null; drawMain(); drawLoss(); drawSlopes(); if (full || run.frame % 4 === 0 || !run.running) updateTable(); }
+  function render(full) { fitsCache = null; S.yr = null; drawMain(); drawLoss(); drawSlopes(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     ctrlBox.append(
       el('label.field', el('span', 'Errori'), el('select', { onchange: function () { S.err = this.value; restart(); } }, Object.keys(ERR).map(function (k) { return el('option', { value: k, selected: k === S.err }, ERR[k].label); }))),
       SA.ui.slider('Quantile τ evidenziato', { min: 0.05, max: 0.95, step: 0.05, value: S.tau, format: function (v) { return SA.fmt(v, 2); }, oninput: function (v) { S.tau = v; fitsCache = null; drawMain(); drawLoss(); }, onchange: function (v) { S.tau = v; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [20, 50, 80].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
-        el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 500, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
+        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
+        el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [200, 500, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       SA.ui.button('Aggiungi un valore anomalo', { onclick: function () { run.stop(); S.pts.push([9.5, -1.5]); S.manual = true; refresh(); } }));
-    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
+    if (!run._sp) { run.speed = 20; run._sp = 1; } // velocità iniziale uniforme
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 
@@ -229,7 +229,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S); setRange();
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); setRange(); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.M,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); setRange(); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione quantilica', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Non solo la media: ogni quantile della risposta ha la sua retta. Insieme descrivono come x cambia l’intera distribuzione di y.')),

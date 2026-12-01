@@ -13,7 +13,7 @@
     return C;
   }
   function newState(prev) {
-    var s = { p: 2, rho: 4, theta: 30, n: 80, k: 1, std: false, unit: 1, outlier: false, B: 500, seed: 2026, pred: null };
+    var s = { p: 2, rho: 4, theta: 30, n: 50, k: 1, std: false, unit: 1, outlier: false, B: 1000, seed: 2026, pred: null };
     if (prev) for (var key in s) if (prev[key] !== undefined) s[key] = prev[key];
     if (s.k > s.p) s.k = s.p;
     s.lam = LAM.slice(0, s.p); s.lam[0] = s.rho;
@@ -234,7 +234,7 @@
   var run, codeBox, ctrlBox;
   var builtP = 0;
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== builtP) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawCloud(); drawMC(); if (full || run.frame % 3 === 0 || !run.running) { drawScree(); drawBiplot(); drawRecon(); updateTable(); } }
+  function render(full) { drawCloud(); drawMC(); drawScree(); drawBiplot(); drawRecon(); if (full || run.due('tbl', 200)) updateTable(); }
   function redrawK() { legends(); drawCloud(); drawScree(); drawRecon(); updateTable(); codeBox.refresh(); }
   function buildControls() {
     ctrlBox.innerHTML = ''; builtP = S.p;
@@ -245,7 +245,7 @@
       SA.ui.slider('Angolo θ del primo asse (gradi)', { min: 0, max: 90, step: 5, value: S.theta, format: function (v) { return v + '°'; }, onchange: function (v) { S.theta = v; restart(); } }),
       SA.ui.slider('Componenti mantenute k', { min: 1, max: S.p, step: 1, value: S.k, format: function (v) { return String(v); }, onchange: function (v) { S.k = v; redrawK(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('Variabili p', 'p', [2, 3, 4, 5, 6]), sel('n', 'n', [30, 80, 200]), sel('Unità di x₂', 'unit', [1, 10], function (v) { return '× ' + v; }), sel('Campioni B', 'B', [100, 500, 1000]),
+        sel('Variabili p', 'p', [2, 3, 4, 5, 6]), sel('n', 'n', [10, 25, 50, 100, 250]), sel('Unità di x₂', 'unit', [1, 10], function (v) { return '× ' + v; }), sel('Repliche B', 'B', [100, 500, 1000]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       chk('Standardizza (PCA sulla correlazione)', 'std'), chk('Aggiungi un valore anomalo', 'outlier'));
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -257,7 +257,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k0 >= S.B; }, progress: function () { return S.k0 / S.B; }, reset: function () { S = newState(S); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k0,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k0 >= S.B; }, progress: function () { return S.k0 / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Componenti principali', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Molte variabili, poche direzioni importanti: la PCA trova gli assi lungo cui i dati variano di più e dice quanta informazione si perde tenendone solo alcuni.')),

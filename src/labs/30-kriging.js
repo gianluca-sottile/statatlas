@@ -219,11 +219,13 @@
     redraw: function () { if (map) refresh(); },
     challengeEvidence: function () { return S ? { label: t('incertezza media', 'mean uncertainty'), value: SC * S.R.meanSd } : null; },
     challengeState: function () { if (!S) return {}; return { added: S.added.length, design: S.design, seenBoth: !!(S.designsSeen.distribuiti && S.designsSeen.concentrati), level: S.level, layer: S.layer, layerSeen: !!S.layerSeen, cover: S.R.cover, meanSd: S.R.meanSd, layoutKey: S.layoutKey }; },
-    exportExperimentState: function () { if (!S) return null; return { kind: 'geo-kriging-v1', dataset: K.DS, geometryVersion: 'ISTAT-2026-01-01-g', indicatorProvenance: 'simulated', grid_km: 6, model: PAR, design: S.design, m: S.m, seed: S.seed, added: S.added.slice(), method: S.method, layer: S.layer, level: S.level }; },
+    exportExperimentState: function () { if (!S) return null; return { kind: 'geo-kriging-v1', dataset: K.DS, geometryVersion: 'ISTAT-2026-01-01-g', indicatorProvenance: 'simulated', grid_km: 6, model: PAR, design: S.design, m: S.m, seed: S.seed, added: S.added.slice(), method: S.method, layer: S.layer, level: S.level, preview: S.preview == null ? null : S.preview }; },
     importExperimentState: function (s) {
       if (!s || s.kind !== 'geo-kriging-v1' || s.dataset !== K.DS || !DESIGNS[s.design] || !Number.isInteger(s.seed) || s.seed < 1) throw Error('Invalid spatial state');
       var add = (s.added || []).map(Number); if (add.length > 60 || add.some(function (k) { return !Number.isInteger(k) || k < 0 || k >= cells.length; })) throw Error('Invalid sensors');
       S = newState({ design: s.design, seed: s.seed, added: add.filter(function (k, i) { return add.indexOf(k) === i; }), method: s.method === 'simple' ? 'simple' : 'ordinary', layer: ['prev', 'sd', 'err', 'truth'].indexOf(s.layer) >= 0 ? s.layer : 'prev', level: K.validLevel(s.level) });
+      // 2.4: anche la cella in anteprima entra nel codice R (celle di controllo): si conserva nell'esperimento salvato
+      if (Number.isInteger(s.preview) && s.preview >= 0 && s.preview < cells.length) S.preview = s.preview;
       refresh(); if (codeBox) codeBox.refresh();
     }
   });

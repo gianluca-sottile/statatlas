@@ -29,7 +29,7 @@
     return Object.keys(HYP).filter(function (h) { var m = HYP[h]; return !!m.disc === !!d.disc && (!m.pos || d.pos) && (!m.max10 || d.max10); });
   }
   function newState(prev) {
-    var s = { data: 'norm', hyp: 'norm', N: 100, seed: 2026, pred: null };
+    var s = { data: 'norm', hyp: 'norm', N: 10000, seed: 2026, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     if (hypOptions(s.data).indexOf(s.hyp) < 0) s.hyp = hypOptions(s.data)[0];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.x = new Float64Array(s.N); s.mc = null;
@@ -83,7 +83,7 @@
   }
 
   /* ---------- grafici ---------- */
-  var figA, figB, legA, legB, cache = null;
+  var figA, figB, legA, legB, cache = null, bandU = null;
   function drawHist() {
     var P = SA.plot, c = cache, h = H(), L = LAWS.get(h.law), d = D();
     var Ld = LAWS.get(d.law), lo = d.disc ? -0.6 : Ld.q(0.002, d.p), hi = d.disc ? Ld.q(0.999, d.p) + 0.6 : Ld.q(0.998, d.p);
@@ -101,8 +101,8 @@
         P.svg('circle', { cx: f.x(v), cy: Math.max(f.m.t, f.y(pv)), r: 4, fill: t.c2 }, g);
       }
     } else {
-      var B = 30, cnts = new Uint32Array(B), bw = (hi - lo) / B;
-      for (i = 0; i < n; i++) { var b = Math.floor((x[i] - lo) / bw); if (b >= 0 && b < B) cnts[b]++; }
+      var B = 30, bw = (hi - lo) / B, cnts = c.cnts && c.cntsKey === lo + '|' + hi ? c.cnts : null;
+      if (!cnts) { cnts = new Uint32Array(B); for (i = 0; i < n; i++) { var b = Math.floor((x[i] - lo) / bw); if (b >= 0 && b < B) cnts[b]++; } c.cnts = cnts; c.cntsKey = lo + '|' + hi; }
       P.hist(f, cnts, lo, hi, n, t.c1);
       P.curve(f, function (u) { return L.pdf(u, c.hp); }, lo, hi, { stroke: t.c2, 'stroke-dasharray': '7 4' });
       P.curve(f, function (u) { return Ld.pdf(u, d.p); }, lo, hi, { stroke: t.c_theory, 'stroke-width': 1.4, 'stroke-opacity': 0.6 });
@@ -119,16 +119,30 @@
     var t = f.t, g = f.g, i, cl = function (v) { return Math.max(f.m.t, Math.min(f.y(f.y.domain[0]), f.y(v))); };
     // banda puntuale al 95% esatta: X(i) ha la legge di F⁻¹(Beta(i, n − i + 1))
     var up = [], dn = [], idx = [];
-    for (i = 1; i <= n; i += Math.max(1, Math.floor(n / 80))) idx.push(i); if (idx[idx.length - 1] !== n) idx.push(n);
-    idx.forEach(function (j) {
-      var q = L.q((j - 0.5) / n, c.hp), a = Bq.q(0.025, { shape1: j, shape2: n - j + 1 }), b = Bq.q(0.975, { shape1: j, shape2: n - j + 1 });
-      up.push([f.x(q), cl(L.q(b, c.hp))]); dn.push([f.x(q), cl(L.q(a, c.hp))]);
-    });
+    // 2.3: banda e punti del QQ calcolati una sola volta per stato delle statistiche (prima a ogni fotogramma:
+    // 80 quantili Beta e fino a 400 quantili del modello, il collo di bottiglia del laboratorio)
+    if (!c.band) {
+      // I quantili Beta delle statistiche d'ordine non dipendono dal modello: si conservano sulla scala uniforme.
+      // Durante la corsa si riusano finché n non cresce oltre il 10% (la banda si restringe lentamente con n);
+      // a simulazione ferma o conclusa la banda è sempre quella esatta per l'n corrente.
+      var exact = !run.running;
+      if (!bandU || (exact ? bandU.n !== n : Math.abs(n - bandU.n) > 0.1 * n)) {
+        bandU = { n: n, rows: [] };
+        for (i = 1; i <= n; i += Math.max(1, Math.floor(n / 80))) idx.push(i); if (idx[idx.length - 1] !== n) idx.push(n);
+        idx.forEach(function (j) { bandU.rows.push([(j - 0.5) / n, Bq.q(0.975, { shape1: j, shape2: n - j + 1 }), Bq.q(0.025, { shape1: j, shape2: n - j + 1 })]); });
+      }
+      c.band = bandU.rows.map(function (r) { return [L.q(r[0], c.hp), L.q(r[1], c.hp), L.q(r[2], c.hp)]; });
+    }
+    c.band.forEach(function (r) { up.push([f.x(r[0]), cl(r[1])]); dn.push([f.x(r[0]), cl(r[2])]); });
     P.svg('path', { d: P.path(up.concat(dn.reverse())) + 'Z', fill: t.c3, 'fill-opacity': 0.14 }, g);
     P.svg('line', { x1: f.x(lo), y1: f.y(lo), x2: f.x(hi), y2: f.y(hi), stroke: t.c2, 'stroke-dasharray': '7 4', 'stroke-width': 1.6 }, g);
     var qq = [], stride = Math.max(1, Math.floor(n / 400));
-    for (i = 0; i < n; i += stride) qq.push([f.x(L.q((i + 0.5) / n, c.hp)), cl(x[i])]);
-    if (n > 1 && (n - 1) % stride !== 0) qq.push([f.x(L.q((n - 0.5) / n, c.hp)), cl(x[n - 1])]);
+    if (!c.qq) {
+      c.qq = [];
+      for (i = 0; i < n; i += stride) c.qq.push([L.q((i + 0.5) / n, c.hp), x[i]]);
+      if (n > 1 && (n - 1) % stride !== 0) c.qq.push([L.q((n - 0.5) / n, c.hp), x[n - 1]]);
+    }
+    c.qq.forEach(function (r) { qq.push([f.x(r[0]), cl(r[1])]); });
     P.dots(g, qq, n > 500 ? 1.8 : 2.8, t.c1, 0.8);
   }
   function drawCells() {
@@ -237,7 +251,9 @@
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); cache = null; legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    if (full || run.frame % 5 === 0 || !run.running) { cache = current(); updateTable(); }
+    // statistiche (ordinamento, stima, X², KS) ricalcolate al massimo ~7 volte al secondo durante la corsa
+    var tn = Date.now();
+    if (full || !run.running || !cache || tn - (render.at || 0) > 140) { render.at = tn; cache = current(); updateTable(); }
     drawHist(); drawQQ();
   }
   function buildControls() {
@@ -259,7 +275,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); cache = null; } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.N,'osservazioni']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); cache = null; } });
       var openT = function (l) { SA.ui.openDrawer('Adattamento di un modello', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Un modello è una scommessa sulla forma dei dati. Istogramma, QQ plot e test X² dicono, in modi diversi, quando la scommessa è persa.')),

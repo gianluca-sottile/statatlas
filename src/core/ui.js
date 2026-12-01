@@ -110,10 +110,14 @@ SA.ui = (function () {
     return box;
   }
 
-  /* Esporta uno o più SVG in un PNG unico, con intestazione */
+  /* Esporta grafici SVG e Canvas in un PNG unico, con intestazione. */
   function exportPNG(svgs, filename, header) {
     var t = SA.theme(), scale = 2, W = 0, H = 0, pad = 24, headH = header ? 54 : 0;
-    var dims = svgs.map(function (s) { var vb = s.viewBox.baseVal; W = Math.max(W, vb.width); H += vb.height + 12; return vb; });
+    var dims = svgs.map(function (s) {
+      if (!s) throw new Error('Grafico non disponibile per esportazione');
+      var vb = s.tagName.toLowerCase() === 'canvas' ? { width: +(s.dataset.exportWidth || s.width), height: +(s.dataset.exportHeight || s.height) } : s.viewBox.baseVal;
+      W = Math.max(W, vb.width); H += vb.height + 12; return vb;
+    });
     var cv = document.createElement('canvas');
     cv.width = (W + 2 * pad) * scale; cv.height = (H + headH + 2 * pad) * scale;
     var ctx = cv.getContext('2d'); ctx.scale(scale, scale);
@@ -125,7 +129,9 @@ SA.ui = (function () {
     var y = pad + headH, i = 0;
     (function next() {
       if (i >= svgs.length) { cv.toBlob(function (b) { download(filename, b); toast('Figura esportata'); }); return; }
-      var s = svgs[i], vb = dims[i], img = new Image();
+      var s = svgs[i], vb = dims[i];
+      if (s.tagName.toLowerCase() === 'canvas') { ctx.drawImage(s, pad, y, vb.width, vb.height); y += vb.height + 12; i++; next(); return; }
+      var img = new Image();
       var xml = new XMLSerializer().serializeToString(s);
       img.onload = function () { ctx.drawImage(img, pad, y, vb.width, vb.height); y += vb.height + 12; i++; next(); };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
@@ -261,52 +267,157 @@ SA.ui = (function () {
     sec.body = body; return sec;
   }
 
-  /* Velocita uniforme 0..100: default 15 (circa 10 passi al secondo, come Simul2000) in tutti gli esperimenti animati.
+  /* Velocita uniforme 0..100: default 20 (circa 17 passi al secondo) negli esperimenti animati.
    * Il numero e' una posizione di controllo (non un moltiplicatore del tempo):
    * 0 = 2 passi/s, 25 = 30 passi/s, 100 = 1200 passi/s nominali.
    * Interpolazione esponenziale continua, con un budget per frame per non
    * bloccare il thread UI. Dati, seed e ordine delle repliche non cambiano. */
-  var SPEED_DEFAULT = 15;
+  var SPEED_DEFAULT = 20;
   function speedRate(value) {
     var v = Math.max(0, Math.min(100, isFinite(+value) ? +value : SPEED_DEFAULT));
     return v <= 25 ? 2 * Math.pow(15, v / 25) : 30 * Math.pow(40, (v - 25) / 75);
   }
+
+  /* 2.3 · Velocità con il modello di Simul2000 (M. Chiodi, simul_medie.html, con autorizzazione):
+   * due grandezze concrete invece di un indice astratto.
+   *   ups = aggiornamenti al secondo (1…60): quante volte al secondo il grafico riceve nuovi risultati;
+   *   per = passi per aggiornamento: quante repliche/osservazioni/epoche entrano a ogni aggiornamento.
+   * Passi al secondo = ups · per; durata stimata = ⌈passi restanti / per⌉ / ups. Al massimo 4 aggiornamenti
+   * per fotogramma (come Simul2000) e nessun recupero dell'arretrato dopo una pausa della scheda.
+   * Il vecchio indice 0…100 resta come proprietà derivata (run.speed) per compatibilità con i laboratori. */
+  var UPS_DEFAULT = 20, UPS_MAX = 60, PER_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  function speedIndex(rate) {
+    rate = Math.max(2, Math.min(1200, +rate || 2));
+    return rate <= 30 ? 25 * Math.log(rate / 2) / Math.log(15) : 25 + 75 * Math.log(rate / 30) / Math.log(40);
+  }
+  function fromIndex(v) {
+    var rate = speedRate(v);
+    if (rate <= UPS_MAX) return { ups: Math.max(1, Math.round(rate)), per: 1 };
+    var per = PER_STEPS.filter(function (p) { return rate / p <= UPS_MAX; })[0] || PER_STEPS[PER_STEPS.length - 1];
+    return { ups: Math.max(1, Math.min(UPS_MAX, Math.round(rate / per))), per: per };
+  }
+  /* passi per aggiornamento proposti: l'intero esperimento in circa 25 s a 20 aggiornamenti al secondo */
+  function autoPer(total) {
+    var target = (+total || 0) / (UPS_DEFAULT * 25), per = 1;
+    PER_STEPS.forEach(function (p) { if (p <= target) per = p; });
+    return per;
+  }
+  function pace(state) {
+    if (!state.ups || !state.per) { var q = fromIndex(state.speed == null ? SPEED_DEFAULT : state.speed); state.ups = q.ups; state.per = q.per; }
+    return state;
+  }
+  function stepsPerSecond(state) { pace(state); return state.ups * state.per; }
+  /* Passi da eseguire in questo fotogramma; state.updates = aggiornamenti (disegni) maturati. */
   function speedBatch(state, now) {
+    pace(state);
     var t = typeof now === 'number' && isFinite(now) ? now : Date.now();
     if (state.lastTick == null) {
-      state.lastTick = t;
-      state.speedCredit = 0;
-      return 1; // risposta immediata all'avvio
+      state.lastTick = t; state.speedCredit = 0; state.updates = 1;
+      return state.per; // risposta immediata all'avvio: un aggiornamento
     }
     var dt = Math.max(0, Math.min(100, t - state.lastTick));
     state.lastTick = t;
-    state.speedCredit = (state.speedCredit || 0) + speedRate(state.speed) * dt / 1000;
-    // Al massimo 24 passi per frame, scartando l'arretrato se il tab era sospeso.
-    var n = Math.min(24, Math.floor(state.speedCredit));
-    state.speedCredit = Math.min(1, Math.max(0, state.speedCredit - n));
-    return n;
+    state.speedCredit = (state.speedCredit || 0) + state.ups * dt / 1000;
+    var u = Math.min(4, Math.floor(state.speedCredit));
+    state.speedCredit = u === 4 ? 0 : Math.max(0, state.speedCredit - u); // oltre il tetto l'arretrato si scarta
+    state.updates = u;
+    return u * state.per;
   }
+  function fmtInt(v) { try { return Number(v).toLocaleString(SA.i18n && SA.i18n.isEnglish() ? 'en-GB' : 'it-IT'); } catch (e) { return String(v); } }
+  function fmtDur(s, en) {
+    if (!isFinite(s)) return '';
+    if (s < 1) return en ? 'under 1 s' : 'meno di 1 s';
+    if (s < 90) return (en ? 'about ' : 'circa ') + Math.round(s) + ' s';
+    return (en ? 'about ' : 'circa ') + Math.round(s / 60) + ' min';
+  }
+  /* Comando di velocità alla Simul2000. state ha ups/per; info() → [fatti, totale, unità] o null. */
+  function speedControl(stateOrFn, info, onChange) {
+    var st = typeof stateOrFn === 'function' ? stateOrFn : function () { return stateOrFn; };
+    var state = pace(st());
+    var en = function () { return !!(SA.i18n && SA.i18n.isEnglish()); };
+    var upsOut = el('output'), est = el('p.speed-est', { 'aria-live': 'off' });
+    var upsIn = el('input', { type: 'range', min: 1, max: UPS_MAX, step: 1, value: state.ups, 'aria-label': 'Aggiornamenti al secondo',
+      oninput: function () { state = st(); state.ups = +this.value; state._speedSet = true; sync(); if (onChange) onChange(); } });
+    var perSel = el('select', { 'aria-label': 'Passi per aggiornamento',
+      onchange: function () { state = st(); state.per = +this.value; state._speedSet = true; sync(); if (onChange) onChange(); } });
+    var perLab = el('span', 'Passi per aggiornamento');
+    var box = el('div.field.speed-ctl',
+      el('label', el('div.field-row', el('span', 'Aggiornamenti al secondo'), upsOut), upsIn),
+      el('label.speed-per', perLab, perSel), est);
+    var lastOpts = '';
+    function sync() {
+      state = pace(st());
+      var c = info ? info() : null, total = c ? +c[1] : 0, done = c ? +c[0] : 0, unit = c ? c[2] : '';
+      var opts = PER_STEPS.filter(function (p) { return !total || p <= Math.max(1, total) || p === state.per; });
+      if (opts.indexOf(state.per) < 0) opts.push(state.per);
+      var key = opts.join(',') + '|' + state.per;
+      if (key !== lastOpts) {
+        perSel.innerHTML = '';
+        opts.forEach(function (p) { perSel.appendChild(el('option', { value: p, selected: p === state.per }, fmtInt(p))); });
+        perSel.value = String(state.per); lastOpts = key;
+      }
+      if (+upsIn.value !== state.ups) upsIn.value = state.ups;
+      upsOut.textContent = state.ups + '/s';
+      var E = en();
+      perLab.textContent = E ? 'Steps per update' : unit ? 'Per aggiornamento (' + unit + ')' : 'Passi per aggiornamento';
+      var left = Math.max(0, total - done), secs = Math.ceil(left / state.per) / state.ups;
+      est.textContent = (E ? fmtInt(state.ups * state.per) + ' per second' : fmtInt(state.ups * state.per) + ' al secondo') +
+        (total ? (left ? ' · ' + fmtDur(secs, E) + (E ? ' to the end' : ' alla fine') : '') : '');
+    }
+    box.sync = sync; sync();
+    return box;
+  }
+  /* compatibilità: vecchio cursore 0…100 (non più usato nei laboratori) */
   function speedSlider(value, setSpeed) {
-    var out = el('output', String(value) + '/100');
-    var inp = el('input', { type: 'range', min: 0, max: 100, step: 1, value: value, 'aria-label': 'Velocità',
-      oninput: function () { var v = +this.value; out.textContent = v + '/100'; setSpeed(v); } });
-    return el('label.field', el('div.field-row', el('span', 'Velocità'), out), inp);
+    var st = { speed: value };
+    return speedControl(st, null, function () { setSpeed(speedIndex(st.ups * st.per)); });
+  }
+  /* Limita un gestore (es. pointermove) a un'esecuzione per fotogramma, con l'ultimo evento ricevuto. */
+  function perFrame(fn) {
+    var pending = null, raf = null;
+    return function (ev) {
+      pending = ev;
+      if (raf != null) return;
+      if (!window.requestAnimationFrame) { fn(ev); return; }
+      raf = requestAnimationFrame(function () { raf = null; var e = pending; pending = null; fn(e); });
+    };
   }
 
   /* Motore di animazione condiviso: avvia/pausa, passo, completa, ricomincia.
    * o.step() → false a esperimento concluso; o.render(full); o.reset(); o.done(); o.progress() ∈ [0,1] */
   function runner(o) {
-    var r = { running: false, frame: 0, speed: SPEED_DEFAULT, raf: null, lastTick: null, speedCredit: 0 };
+    var r = { running: false, frame: 0, raf: null, lastTick: null, speedCredit: 0, ups: UPS_DEFAULT, per: 1 };
+    // indice 0…100 derivato (compatibilità): impostarlo fissa ups/per equivalenti e disattiva la proposta automatica
+    Object.defineProperty(r, 'speed', { enumerable: true,
+      get: function () { return speedIndex(r.ups * r.per); },
+      set: function (v) { var q = fromIndex(v); r.ups = q.ups; r.per = q.per; r._speedSet = true; if (r.speedBox) r.speedBox.sync(); } });
+    function autoPace() {
+      if (r._speedSet || !o.count) return;
+      var c = o.count(); if (!c) return;
+      r.per = autoPer(c[1]); if (r.speedBox) r.speedBox.sync();
+    }
     // D: count calls through the public runner, so a checkpoint can be replayed
     // from the same seed without serialising implementation-private RNG state.
     var experimentSteps = 0;
-    var bar = el('i');
+    var bar = el('i'), counter = el('div.sim-counter', { role: 'status', 'aria-live': 'off' });
+    function showProgress() {
+      var p = Math.max(0, Math.min(1, o.progress() || 0));
+      bar.style.width = (100 * p) + '%';
+      var c = o.count ? o.count() : null;
+      var terms = { 'osservazioni':'observations', 'coppie':'pairs', 'estrazioni':'draws', 'osservazioni per traiettoria':'observations per path',
+        'repliche':'replications', 'intervalli':'intervals', 'valori':'values', 'alberi per metodo':'trees per method', 'alberi':'trees',
+        'epoche':'epochs', 'epoche (divergenza)':'epochs (divergence)', 'avvii completati':'completed starts', 'punti classificati':'classified points',
+        'permutazioni':'permutations', 'eventi':'events', 'simulazioni':'simulations' };
+      var unit = c && SA.i18n && SA.i18n.isEnglish() ? (terms[c[2]] || c[2]) : c && c[2];
+      counter.textContent = c ? c[0] + ' / ' + c[1] + ' ' + unit : Math.round(100 * p) + '%';
+      if (r.speedBox) { var tn = now_(); if (!r.running || !r._estAt || tn - r._estAt > 250) { r._estAt = tn; r.speedBox.sync(); } }
+    }
     function advance() { if (o.done()) return false; experimentSteps++; var ok = o.step(); if (ok !== false && !r.task) r.lastStepAt = now_(); return ok; }
     /* durata della scivolata degli elementi «data-flow» dopo un passo (motore di Simul2000): legata alla velocità;
      * zero con «Completa», a simulazione ferma (salvo subito dopo «un passo») e con prefers-reduced-motion */
     r.tweenDur = function () {
       if (r.task || !SA.flow) return 0;
-      if (r.running) return SA.flow.duration(speedRate(r.speed));
+      if (r.running) return SA.flow.duration(r.ups); // la scivolata dura quanto l'intervallo fra due aggiornamenti
       return r.lastStepAt && now_() - r.lastStepAt < 80 ? SA.flow.duration(1) : 0;
     };
     r.playBtn = button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { r.set(!r.running); } });
@@ -314,7 +425,7 @@ SA.ui = (function () {
       r.playBtn.innerHTML = ''; r.playBtn.appendChild(icon(r.running ? 'pause' : 'play'));
       r.playBtn.appendChild(document.createTextNode(r.running ? ' Pausa' : o.done() ? ' Riavvia' : o.progress() > 0 ? ' Riprendi' : ' Avvia'));
       r.playBtn.setAttribute('aria-pressed', String(r.running));
-      bar.style.width = (100 * o.progress()) + '%';
+      showProgress();
     }
     /* Macrofase A: i passi statistici dipendono solo dal numero di passi richiesti, non dai frame.
      * Budget di calcolo per frame (~10 ms): i passi non eseguiti restano in coda (credito) e vengono
@@ -331,16 +442,18 @@ SA.ui = (function () {
     function loop(now) {
       r.raf = null; if (!r.running) return;
       try {
+        // modello di Simul2000: r.updates aggiornamenti maturati, ciascuno di r.per passi; un solo disegno per
+        // fotogramma. Budget di ~10 ms: i passi non eseguiti restano in coda (al massimo 4 aggiornamenti).
         var n = speedBatch(r, now) + (r.backlog || 0); r.backlog = 0; r.frame++;
         if (n > 0) {
           var t0 = now_(), i = 0;
           for (; i < n; i++) { if (advance() === false) break; if (now_() - t0 > 10) { i++; break; } }
-          if (i < n && !o.done()) r.backlog = Math.min(48, n - i);
-          o.render(false); bar.style.width = (100 * o.progress()) + '%';
+          if (i < n && !o.done()) r.backlog = Math.min(4 * r.per, n - i);
+          o.render(false); showProgress();
         }
         if (o.done()) { r.set(false); announce(); return; }
       } catch (err) { fail(err); return; }
-      r.raf = requestAnimationFrame(loop);
+      if (!r.raf && r.running) r.raf = requestAnimationFrame(loop);
     }
     var live = el('p.sr-only.runner-live', { 'aria-live': 'polite' });
     function announce() { live.textContent = (SA.i18n && SA.i18n.isEnglish() ? 'Completed: ' : 'Completato: ') + experimentSteps + (SA.i18n && SA.i18n.isEnglish() ? ' steps.' : ' passi.'); }
@@ -358,9 +471,20 @@ SA.ui = (function () {
       }
       label();
     };
+    /* 2.4 · limita un'operazione secondaria (tabelle, testi) a una volta ogni ms millisecondi durante la corsa;
+     * a simulazione ferma restituisce sempre true. I grafici invece si ridisegnano a ogni aggiornamento. */
+    r._due = {};
+    r.due = function (key, ms) {
+      if (!r.running) return true;
+      var t = now_(), last = r._due[key] || 0;
+      if (t - last >= (ms || 0)) { r._due[key] = t; return true; }
+      return false;
+    };
     r.stepOnce = function () { if (r.task) return; r.stop(); try { advance(); o.render(true); } catch (err) { fail(err); } label(); };
-    // scheda nascosta: rAF si ferma da solo; al ritorno nessun recupero di passi «invisibili»
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { r.lastTick = null; r.speedCredit = 0; r.backlog = 0; } });
+    // Scheda nascosta: rAF si ferma da solo; al ritorno nessun recupero di passi
+    // «invisibili». Il listener viene rimosso da destroy() quando si cambia lab.
+    var visibility = function () { if (!document.hidden) { r.lastTick = null; r.speedCredit = 0; r.backlog = 0; } };
+    document.addEventListener('visibilitychange', visibility);
     /* Completa: sincrono per i lab leggeri; con o.coop a fette di ~30 ms (UI-01), annullabile, con avanzamento.
      * Durante il lavoro playBtn ha data-busy = "1" (usato anche dagli smoke test). */
     function endBusy() { r.task = null; r.playBtn.removeAttribute('data-busy'); r.playBtn.disabled = false; }
@@ -375,15 +499,16 @@ SA.ui = (function () {
         var t0 = Date.now(), more = true;
         try {
           while (Date.now() - t0 < 30) if (o.done() || advance() === false) { more = false; break; }
-          if (more && !o.done()) { o.render(false); bar.style.width = (100 * o.progress()) + '%'; setTimeout(slice, 0); }
+          if (more && !o.done()) { o.render(false); showProgress(); setTimeout(slice, 0); }
           else { endBusy(); o.render(true); label(); announce(); }
         } catch (err) { endBusy(); fail(err); }
       })();
     };
-    r.restart = function () { r.stop(); o.reset(); experimentSteps = 0; o.render(true); label(); };
+    r.restart = function () { r.stop(); o.reset(); experimentSteps = 0; autoPace(); o.render(true); label(); };
     r.stop = function () { r.running = false; if (r.raf) cancelAnimationFrame(r.raf); r.raf = null; r.lastTick = null; r.speedCredit = 0; if (r.task) { r.task.alive = false; endBusy(); } };
+    r.destroy = function () { r.stop(); document.removeEventListener('visibilitychange', visibility); };
     r.refresh = function () {
-      if (o.progress() === 0) experimentSteps = 0; // lab-local parameter reset
+      if (o.progress() === 0) { experimentSteps = 0; autoPace(); } // lab-local parameter reset
       label();
     };
     r.experimentCheckpoint = function () {
@@ -419,13 +544,16 @@ SA.ui = (function () {
       else if (e.key === 'ArrowRight') { e.preventDefault(); r.stepOnce(); }
     };
     r.controls = function (stepTitle) {
+      autoPace();
+      r.speedBox = speedControl(r, o.count || null, null);
+      showProgress();
       return [
-        speedSlider(r.speed, function (v) { r.speed = v; }),
+        r.speedBox,
         el('div.transport', r.playBtn,
           button('', { icon: 'step', cls: 'btn-icon', aria: stepTitle || 'Un passo', title: (stepTitle || 'Un passo') + ' (→)', onclick: r.stepOnce }),
           button('', { icon: 'fast', cls: 'btn-icon', aria: 'Completa l’esperimento', title: 'Completa l’esperimento', onclick: r.finish }),
           button('', { icon: 'reset', cls: 'btn-icon', aria: 'Ricomincia', title: 'Ricomincia con lo stesso seed', onclick: r.restart })),
-        el('div.progress', { 'aria-hidden': 'true' }, bar), live,
+        counter, el('div.progress', { 'aria-hidden': 'true' }, bar), live,
         el('p.muted', { style: 'margin:0;font-size:.78rem' }, 'Tastiera: spazio avvia/pausa, → un passo.')];
     };
     return r;
@@ -456,6 +584,8 @@ SA.ui = (function () {
     f.input = inp; f.output = out; return f;
   }
 
-  return { el: el, icon: icon, runner: runner, speedRate: speedRate, speedBatch: speedBatch, speedSlider: speedSlider, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
-    exportPNG: exportPNG, csv: csv, openDrawer: openDrawer, closeDrawer: closeDrawer, badge: badge, step: step, highlightR: highlightR };
+  return { el: el, icon: icon, runner: runner, speedRate: speedRate, speedBatch: speedBatch, speedSlider: speedSlider,
+    speedControl: speedControl, speedIndex: speedIndex, speedFromIndex: fromIndex, autoPer: autoPer, stepsPerSecond: stepsPerSecond, perFrame: perFrame, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
+    exportPNG: exportPNG, csv: csv, openDrawer: openDrawer, closeDrawer: closeDrawer, badge: badge, step: step, highlightR: highlightR,
+    releaseRunner: function () { if (SA.ui.activeRunner && SA.ui.activeRunner.destroy) SA.ui.activeRunner.destroy(); SA.ui.activeRunner = null; } };
 })();

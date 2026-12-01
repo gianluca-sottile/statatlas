@@ -59,12 +59,11 @@ with tempfile.TemporaryDirectory(prefix='statatlas-r-exports-') as tmp:
                     # A live change must update the code; copy/download use the
                     # same wrapper as the visible code.
                     before = source
-                    studio = page.locator('.spatial-studio')
-                    bg = studio.locator('[data-action="map"]')
-                    box = bg.bounding_box()
-                    bg.click(position={'x': box['width'] * .76,'y':box['height'] * .24})
+                    # 2.2: modifica dei valori sulla mappa ISTAT (azione «Crea un gruppo simile»)
+                    page.get_by_role('button', name='Crea un gruppo simile', exact=True).first.click()
+                    page.wait_for_timeout(150)
                     source = pre.text_content()
-                    assert source != before, 'R code not refreshed after adding a point'
+                    assert source != before, 'R code not refreshed after editing the map values'
                     assert max(map(len, source.splitlines())) < LIMIT
                     page.locator('[data-ux-action="code"]').click()
                     with page.expect_download(timeout=15000) as dl_info:
@@ -75,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix='statatlas-r-exports-') as tmp:
                     dl.save_as(str(saved))
                     assert saved.read_text(encoding='utf-8') == source, 'download differs from displayed R'
                     files.append(saved)
-                    print('PASS Moran: added point and downloaded R matches displayed R',flush=True)
+                    print('PASS Moran: edited map values and downloaded R matches displayed R',flush=True)
             assert len(LABS) == 31
         finally:
             browser.close()

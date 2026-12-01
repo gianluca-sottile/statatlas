@@ -7,7 +7,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 100; n_test <- 500; delta <- 2; scala <- 1; standardizza <- TRUE; B <- 100
+n <- 100; n_test <- 500; delta <- 2; scala <- 1; standardizza <- TRUE; B <- 1000
 k_val <- seq(1, 99, by = 2); kmax <- max(k_val)
 
 genera <- function(n) {

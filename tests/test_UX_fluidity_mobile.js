@@ -24,7 +24,7 @@ const flow=r('src/core/flow.js'),l10=r('src/labs/10-regressione.js'),app=r('src/
 assert.ok(/drawImage/.test(flow)&&/function layer/.test(flow)&&/function duration/.test(flow)&&build.includes('core/flow.js'),'motore canvas di Simul2000');
 assert.ok(/drawEllipses/.test(l10)&&/-2 \* Math\.log\(1 - pc\[0\]\)/.test(l10)&&/S\.in95/.test(l10),'ellissi di equiprobabilità nel lab 10');
 assert.ok(/function mapList/.test(app)&&/max-width: 760px/.test(app),'mappa dei laboratori per smartphone');
-assert.ok(/SPEED_DEFAULT = 15/.test(ui)&&/r\.tweenDur = function/.test(ui)&&/function flowKeys/.test(plot),'velocità 15 e scivolata degli elementi con chiave');
+assert.ok(/SPEED_DEFAULT = 20/.test(ui)&&/r\.tweenDur = function/.test(ui)&&/function flowKeys/.test(plot),'velocità 20 e scivolata degli elementi con chiave');
 for(const f of ['04-lgn-tcl','06-stimatori','08-intervalli','11-regressione-lp','12-glm','14-quantilica','17-segmentata','23-pca','24-clustering']) assert.ok(/data-flow/.test(r('src/labs/'+f+'.js')),f+' senza elementi che scivolano');
 const lay=r('src/styles/layout.css'),l13=r('src/labs/13-arma.js');
 assert.ok(/function arrangeFigures/.test(app)&&/fig-rail/.test(lay)&&/scroll-snap-type: x mandatory/.test(lay)&&/--fig-max-h/.test(lay)&&build.includes('styles/layout.css'),'griglia dei grafici, nastro su smartphone, altezze uniformi');

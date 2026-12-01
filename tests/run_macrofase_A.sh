@@ -21,13 +21,12 @@ for f in tests/test_*.js; do node "$f"; done
 printf '\n=== INDEPENDENT METHODOLOGICAL CHECKS ===\n'
 python3 tests/test_science_independent_31.py
 python3 tests/test_scientific_claims.py
+python3 tests/test_glm_joint_independent.py
 printf '\n=== BROWSER: RESPONSIVE, SPATIAL, CHALLENGES AND PEDAGOGY ===\n'
 for f in \
  tests/test_course_bridge_browser.py \
  tests/test_mobile_tablet.py \
- tests/test_spatial_studio_browser.py \
- tests/test_spatial_studio_interactions.py \
- tests/test_spatial_unified_challenges.py \
+ tests/test_geo_labs_browser.py \
  tests/test_challenges_browser_full.py; do
   python3 "$f"
 done
@@ -40,12 +39,8 @@ if [ "$REQUIRE_R" -eq 1 ]; then
 else
   python3 tests/test_r_exports_browser.py
 fi
-printf '\n=== SIX SPATIAL EXPORTS: JS/PYTHON/R EQUIVALENCE ===\n'
-if [ "$REQUIRE_R" -eq 1 ]; then
-  python3 tests/test_spatial_export_equivalence.py --require-r
-else
-  python3 tests/test_spatial_export_equivalence.py
-fi
+# 2.2: i sei laboratori spaziali usano confini ISTAT; il loro codice R è eseguito da verifica/valida_tutti_31.R
+# (test di equivalenza del vecchio «spatial studio» rimosso; resta nella cronologia Git).
 printf '\n=== SUCCESS: LOCAL MACROFASE A AUTOMATED CHECKS ===\n'
 if ! command -v Rscript >/dev/null; then
   printf '%s\n' 'ATTENTION: GNU R absent; its execution and full JS/R numerical parity are NOT certified.'

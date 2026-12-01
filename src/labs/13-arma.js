@@ -53,6 +53,7 @@
     for (var t = 0; t < BURN; t++) { var e = s.rng.norm(), x = s.p1 * x1 + s.p2 * x2 + e + s.th * e1 + s.th2 * e2; x2 = x1; x1 = x; e2 = e1; e1 = e; }
     s.state = [x1, x2, e1, e2]; s.integ = 0;
     s.th0 = s.d ? null : theoryAcf(s.p1, s.p2, s.th, s.th2); s.pth = s.th0 ? pacf(s.th0.rho) : null;
+    s.fixedHist = s.th0 ? new Uint32Array(BINS) : null;
     s.S1 = 0; s.S2 = 0; s.SH = new Float64Array(LAGS + 1); s.lo = Infinity; s.hi = -Infinity; s.uid = ++UID;
     return s;
   }
@@ -65,6 +66,11 @@
     var k = S.k; S.x[k] = x; S.P[k + 1] = S.P[k] + x; S.S1 += x; S.S2 += x * x;
     for (var h = 1; h <= LAGS && h <= k; h++) S.SH[h] += x * S.x[k - h]; // Σ xₜ xₜ₋ₕ aggiornata a ogni valore (Simul2000)
     if (x < S.lo) S.lo = x; if (x > S.hi) S.hi = x;
+    if (S.fixedHist) {
+      var sd = Math.sqrt(S.th0.g0), h0 = -4 * sd, h1 = 4 * sd;
+      var bin = Math.floor((x - h0) / ((h1 - h0) / BINS));
+      if (bin >= 0 && bin < BINS) S.fixedHist[bin]++;
+    }
     S.k++; return true;
   }
   /* autocovarianze empiriche esatte (media e divisore n come acf() di R) dalle somme incrementali */
@@ -76,19 +82,41 @@
   }
 
   /* ---------- quattro finestre su canvas (motore di Simul2000) ---------- */
-  var cv = {}, L3 = null, scene = null, histShown = null, yr1 = null, yr3 = null, l3drawn = 0;
+  var cv = {}, L3 = null, scene = null, resizeObserver = null, histShown = null, histShownKey = '', histCache = null, fitCache = {}, yr1 = null, yr3 = null, l3drawn = 0, rootsKey = '';
+  var scroll = { from: 0, target: 0, start: 0, duration: 0 };
+  function scrollPosition(now) {
+    if (!scroll.duration) return scroll.target;
+    var u = Math.min(1, Math.max(0, (now - scroll.start) / scroll.duration));
+    return scroll.from + (scroll.target - scroll.from) * u;
+  }
+  function fitWindow(id) {
+    if (!fitCache[id]) fitCache[id] = SA.flow.fit(cv[id]);
+    else fitCache[id].ctx.setTransform(fitCache[id].d, 0, 0, fitCache[id].d, 0, 0);
+    return fitCache[id];
+  }
+  function dynamicHistogram(lo, hi) {
+    var key = [S.uid, lo, hi].join('|'), width = (hi - lo) / BINS;
+    if (!histCache || histCache.key !== key || histCache.used > S.k)
+      histCache = { key: key, used: 0, counts: new Float64Array(BINS) };
+    for (var j = histCache.used; j < S.k; j++) { var b = Math.floor((S.x[j] - lo) / width); if (b >= 0 && b < BINS) histCache.counts[b]++; }
+    histCache.used = S.k;
+    return histCache.counts;
+  }
+  function resized() { fitCache = {}; if (L3) L3.reset(); if (scene) scene.invalidate(); }
   function seriesRange(prevR) { // ARMA: ±4 deviazioni standard teoriche; ARIMA o non stazionario: si allarga soltanto
     if (S.th0) { var s = 4 * Math.sqrt(S.th0.g0); return [-s, s]; }
     if (!S.k) return [-5, 5];
-    var pad = Math.max(1, (S.hi - S.lo) * 0.1), want = [S.lo - pad, S.hi + pad];
+    if (prevR && S.lo >= prevR[0] && S.hi <= prevR[1]) return prevR;
+    var pad = Math.max(1, (S.hi - S.lo) * 0.25), want = [S.lo - pad, S.hi + pad];
     return prevR ? [Math.min(prevR[0], want[0]), Math.max(prevR[1], want[1])] : want;
   }
   function drawAll() {
     var F = SA.flow, th = SA.theme(), changing = false, i;
     // 1 · serie parziale: gli ultimi W valori che scorrono verso sinistra
-    var c1 = F.fit(cv.w1);
+    var c1 = fitWindow('w1');
     if (c1) {
-      var ctx = c1.ctx, W = S.W, from = Math.max(0, S.k - W); ctx.clearRect(0, 0, c1.w, c1.h);
+      var ctx = c1.ctx, W = S.W, shownEnd = scrollPosition(F.now()), from = Math.max(0, Math.floor(shownEnd - W) - 1); ctx.clearRect(0, 0, c1.w, c1.h);
+      if (shownEnd < scroll.target - 0.001) changing = true;
       if (S.th0) yr1 = seriesRange(null);
       else {
         var lo = Infinity, hi = -Infinity; for (i = from; i < S.k; i++) { if (S.x[i] < lo) lo = S.x[i]; if (S.x[i] > hi) hi = S.x[i]; }
@@ -96,7 +124,7 @@
         if (!yr1 || F.reduced()) yr1 = want;
         else { yr1 = [yr1[0] + (want[0] - yr1[0]) * 0.15, yr1[1] + (want[1] - yr1[1]) * 0.15]; if (Math.abs(yr1[0] - want[0]) + Math.abs(yr1[1] - want[1]) > 1e-3 * (want[1] - want[0])) changing = true; }
       }
-      var A = F.axes(ctx, c1.w, c1.h, [S.k - W, S.k], yr1, { nx: 6, L: 46, B: 24 }); A.clip();
+      var A = F.axes(ctx, c1.w, c1.h, [shownEnd - W, shownEnd], yr1, { nx: 6, L: 46, B: 24 }); A.clip();
       if (S.th0) { ctx.strokeStyle = th.ink_3; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(A.L, A.Y(0)); ctx.lineTo(A.L + A.pw, A.Y(0)); ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.strokeStyle = th.c1; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath();
       for (i = from; i < S.k; i++) { var px = A.X(i + 1), py = A.Y(S.x[i]); if (i === from) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
@@ -106,7 +134,7 @@
       if (!S.k) { ctx.fillStyle = th.ink_3; ctx.font = '13px ' + th.sans; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Premi ▶: la serie cresce un valore alla volta', c1.w / 2, c1.h / 2); }
     }
     // 3 · serie intera: strato permanente, si aggiungono solo i tratti nuovi
-    var c3 = F.fit(cv.w3);
+    var c3 = fitWindow('w3');
     if (c3) {
       var x3 = c3.ctx; x3.clearRect(0, 0, c3.w, c3.h);
       var nr = seriesRange(S.th0 ? null : yr3); if (!yr3 || nr[0] !== yr3[0] || nr[1] !== yr3[1]) { yr3 = nr; L3.reset(); }
@@ -127,7 +155,7 @@
     if (!nodes.acfPair.hidden) {
       var E = sampleAcf();
       [['acf', E && E.rho.slice(1), S.th0 && S.th0.rho.slice(1), th.c1, 'semplici'], ['pacf', E && pacf(E.rho), S.pth, th.c2, 'parziali']].forEach(function (q) {
-        var c = F.fit(cv[q[0]]); if (!c) return;
+        var c = fitWindow(q[0]); if (!c) return;
         var x = c.ctx; x.clearRect(0, 0, c.w, c.h);
         var A2 = F.axes(x, c.w, c.h, [0.3, LAGS + 0.7], [-1, 1], { nx: 5, ny: 4, L: 36, B: 22 });
         x.fillStyle = th.ink_2; x.font = '600 11px ' + th.sans; x.textAlign = 'right'; x.textBaseline = 'top'; x.fillText(q[4], A2.L + A2.pw - 4, A2.T + 3);
@@ -139,11 +167,13 @@
       });
     }
     // 4 · istogramma dei valori che scivola verso quello osservato, con la normale teorica N(0, γ(0))
-    var c4 = F.fit(cv.w4);
+    var c4 = fitWindow('w4');
     if (c4) {
       var x4 = c4.ctx; x4.clearRect(0, 0, c4.w, c4.h);
       var sd = S.th0 ? Math.sqrt(S.th0.g0) : 0, hlo = S.th0 ? -4 * sd : yr3[0], hhi = S.th0 ? 4 * sd : yr3[1], hb = (hhi - hlo) / BINS, cnt = new Float64Array(BINS);
-      for (i = 0; i < S.k; i++) { var bi = Math.floor((S.x[i] - hlo) / hb); if (bi >= 0 && bi < BINS) cnt[bi]++; }
+      var visualKey = [S.uid, hlo, hhi].join('|'); if (visualKey !== histShownKey) { histShown = null; histShownKey = visualKey; }
+      if (S.fixedHist) cnt.set(S.fixedHist);
+      else cnt.set(dynamicHistogram(hlo, hhi));
       var dens = Array.prototype.map.call(cnt, function (c) { return S.k ? c / (S.k * hb) : 0; });
       if (!histShown || histShown.length !== BINS || F.reduced()) histShown = dens.slice();
       else for (i = 0; i < BINS; i++) { histShown[i] += (dens[i] - histShown[i]) * 0.25; if (Math.abs(dens[i] - histShown[i]) > 1e-4 * (Math.abs(dens[i]) + 1e-6)) changing = true; else histShown[i] = dens[i]; }
@@ -158,9 +188,11 @@
     titles();
   }
   function titles() {
-    nodes.t1.textContent = 'Serie parziale: ultimi ' + Math.min(S.k, S.W) + ' valori';
-    nodes.t3.textContent = 'Serie intera (' + S.k.toLocaleString('it-IT') + ' valori su ' + S.T.toLocaleString('it-IT') + ')';
-    nodes.f4.textContent = S.th0 ? 'barre: valori osservati · curva: N(0, γ(0)) teorica' : 'processo non stazionario: nessuna distribuzione marginale teorica';
+    var t1 = 'Serie parziale: ultimi ' + Math.min(S.k, S.W) + ' valori', t3 = 'Serie intera (' + S.k.toLocaleString('it-IT') + ' valori su ' + S.T.toLocaleString('it-IT') + ')';
+    var f4 = S.th0 ? 'barre: valori osservati · curva: N(0, γ(0)) teorica' : 'processo non stazionario: nessuna distribuzione marginale teorica';
+    if (nodes.t1.textContent !== t1) nodes.t1.textContent = t1;
+    if (nodes.t3.textContent !== t3) nodes.t3.textContent = t3;
+    if (nodes.f4.textContent !== f4) nodes.f4.textContent = f4;
   }
   function drawRoots() {
     var P = SA.plot, f = P.frame(figD, { W: 360, H: 300, x: [-1.5, 1.5], y: [-1.25, 1.25], xlabel: 'parte reale', label: 'Radici reciproche nel piano complesso', m: { t: 14, r: 10, b: 40, l: 38 }, xTicks: 6 });
@@ -184,7 +216,7 @@
     kpiBox.append(el('div.kpi', el('b', S.k.toLocaleString('it-IT') + ' / ' + S.T.toLocaleString('it-IT')), el('span', 'valori (dopo un burn-in di ' + BURN + ')')),
       el('div.kpi', el('b', S.d ? 'integrato' : st ? 'stazionario' : 'non stazionario'), el('span', S.d ? 'ARIMA(2, 1, 2): somma cumulata di un ARMA' : 'radici reciproche AR ' + (st ? 'dentro' : 'non tutte dentro') + ' il cerchio')),
       el('div.kpi', el('b', inv ? 'invertibile' : 'non invertibile'), el('span', 'radici reciproche MA ' + (inv ? 'dentro' : 'non tutte dentro') + ' il cerchio')));
-    updateFeedback(); drawRoots();
+    updateFeedback(); var key = [S.p1, S.p2, S.th, S.th2, SA.theme._key || ''].join('|'); if (key !== rootsKey) { rootsKey = key; drawRoots(); }
     if (!nodes.tabBox.hidden) acfTable();
   }
   function acfTable() {
@@ -258,9 +290,17 @@
 
 
   var run, ctrlBox, tableT = null;
-  function restart() { run.stop(); S = newState(S); histShown = null; yr1 = null; yr3 = null; if (L3) L3.reset(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
+  function restart() { run.stop(); S = newState(S); histShown = null; histCache = null; yr1 = null; yr3 = null; if (L3) L3.reset(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    if (scene) scene.invalidate();
+    if (!run.running || !SA.flow || SA.flow.reduced() || S.k < scroll.target) {
+      scroll.from = scroll.target = S.k; scroll.duration = 0;
+    } else if (S.k !== scroll.target) {
+      var now = SA.flow.now(); scroll.from = scrollPosition(now); scroll.target = S.k; scroll.start = now;
+      // 2.4 · la finestra scorre per tutto l'intervallo fino al prossimo aggiornamento (1/ups), con moto continuo:
+      // prima durava al massimo 60 ms e poi si fermava in attesa dei nuovi valori (scatti visibili a pochi aggiornamenti/s)
+      scroll.duration = Math.min(400, Math.max(16, 1000 / Math.max(1, run.ups || 20)) * 1.05);
+    }
+    if (scene) { if (run.running && scroll.duration) scene.animate(scroll.duration); else scene.invalidate(); }
     if (!tableT) tableT = SA.anim.throttle(updateTable, 250);
     if (full || !run.running) tableT(true); else tableT();
   }
@@ -269,7 +309,7 @@
     nodes.leg2.append(el('span', sw(t.c1, null), 'empiriche'), el('span', sw(t.ink, null), 'teoriche'), el('span', sw(t.ink_3, '4 3'), '±1,96/√T (rumore bianco)'));
   }
   function buildControls() {
-    ctrlBox.innerHTML = '';
+    var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sl = function (lab, key, mn, mx) { return SA.ui.slider(lab, { min: mn, max: mx, step: 0.02, value: S[key], format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S[key] = v; S.preset = 'custom'; buildControls(); restart(); } }); };
     ctrlBox.append(
       el('label.field', el('span', 'Modello di partenza'), el('select', { onchange: function () { var p = PRESETS[this.value]; S.preset = this.value; S.p1 = p.p1; S.p2 = p.p2; S.th = p.th; S.th2 = p.th2; buildControls(); restart(); } },
@@ -289,8 +329,9 @@
       return { label: 'Ultimo valore della serie', value: S && S.k ? S.x[S.k - 1] : NaN };
     },
     mount: function (page, info) {
-      el = SA.ui.el; S = newState(S); histShown = null; yr1 = null; yr3 = null;
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.T; }, progress: function () { return S.k / S.T; }, reset: function () { S = newState(S); histShown = null; yr1 = null; yr3 = null; if (L3) L3.reset(); } });
+      el = SA.ui.el; S = newState(S); histShown = null; histCache = null; fitCache = {}; rootsKey = ''; yr1 = null; yr3 = null;
+      scroll = { from: 0, target: 0, start: 0, duration: 0 };
+      run = SA.ui.runner({ count: function () { return [S.k,S.T,'valori']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.T; }, progress: function () { return S.k / S.T; }, reset: function () { S = newState(S); histShown = null; histCache = null; yr1 = null; yr3 = null; if (L3) L3.reset(); } });
       var openT = function (l) { SA.ui.openDrawer('Serie temporali ARMA', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Dati che ricordano il proprio passato. Quattro finestre, come in Simul2000: la serie che scorre, la sua memoria, la serie intera e la distribuzione dei valori.')),
@@ -325,11 +366,12 @@
       s6.body.append(el('p.prose', 'Usa ARMAacf() per la teoria e arima() per la stima. Richiede R ≥ 4.1 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
       L3 = SA.flow.layer(); if (scene) scene.stop(); scene = SA.flow.scene(drawAll);
-      if (window.ResizeObserver) new ResizeObserver(function () { if (scene) { if (L3) L3.reset(); scene.invalidate(); } }).observe(s3.body);
+      if (window.ResizeObserver) { resizeObserver = new ResizeObserver(resized); Object.keys(cv).forEach(function (key) { resizeObserver.observe(cv[key]); }); }
+      window.addEventListener('resize', resized);
       buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh();
       document.addEventListener('keydown', run.key);
     },
-    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (scene) scene.stop(); scene = null; },
-    redraw: function () { legends(); if (L3) L3.reset(); render(true); }
+    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); window.removeEventListener('resize', resized); if (resizeObserver) resizeObserver.disconnect(); resizeObserver = null; if (scene) scene.stop(); scene = null; fitCache = {}; },
+    redraw: function () { rootsKey = ''; legends(); resized(); render(true); }
   });
 })();

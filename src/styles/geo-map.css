@@ -44,9 +44,9 @@
 .mo-levels button:last-child { border-right: 0; }
 .mo-levels button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .mo-levels button:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
-.mo-stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.mo-stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 1100px) { .mo-stage { grid-template-columns: 1fr; } }
-.mo-side { display: grid; gap: 14px; position: sticky; top: 12px; }
+.mo-side { display: grid; gap: 16px; position: sticky; top: 12px; }
 @media (max-width: 1100px) { .mo-side { position: static; } }
 .mo-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 14px 16px; }
 .mo-card h3 { margin: 0 0 8px; font: 700 .72rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
@@ -124,7 +124,7 @@
   .mo-card.mo-collapsed > :not(h3) { display: none !important; }
   .mo-card.mo-collapsed { padding-top: 8px; padding-bottom: 8px; }
   .geo-frame svg { max-height: 62vh; }
-  .mo-side { gap: 10px; }
+  .mo-side { gap: 14px; }
   .mo-big { font-size: 1.7rem; }
 }
 @media (max-width: 640px) {

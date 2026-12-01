@@ -8,7 +8,7 @@ library(tidyverse)
 
 set.seed(2026)
 f <- function(x) sin(2 * pi * x)
-n <- 60; n_test <- 18; K <- 5; sigma <- 0.3; D <- 12; B <- 200
+n <- 100; n_test <- 30; K <- 5; sigma <- 0.3; D <- 12; B <- 1000
 griglia <- tibble(x = (seq_len(200) - 0.5) / 200)
 
 adatta <- function(d, dati) if (d == 0) lm(y ~ 1, data = dati) else lm(y ~ poly(x, d), data = dati)

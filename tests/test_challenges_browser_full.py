@@ -23,18 +23,19 @@ with sync_playwright() as pw:
     page.wait_for_function('(lab)=>window.SA.currentLab===lab',arg=lab,timeout=30000)
    page.locator('.challenge-section .challenge-card').first.wait_for(state='attached',timeout=30000)
    assert page.locator('.challenge-card').count()==3,(lab,'cards')
-   assert page.locator('.challenge-answer').count()==(9 if lab in ('intervalli','validazione','kriging') else 12),(lab,'answers')
+   assert page.locator('.challenge-answer').count()==(9 if lab in ('intervalli','validazione') else 12),(lab,'answers')
    assert page.locator('.lab-cover svg').count()>0,(lab,'cover')
    assert page.locator('.lab-howto').count()==1,(lab,'guide')
    if lab in SPATIAL:
-    assert page.locator('.spatial-studio').count()==1,(lab,'unified studio')
-    assert page.locator('.spatial-studio-map svg').count()==1,(lab,'map')
-    assert page.locator('.spatial-studio-stat').count()>=3,(lab,'statistics')
-    assert page.locator('.tbl-wrap').count()==0,(lab,'legacy table unexpectedly mounted')
+    # 2.2: laboratori su confini reali ISTAT (geo-lab) con tabella teoria/simulazione
+    assert page.locator('.spatial-studio').count()==0,(lab,'legacy spatial studio')
+    assert page.locator('.geo-lab').count()==1,(lab,'geographic lab')
+    assert page.locator('.mo-map svg').count()>=1,(lab,'map')
+    assert page.locator('.mo-table').count()>=1,(lab,'theory/simulation table')
    else:
     assert page.locator('.tbl-wrap').count()>0,(lab,'table')
    assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+2'),(lab,width,'overflow')
-   if lab not in ('intervalli','validazione','kriging'):
+   if lab not in ('intervalli','validazione'):
     page.locator('[data-ux-action="challenges"]').click()
     first=page.locator('.challenge-card').first
     first.locator('summary').click()

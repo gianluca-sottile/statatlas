@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'); global.window=global;
+let result, layers=[];const ctx={scale(){},fillRect(){},fillText(){},drawImage(...a){layers.push(a)}};
+const out={getContext:()=>ctx,toBlob:cb=>cb(new Blob(['PNG']))};global.SA={theme:()=>({card:'#fff',ink:'#000',ink_3:'#555',serif:'serif',sans:'sans'})};
+global.document={createElement(tag){if(tag==='canvas')return out;if(tag==='a')return {click(){},remove(){},setAttribute(){}};return {classList:{add(){},remove(){}},setAttribute(){}}},querySelector(){return {classList:{add(){},remove(){}}}},body:{appendChild(x){return x}}};
+global.URL={createObjectURL(){return 'blob:mock'},revokeObjectURL(){}};global.setTimeout=(f)=>f();
+global.Image=class{set src(v){this.onload()}};global.XMLSerializer=class{serializeToString(){return '<svg/>'}};
+vm.runInThisContext(fs.readFileSync('src/core/ui.js','utf8'));
+let canvas={tagName:'CANVAS',width:1440,height:660,dataset:{exportWidth:'720',exportHeight:'330'}};
+let svg={tagName:'svg',viewBox:{baseVal:{width:720,height:260}}};
+SA.ui.exportPNG([canvas,svg],'test.png',['Title','Details']);
+assert.equal(out.width,(720+48)*2);assert.equal(out.height,(330+12+260+12+54+48)*2);assert.equal(layers.length,2);assert.equal(layers[0][0],canvas);
+console.log('PASS PNG export canvas and svg dimensions, order and completion');

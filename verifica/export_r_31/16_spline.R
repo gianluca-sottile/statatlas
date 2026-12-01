@@ -6,7 +6,7 @@ library(tidyverse)
 library(splines)
 
 set.seed(2026)
-n <- 100; sigma <- 0.3
+n <- 50; sigma <- 0.3
 f <- function(x) sin(2 * pi * x) + 0.5 * x * sin(6 * pi * x)
 x <- (seq_len(n) - 0.5) / n
 y <- f(x) + sigma * rnorm(n)
@@ -26,9 +26,10 @@ c(gdl = sum(diag(S)), distorsione2 = mean((S %*% f(x) - f(x))^2), varianza = sig
 yhat <- drop(S %*% y)
 mean(((y - yhat) / (1 - diag(S)))^2)
 
-# Errore Monte Carlo su 300 campioni (il primo è quello già generato)
+# Errore Monte Carlo: B repliche (la prima è il campione già generato)
+B <- 1000
 set.seed(2026)
-ise <- map_dbl(seq_len(300), \(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })
+ise <- map_dbl(seq_len(B), \(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })
 mean(ise)
 
 theme_statatlas <- function(base_size = 12) {

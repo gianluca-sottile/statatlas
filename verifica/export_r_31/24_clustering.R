@@ -8,9 +8,9 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 150; d <- 3; K <- 3; nstart <- 10; legame <- "ward.D2"
+n <- 50; d <- 3; K <- 3; nstart <- 10; legame <- "ward.D2"
 ang <- c(90, 210, 330) * pi / 180; sx <- c(1, 1, 1); sy <- c(1, 1, 1)
-gruppo <- rep(1:3, each = n / 3)
+gruppo <- floor((0:(n - 1)) * 3 / n) + 1L
 Z <- matrix(rnorm(2 * n), ncol = 2, byrow = TRUE)
 X <- cbind(d * cos(ang[gruppo]) + sx[gruppo] * Z[, 1], d * sin(ang[gruppo]) + sy[gruppo] * Z[, 2])
 # (nessun valore anomalo)

@@ -6,7 +6,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 80; p <- 2; rho <- 4; theta <- 30 * pi / 180; unita <- 1; standardizza <- FALSE; k <- 1; B <- 500
+n <- 50; p <- 2; rho <- 4; theta <- 30 * pi / 180; unita <- 1; standardizza <- FALSE; k <- 1; B <- 1000
 lambda <- c(rho, 1, 0.6, 0.35, 0.2, 0.1)[1:p]; mu <- c(3, -2, 1, 0, 0, 0)[1:p]
 V <- diag(p); V[1:2, 1:2] <- matrix(c(cos(theta), sin(theta), -sin(theta), cos(theta)), 2)
 genera <- function() {

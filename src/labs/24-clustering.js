@@ -24,7 +24,7 @@
     return { X: X, truth: lab };
   }
   function newState(prev) {
-    var s = { shape: 'sferici', d: 3, n: 150, K: 3, starts: 10, link: 'ward.D2', std: false, outlier: false, init: 'random', seed: 2026, manual: null, pred: null };
+    var s = { shape: 'sferici', d: 3, n: 50, K: 3, starts: 10, link: 'ward.D2', std: false, outlier: false, init: 'random', seed: 2026, manual: null, pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); var D = gen(s); s.X = D.X; s.truth = D.truth;
     s.N = s.X.length; s.runs = []; s.empty = 0; s.mono = true; s.done = false;
@@ -169,7 +169,7 @@
       '# ───────────────────────────────────────────────────────────────', 'library(tidyverse)', '',
       'set.seed(' + S.seed + ')', 'n <- ' + S.n + '; d <- ' + S.d + '; K <- ' + S.K + '; nstart <- ' + nStarts() + '; legame <- "' + S.link + '"',
       'ang <- c(90, 210, 330) * pi / 180; sx <- c(' + sh.sx.join(', ') + '); sy <- c(' + sh.sy.join(', ') + ')',
-      'gruppo <- rep(1:3, each = n / 3)', 'Z <- matrix(rnorm(2 * n), ncol = 2, byrow = TRUE)',
+      'gruppo <- floor((0:(n - 1)) * 3 / n) + 1L', 'Z <- matrix(rnorm(2 * n), ncol = 2, byrow = TRUE)',
       'X <- cbind(d * cos(ang[gruppo]) + sx[gruppo] * Z[, 1], d * sin(ang[gruppo]) + sy[gruppo] * Z[, 2])',
       S.outlier ? 'X <- rbind(X, c(8, 8)); gruppo <- c(gruppo, 4)              # valore anomalo' : '# (nessun valore anomalo)',
       S.std ? 'X <- scale(X)                                                  # standardizzazione' : '# (nessuna standardizzazione)', '',
@@ -201,11 +201,11 @@
 
   var run, codeBox, ctrlBox, drag = null, builtK = 0;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); if (S.K !== builtK) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawKM(); drawW(); if (full || run.frame % 4 === 0 || !run.running) { drawDendro(); drawH(); updateTable(); } }
+  function render(full) { drawKM(); drawW(); drawDendro(); drawH(); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [FA.x.invert(p.x), FA.y.invert(p.y)]; };
     figA.addEventListener('pointerdown', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-c]'); if (!c || S.init !== 'manual') return; run.stop(); drag = +c.getAttribute('data-c'); if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); });
-    figA.addEventListener('pointermove', function (ev) { if (drag == null) return; var q = toData(ev); if (q) { S.manual[drag] = q; S.runs = []; S.done = false; S.empty = 0; S.mono = true; startRun(S); drawKM(); } });
+    figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (drag == null) return; var q = toData(ev); if (q) { S.manual[drag] = q; S.runs = []; S.done = false; S.empty = 0; S.mono = true; startRun(S); drawKM(); } }));
     figA.addEventListener('pointerup', function () { if (drag != null) { drag = null; render(true); codeBox.refresh(); run.refresh(); } });
   }
   function buildControls() {
@@ -218,7 +218,7 @@
       SA.ui.slider('Numero di gruppi K', { min: 1, max: 6, step: 1, value: S.K, format: function (v) { return String(v); }, onchange: function (v) { S.K = v; S.manual = null; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
         sel('Centri iniziali', 'init', ['random', 'manual'], function (v) { return v === 'random' ? 'casuali' : 'trascinabili'; }, false), sel('Avvii (nstart)', 'starts', [1, 10, 25, 50]),
-        sel('Legame (gerarchico)', 'link', Object.keys(LINK), function (k) { return LINK[k]; }, false), sel('n', 'n', [60, 150, 300]),
+        sel('Legame (gerarchico)', 'link', Object.keys(LINK), function (k) { return LINK[k]; }, false), sel('n', 'n', [10, 25, 50, 100, 250]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); S.manual = null; restart(); } }))),
       chk('Standardizza le variabili', 'std'), chk('Aggiungi un valore anomalo', 'outlier'));
     run.controls('Un mezzo passo di Lloyd').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -230,7 +230,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.done; }, progress: function () { var d = S.runs.filter(function (r) { return r.done; }).length; return d / nStarts(); }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.runs.filter(function (r) { return r.done; }).length,nStarts(),'avvii completati']; }, coop: true, step: step, render: render, done: function () { return S.done; }, progress: function () { var d = S.runs.filter(function (r) { return r.done; }).length; return d / nStarts(); }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('k-means e clustering gerarchico', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Raggruppare osservazioni simili senza conoscere i gruppi: due algoritmi classici, i loro passi, le loro trappole.')),

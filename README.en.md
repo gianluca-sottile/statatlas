@@ -28,12 +28,11 @@ StatAtlas is an *experiential* learning environment: students make a prediction,
 - **Reproducible experiments:** controlled seeds, Save/Open JSON, Copy link, and export of the R script for the current experiment.
 - **Bilingual IT/EN**, linked to the course [From Data to Models with R](https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/).
 - **Real maps:** labs 26–31 use the ISTAT 2026 boundaries of Sicily's 391 municipalities (values are always simulated and labelled as such), with three levels Explore · Understand · Go deeper.
-- **Phones and tablets:** main controls always visible in a bottom bar, collapsible panels.
+- **Phones and tablets:** charts first, simulation controls always in a bottom bar, parameters in a sheet that closes when you tap outside it.
+- **Speed as in Simul2000:** updates per second (1–60) and steps per update, with the estimated time to the end.
 - **Offline:** `index.html` contains everything, maps included; only course links need a connection.
 
 The English edition is a self-contained scientific edition, not a line-by-line translation of every Italian paragraph; some dynamic plot annotations may keep the original terminology.
-
-![StatAtlas English edition](docs/MACROFASE_C_FINALE_EN_DESKTOP.png)
 
 ## The labs
 
@@ -48,28 +47,44 @@ Each lab follows *question → prediction → experiment → comparison with the
 
 ## Reproducibility in R
 
-The pseudo-random generator reproduces R's Mersenne–Twister and normal inversion in JavaScript. Every lab exports an R script with the current parameters. All 31 scripts run in GNU R, and labs 01–25 have 84 numerical R/JavaScript comparisons on their default scenarios. See the [formal audit](docs/AUDIT_FORMALE_TEORICO_31.md) and the [verification matrix](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
+The pseudo-random generator reproduces R's Mersenne–Twister and normal inversion in JavaScript. Every lab exports an R script with the current parameters. The release checks run all 31 scripts in GNU R and include 84 numerical R/JavaScript comparisons for labs 01–25; their results must be regenerated for the current build. See the [formal audit](docs/AUDIT_FORMALE_TEORICO_31.md) and the [verification matrix](docs/MACROFASE_A_MATRICE_VERIFICHE.csv).
 
 In labs 26–31 the R scripts embed ISTAT codes, simulated values, neighbour lists and seeds and reproduce the same numbers with spdep, spatstat, gstat and spatialreg (localmoran_perm and spatstat envelopes use a different random stream and agree in distribution only).
 
 Stated limits: LISA quadrants are descriptive (local tests are separate and adjusted for multiple comparisons); map values are simulated, not municipal data; automated accessibility checks are not a WCAG certification.
 
-## Development
+## Development and publishing
 
-Plain HTML, CSS and JavaScript, no framework or backend. `build.py` bundles `src/` into the single `index.html`.
+The project uses plain HTML, CSS and JavaScript, with no backend. Open `index.html` to use it offline. If you edit the sources, run `python3 build.py` to rebuild the HTML.
 
-```bash
-python3 build.py
-for f in tests/test_*.js; do node "$f" || exit 1; done
-Rscript verifica/valida_tutti_31.R --timeout=900
-sh tests/run_macrofase_UX.sh   # full local acceptance (R, Playwright, Node)
+Before publishing, open `index.html` and the example student HTML directly in Safari. Verify Lab 13 playback and the offline student path. The automated checks use Chromium and do not replace this check.
+
+One-off setup from the project folder (Python 3, Node and GNU R required):
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install playwright numpy scipy
+.venv/bin/python -m playwright install chromium
+npm install jsdom
+Rscript -e 'install.packages(c("tidyverse","quantreg","segmented","cluster","spdep","sf","spatstat","gstat","sp","spatialreg"), repos="https://cloud.r-project.org")'
 ```
+
+Full acceptance and publication:
+
+```sh
+sh scripts/collauda_e_pubblica.sh --no-push   # acceptance and dry run on a clean clone only
+sh scripts/collauda_e_pubblica.sh --push      # acceptance, then a single commit to main
+```
+
+The command regenerates the 31 R scripts from the browser and runs them in R, runs browser tests at 320–1366 px (Italian and English), compares 84 R/JavaScript values, checks that GitHub has no changes newer than the base and publishes only if everything passes. If it stops, the last lines are printed in the terminal and details are in `COLLAUDO_FINALE_STATATLAS.log`.
 
 History: [CHANGELOG.md](CHANGELOG.md).
 
 ## Citation and licences
 
 **Author:** Gianluca Sottile, University of Palermo. Metadata: [CITATION.cff](CITATION.cff).
+
+Partly inspired by [Simul2000 by Marcello Chiodi](https://github.com/marcellochiodi/simul2000). The continuous graphics engine, smoothly moving histograms and incremental Canvas layers are adapted for StatAtlas with Professor Marcello Chiodi's permission.
 
 - **Software:** [MIT](LICENSE)
 - **Teaching materials:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

@@ -5,7 +5,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 12; b0 <- 2; b1 <- 0.8; sigma <- 1.5; x0 <- 8; B <- 1000
+n <- 10; b0 <- 2; b1 <- 0.8; sigma <- 1.5; x0 <- 8; B <- 1000
 x <- (seq_len(n) - 0.5) / n * 10          # disegno fisso in [0, 10]
 errori <- function(n) rnorm(n)   # errori normali
 
@@ -16,7 +16,7 @@ replica <- function() {
   fit <- lm(y ~ x)
   ci <- predict(fit, tibble(x = x0), interval = "confidence")
   pi <- predict(fit, tibble(x = x0), interval = "prediction")
-  tibble(pendenza = coef(fit)[2],
+  tibble(intercetta = coef(fit)[1], pendenza = coef(fit)[2],
          copre_media = ci[2] <= b0 + b1 * x0 & b0 + b1 * x0 <= ci[3],
          copre_y0    = pi[2] <= y0 & y0 <= pi[3])
 }
@@ -25,6 +25,17 @@ sim <- map(seq_len(B), \(b) replica()) |> list_rbind()
 sim |> summarise(media_pendenza = mean(pendenza), sd_pendenza = sd(pendenza),
                  copertura_media = mean(copre_media), copertura_previsione = mean(copre_y0))
 c(sd_teorica = sigma / sqrt(sum((x - mean(x))^2)))
+
+# Coppie (intercetta, pendenza) ed ellissi di equiprobabilità: V = sigma^2 (X'X)^-1
+X <- cbind(1, x); V <- sigma^2 * solve(crossprod(X)); e <- eigen(V)
+ellisse <- function(p) { th <- seq(0, 2 * pi, length.out = 200); cc <- sqrt(-2 * log(1 - p))
+  Z <- cbind(cc * sqrt(e$values[1]) * cos(th), cc * sqrt(e$values[2]) * sin(th)) %*% t(e$vectors)
+  tibble(b0 = b0 + Z[, 1], b1 = b1 + Z[, 2], p = factor(p)) }
+d2 <- mahalanobis(cbind(sim$intercetta, sim$pendenza), c(b0, b1), V)
+c(dentro_95 = mean(d2 <= qchisq(0.95, 2)))   # 
+ggplot(sim, aes(intercetta, pendenza)) + geom_point(alpha = 0.4, size = 1) +
+  geom_path(data = map(c(0.5, 0.8, 0.95, 0.99), ellisse) |> list_rbind(), aes(b0, b1, colour = p)) +
+  annotate("point", x = b0, y = b1, shape = 3, size = 4) + labs(title = "Ellissi di equiprobabilità delle stime") + theme_minimal()
 
 # Diagnostiche di un campione: leva e distanza di Cook
 set.seed(2026)

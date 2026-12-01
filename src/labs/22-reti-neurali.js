@@ -20,7 +20,7 @@
     return { tr: pick(sp.train), va: pick(sp.test) };
   }
   function newState(prev) {
-    var s = { data: 'xor', n: 200, sigma: 0.1, pv: 0.3, H: 4, act: 'tanh', eta: 0.5, lambda: 0, E: 2000, seed: 2026, iseed: 1, pred: null, sel: 0 };
+    var s = { data: 'xor', n: 100, sigma: 0.1, pv: 0.3, H: 4, act: 'tanh', eta: 0.5, lambda: 0, E: 1000, seed: 2026, iseed: 1, pred: null, sel: 0 };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     var D = gen(s); s.tr = D.tr; s.va = D.va;
     s.net = SA.nn.init(new SA.RRNG(s.iseed), s.H, s.act); s.net0 = SA.nn.clone(s.net);
@@ -204,7 +204,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { if (multiTask) { multiTask.cancel(); multiTask = null; } run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); if (multiBtn) { multiBtn.disabled = false; multiBtn.textContent = 'Ripeti con ' + SEEDS + ' inizializzazioni'; } }
-  function render(full) { drawSurface(); drawLoss(); if (full || run.frame % 5 === 0 || !run.running) { drawNet(); drawMulti(); updateTable(); } }
+  function render(full) { drawSurface(); drawLoss(); drawNet(); drawMulti(); if (full || run.due('tbl', 200)) updateTable(); }
   function bindClick() {
     figA.addEventListener('pointerdown', function (ev) {
       var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return;
@@ -222,7 +222,7 @@
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
         sel('Neuroni nascosti H', 'H', [2, 3, 4, 6, 8]), sel('Attivazione', 'act', ['tanh', 'relu'], function (v) { return v === 'tanh' ? 'tanh' : 'ReLU'; }, false),
         sel('Learning rate η', 'eta', [0.03, 0.1, 0.3, 0.5, 1, 3, 10, 30], function (v) { return SA.fmt(v, 2); }), sel('Penalità L2 λ', 'lambda', [0, 0.0001, 0.001, 0.01, 0.1], function (v) { return v ? String(v).replace('.', ',') : '0'; }),
-        sel('Epoche', 'E', [500, 2000, 5000]), sel('n', 'n', [60, 200, 400]),
+        sel('Epoche', 'E', [500, 1000, 2000, 5000]), sel('n', 'n', [10, 25, 50, 100, 250]),
         sel('Quota di validazione', 'pv', [0.3, 0.5], function (v) { return SA.fmt(v, 1); }),
         el('label.field', el('span', 'Seed dei dati'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } })),
         el('label.field', el('span', 'Seed dei pesi'), el('input', { type: 'number', value: S.iseed, min: 1, onchange: function () { S.iseed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
@@ -238,7 +238,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.e >= S.E || S.diverged; }, progress: function () { return S.diverged ? 1 : S.e / S.E; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.e,S.E,S.diverged ? 'epoche (divergenza)' : 'epoche']; }, coop: true, step: step, render: render, done: function () { return S.e >= S.E || S.diverged; }, progress: function () { return S.diverged ? 1 : S.e / S.E; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Reti neurali', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Una rete piccola, abbastanza da guardarla per intero: pesi, passaggio in avanti, errore propagato all’indietro, e una frontiera che si piega epoca dopo epoca.')),

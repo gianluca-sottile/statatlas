@@ -1,5 +1,6 @@
 # dipendenze dei test (si reinstallano con: npm install jsdom)
 node_modules/
+package.json
 package-lock.json
 # file di sistema
 .DS_Store
@@ -14,13 +15,13 @@ __pycache__/
 *.log
 verifica/runs/
 verifica/REPORT_VALIDAZIONE_R_31.csv
+verifica/REPORT_MACROFASE_E.json
+verifica/REPORT_MACROFASE_UX.json
 
 # archivio locale di relazioni/collaudi interni (non pubblicato)
 _archivio/
 # output rigenerati dai test browser
 docs/*.png
-!docs/MACROFASE_B_DESKTOP.png
-!docs/MACROFASE_C_FINALE_EN_DESKTOP.png
 docs/*.json
 docs/AUDIT_31_MATRICE.csv
 

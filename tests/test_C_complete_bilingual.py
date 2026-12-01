@@ -55,7 +55,7 @@ def run(width):
                   q:t.every(x=>x.question && x.options.length===3 && x.explanation),
                   labels:[...document.querySelectorAll('.controls label .field-row span:first-child')].map(x=>x.textContent),
                   links:document.querySelectorAll('a[href*="http"]').length,
-                  speed:document.querySelector('.controls input[aria-label="Speed"]')?.value || null,
+                  speed:(document.querySelector('.controls input[aria-label="Updates per second"]')||document.querySelector('.controls input[aria-label="Aggiornamenti al secondo"]'))?.value || null,
                   backHidden:document.querySelectorAll('.it-source-hidden').length,
                 }
             }''',lab)
@@ -74,8 +74,9 @@ def run(width):
             check(actual['n']==3 and actual['challengeItems']==3, f'Missing Challenges {lab}')
             check(actual['correct'] and actual['q'], f'Challenge content/order mismatch {lab}')
             if i<25 and lab != 'penalizzata':
-                # 2.2: velocità iniziale 15 (≈10 passi/s, come Simul2000); 8 (≈4,7 campioni/s) nei lab di regressione
-                expected = '8' if lab in ('regressione', 'regressione-lp', 'glm', 'quantilica', 'segmentata') else '15'
+                # 2.3 (modello di Simul2000): aggiornamenti al secondo. ARMA 51 (×2 valori), laboratori a campione
+                # singolo 17 (un campione per volta), gli altri 20.
+                expected = '51' if lab == 'arma' else '17' if lab in ('regressione', 'regressione-lp', 'glm', 'quantilica', 'segmentata') else '20'
                 check(actual['speed'] == expected, f'Invalid speed default {lab}: {actual["speed"]}')
             page.locator('[data-ux-action="challenges"]').click()
             cards=page.locator('.challenge-card')

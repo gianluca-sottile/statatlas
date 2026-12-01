@@ -37,7 +37,7 @@
     return { X: X, y: y };
   }
   function newState(prev) {
-    var s = { sc: 'lin', delta: 2, n: 100, kShow: 15, scale: 1, std: true, B: 100, seed: 2026, q: [0.6, 0.4], pred: null };
+    var s = { sc: 'lin', delta: 2, n: 100, kShow: 15, scale: 1, std: true, B: 1000, seed: 2026, q: [0.6, 0.4], pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.kmax = Math.min(99, s.n - 1); if (s.kmax % 2 === 0) s.kmax--; // il più grande k dispari ≤ n − 1
     s.kVals = []; for (var k2 = 1; k2 <= s.kmax; k2 += 2) s.kVals.push(k2);
@@ -260,23 +260,23 @@
 
   var run, codeBox, ctrlBox, drag = false;
   function restart() { var k0 = S.kmax; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.kmax !== k0) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawMap(); drawCurves(); if (full || run.frame % 3 === 0 || !run.running) { drawConf(); drawChoice(); updateTable(); } }
+  function render(full) { drawMap(); drawCurves(); drawConf(); drawChoice(); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()), R = ranges(); return [Math.max(R[0][0], Math.min(R[0][1], FA.x.invert(p.x))), Math.max(R[1][0], Math.min(R[1][1], FA.y.invert(p.y)))]; };
     figA.addEventListener('pointerdown', function (ev) { var q = toData(ev); if (!q) return; run.stop(); drag = true; S.q = q; if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); drawMap(); });
-    figA.addEventListener('pointermove', function (ev) { if (!drag) return; var q = toData(ev); if (q) { S.q = q; drawMap(); } });
+    figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (q) { S.q = q; drawMap(); } }));
     figA.addEventListener('pointerup', function () { if (drag) { drag = false; updateTable(); } });
   }
   function buildControls() {
-    ctrlBox.innerHTML = '';
+    var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sel = function (lab, key, vals, fmtv) { return el('label.field', el('span', lab), el('select', { onchange: function () { S[key] = +this.value; restart(); } }, vals.map(function (v) { return el('option', { value: v, selected: v === S[key] }, fmtv ? fmtv(v) : String(v)); }))); };
     ctrlBox.append(
       el('label.field', el('span', 'Scenario'), el('select', { onchange: function () { S.sc = this.value; restart(); } }, Object.keys(SC).map(function (k) { return el('option', { value: k, selected: k === S.sc }, SC[k].label); }))),
       SA.ui.slider('Separazione δ tra le classi', { min: 0.5, max: 4, step: 0.25, value: S.delta, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.delta = v; restart(); } }),
       SA.ui.slider('k mostrato (vicini)', { min: 1, max: S.kmax, step: 2, value: S.kShow, format: function (v) { return String(v); }, onchange: function (v) { S.kShow = v; drawMap(); drawCurves(); drawConf(); updateTable(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('n training', 'n', [50, 100, 200, 400]), sel('Scala di x₂', 'scale', [1, 10], function (v) { return '× ' + v; }),
-        sel('Repliche B', 'B', [50, 100, 200]),
+        sel('n training', 'n', [10, 25, 50, 100, 250]), sel('Scala di x₂', 'scale', [1, 10], function (v) { return '× ' + v; }),
+        sel('Repliche B', 'B', [50, 100, 200, 1000]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       el('label.field', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, el('input', { type: 'checkbox', checked: S.std, onchange: function () { S.std = this.checked; restart(); } }), el('span', 'Standardizza le variabili (medie e sd del training)')));
     run.controls('Una nuova replica').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -288,7 +288,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('k vicini più prossimi', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Classificare un punto guardando i suoi vicini: l’idea più semplice dell’apprendimento supervisionato, e un laboratorio perfetto per vedere flessibilità, errore di Bayes e scelta di k.')),

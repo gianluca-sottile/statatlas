@@ -6,7 +6,7 @@ library(tidyverse)
 library(quantreg)   # install.packages("quantreg")
 
 set.seed(2026)
-n <- 50; M <- 500; tau <- 0.5
+n <- 50; B <- 1000; tau <- 0.5
 b0 <- 2; b1 <- 0.6; s0 <- 0.3; s1 <- 0.25   # y = b0 + b1 x + (s0 + s1 x) e
 x <- 10 * (seq_len(n) - 0.5) / n
 errori <- function(n) rnorm(n)
@@ -39,7 +39,7 @@ ggplot(dati, aes(x, y)) +
 
 # Campioni ripetuti: distribuzione della pendenza quantilica (il primo campione è già stato generato)
 set.seed(2026)
-sim <- map(seq_len(M), \(m) {
+sim <- map(seq_len(B), \(m) {
   y <- b0 + b1 * x + (s0 + s1 * x) * errori(n)
   tibble(quantilica = coef(rq(y ~ x, tau = tau))[2], minimi_quadrati = coef(lm(y ~ x))[2])
 }) |> list_rbind()

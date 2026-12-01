@@ -33,13 +33,48 @@ SA.mobileTransport = (function () {
     page.appendChild(bar);
     // Pannello dei controlli richiudibile (≤ 900 px): restano sempre visibili i comandi di simulazione.
     var panelToggles=[];
+    /* 2.4 · smartphone (≤ 640 px): i grafici vengono prima del pannello (CSS) e la barra inferiore resta
+     * disponibile; il suo tasto «Parametri» apre il pannello in un foglio a scomparsa dal basso, richiudibile
+     * toccando un punto qualsiasi fuori dal foglio (o con Esc), mentre i grafici restano visibili sopra. */
+    var phone=window.matchMedia('(max-width: 640px)');
+    var sheet=null; // {panel, backdrop, holder, toggle}
+    function closeSheet(){
+      if(!sheet)return;
+      var s=sheet;sheet=null;
+      s.panel.classList.remove('controls-sheet');s.setT(s.wasCollapsed);
+      s.backdrop.remove();s.holder.remove();document.body.classList.remove('controls-sheet-open');
+      document.removeEventListener('keydown',escClose);
+      if(s.toggle.isConnected)s.toggle.focus({preventScroll:true});
+      schedule();
+    }
+    function escClose(e){if(e.key==='Escape'){e.preventDefault();closeSheet();}}
+    function openSheet(panel,toggle,setT){
+      if(sheet)closeSheet();
+      var wasCollapsed=panel.classList.contains('controls-collapsed');
+      var holder=newElement('div','controls-sheet-holder');holder.style.height=panel.getBoundingClientRect().height+'px';
+      panel.parentNode.insertBefore(holder,panel);
+      var backdrop=newElement('button','controls-sheet-backdrop');backdrop.type='button';
+      backdrop.setAttribute('aria-label',tr('Chiudi i parametri','Close parameters'));
+      backdrop.addEventListener('click',closeSheet);
+      page.appendChild(backdrop);
+      panel.classList.remove('controls-collapsed');panel.classList.add('controls-sheet');
+      toggle.setAttribute('aria-expanded','true');toggle.textContent=tr('Chiudi i parametri','Close parameters');
+      document.body.classList.add('controls-sheet-open');
+      sheet={panel:panel,backdrop:backdrop,holder:holder,toggle:toggle,setT:setT,wasCollapsed:wasCollapsed};
+      document.addEventListener('keydown',escClose);
+      panel.scrollTop=0;schedule();
+    }
     page.querySelectorAll('.lab-grid .panel.controls').forEach(function(panel){
       if(panel.querySelector(':scope > .controls-toggle'))return;
       var b=newElement('button','controls-toggle');b.type='button';
       var setT=function(closed){panel.classList.toggle('controls-collapsed',closed);b.setAttribute('aria-expanded',String(!closed));
         b.textContent=closed?tr('Mostra i parametri','Show parameters'):tr('Nascondi i parametri','Hide parameters');};
-      b.addEventListener('click',function(){setT(!panel.classList.contains('controls-collapsed'));schedule();});
+      b.addEventListener('click',function(){
+        if(sheet&&sheet.panel===panel){closeSheet();return;}
+        setT(!panel.classList.contains('controls-collapsed'));schedule();
+      });
       panel.insertBefore(b,panel.firstChild);setT(false);panelToggles.push(b);
+      panel._openSheet=function(){openSheet(panel,b,setT);};
     });
     var names={
       play:['Avvia','Start'], step:['Passo','Step'], finish:['Completa','Finish'], reset:['Reset','Reset'],
@@ -54,8 +89,14 @@ SA.mobileTransport = (function () {
       b.setAttribute('aria-label',source && (source.getAttribute('aria-label')||source.getAttribute('title')) || label);
       b.addEventListener('click',function(){
         if(key==='params'){
-          var panel=spatial&&spatial.querySelector('.spatial-studio-panel');
-          if(panel)panel.scrollIntoView({behavior:'auto',block:'start'});
+          if(lastMode==='runner'){
+            var cp=standard&&standard.querySelector('.panel.controls');
+            if(cp&&cp._openSheet&&phone.matches)cp._openSheet();
+            else if(cp)cp.scrollIntoView({behavior:'auto',block:'start'});
+          }else{
+            var panel=spatial&&spatial.querySelector('.spatial-studio-panel');
+            if(panel)panel.scrollIntoView({behavior:'auto',block:'start'});
+          }
         }else{
           var target=targetFor(key);
           if(target && target.isConnected && !target.disabled)target.click();
@@ -91,6 +132,7 @@ SA.mobileTransport = (function () {
         proxy('step',tr('Passo','Step'),targetFor('step'),'step');
         proxy('finish',tr('Completa','Finish'),targetFor('finish'),'fast');
         proxy('reset',tr('Reset','Reset'),targetFor('reset'),'reset');
+        proxy('params',tr('Parametri','Settings'),null,'step');
       } else if(mode==='spatial'){
         var tools=spatial.querySelectorAll('.spatial-studio-tools [data-tool]');
         Array.prototype.slice.call(tools,0,2).forEach(function(source){
@@ -153,7 +195,7 @@ SA.mobileTransport = (function () {
       return r.top>=top-5 && r.bottom<=bottom+5;
     }
     function blocked() {
-      if(document.body.classList.contains('ux-modal-open') ||
+      if(sheet || document.body.classList.contains('ux-modal-open') ||
         document.body.classList.contains('mobile-menu-open') ||
         document.documentElement.classList.contains('zoom-open') ||
         document.querySelector('.drawer.open, .modal:not([hidden]), .fig-modal:not([hidden])'))return true;
@@ -172,7 +214,8 @@ SA.mobileTransport = (function () {
         var panel=spatial&&spatial.querySelector('.spatial-studio-panel');
         var native=standard&&standard.querySelector('.controls .transport');
         if(map && visibleSurface(map,top,usableBottom) && !visibleControls(panel,top,usableBottom))mode='spatial';
-        else if(native && visibleSurface(standard,top,usableBottom) && !visibleControls(native,top,usableBottom))mode='runner';
+        // 2.4 · su smartphone i grafici precedono i parametri: la barra resta disponibile per tutto l'esperimento
+        else if(native && visibleSurface(standard,top,usableBottom) && (phone.matches || !visibleControls(native,top,usableBottom)))mode='runner';
       }
       if(mode!=='none')setup(mode);
       var show=mode!=='none';
@@ -206,6 +249,7 @@ SA.mobileTransport = (function () {
       if(window.visualViewport){window.visualViewport.removeEventListener('resize',resize);window.visualViewport.removeEventListener('scroll',schedule);}
       if(match.removeEventListener)match.removeEventListener('change',resize);
       else if(match.removeListener)match.removeListener(resize);
+      if(sheet)closeSheet();
       page.classList.remove('sa-mobile-transport-active');bar.remove();
     }};
     schedule();

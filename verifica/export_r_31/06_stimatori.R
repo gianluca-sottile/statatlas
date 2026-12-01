@@ -1,6 +1,6 @@
 # ───────────────────────────────────────────────────────────────
 # StatAtlas · Lab 06 — Media, mediana e massima verosimiglianza
-# Modello: N(θ = 0, 1) · n = 100 · M = 1000 · seed = 2026
+# Modello: N(θ = 0, 1) · n = 100 · B = 1000 · seed = 2026
 # Con R ≥ 4.1 e il generatore predefinito (Mersenne-Twister,
 # normal.kind = "Inversion") i campioni coincidono con quelli di StatAtlas.
 # ───────────────────────────────────────────────────────────────
@@ -9,15 +9,15 @@ library(tidyverse)
 # Parametri -------------------------------------------------------
 theta <- 0        # vero parametro di posizione
 n     <- 100      # numerosità di ogni campione
-M     <- 1000     # numero di campioni (repliche)
+B     <- 1000     # numero di campioni (repliche)
 set.seed(2026)
 
 # Modello generatore ----------------------------------------------
 genera <- function(n) rnorm(n, mean = theta, sd = 1)
 # Nel modello Normale lo stimatore di massima verosimiglianza coincide con la media.
 
-# 1. Simulazione: M campioni generati uno dopo l’altro ------------
-sim <- tibble(replica = seq_len(M)) |>
+# 1. Simulazione: B campioni generati uno dopo l’altro ------------
+sim <- tibble(replica = seq_len(B)) |>
   mutate(campione = map(replica, \(r) genera(n)))
 
 stime <- sim |>
@@ -67,7 +67,7 @@ theme_statatlas <- function(base_size = 12) {
 stime_lunghe |>
   filter(abs(stima - theta) <= lim) |>
   ggplot(aes(stima, colour = stimatore, fill = stimatore)) +
-  geom_histogram(aes(y = after_stat(count) / (M * bw)),   # densità rispetto a tutte le M stime
+  geom_histogram(aes(y = after_stat(count) / (B * bw)),   # densità rispetto a tutte le B stime
                  binwidth = bw, boundary = theta - lim,
                  alpha = 0.15, position = "identity") +
   geom_line(data = teoria, aes(x, densita), linewidth = 0.9) +
@@ -75,7 +75,7 @@ stime_lunghe |>
   scale_colour_manual(values = colori, aesthetics = c("colour", "fill")) +
   labs(
     title    = "Distribuzione campionaria degli stimatori di posizione",
-    subtitle = sprintf("Normale(θ = %g), n = %d, M = %d · area: simulazione, curva: teoria", theta, n, M),
+    subtitle = sprintf("Normale(θ = %g), n = %d, B = %d · area: simulazione, curva: teoria", theta, n, B),
     x = "stima di θ", y = "densità", colour = NULL, fill = NULL
   ) +
   theme_statatlas()

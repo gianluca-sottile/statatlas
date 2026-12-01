@@ -95,12 +95,12 @@ SA.plot3d = (function () {
     // interazione
     var drag = null;
     root.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, view.az, view.el]; root.setPointerCapture(e.pointerId); root.style.cursor = 'grabbing'; });
-    root.addEventListener('pointermove', function (e) {
+    root.addEventListener('pointermove', SA.ui.perFrame(function (e) {
       if (!drag) return;
       view.az = drag[2] + (e.clientX - drag[0]) * 0.01;
       view.el = Math.max(0.05, Math.min(1.45, drag[3] + (e.clientY - drag[1]) * 0.01));
       render();
-    });
+    }));
     root.addEventListener('pointerup', function () { drag = null; root.style.cursor = 'grab'; });
     root.addEventListener('keydown', function (e) {
       var k = e.key;

@@ -21,7 +21,7 @@
     return xx.map(function (x) { return MODELS[sc].f(x) + sig * g.norm(); });
   }
   function newState(prev) {
-    var s = { sc: 'sine', n: 120, sigma: 0.4, eta: 0.1, depth: 2, minLeaf: 8, B: 100, seed: 2026, showBest: false, pred: null };
+    var s = { sc: 'sine', n: 100, sigma: 0.4, eta: 0.1, depth: 2, minLeaf: 8, B: 1000, seed: 2026, showBest: false, pred: null };
     if (prev) for (var key in s) if (prev[key] !== undefined) s[key] = prev[key];
     s.family = MODELS[s.sc].family;
     var g = new SA.RRNG(s.seed);
@@ -45,7 +45,7 @@
   }
   function bestStep() { var b = 0; for (var i = 1; i < S.hist.length; i++) if (S.hist[i].va < S.hist[b].va) b = i; return b; }
   function treeInvariant(t, minLeaf, depth) {
-    return t.every(function (v) { return (v.leaf ? v.n >= minLeaf : v.gain > 0 && v.depth < depth && t[v.l].n + t[v.r].n === v.n); });
+    return t.every(function (v) { return (v.leaf ? v.n >= minLeaf || t.length === 1 : v.gain > 0 && v.depth < depth && t[v.l].n + t[v.r].n === v.n); });
   }
   function step() {
     if (S.k >= S.B) return false;
@@ -99,8 +99,8 @@
     P.text(g, Math.min(F.x(b) + 8, F.W - 135), F.m.t + 14, 'min. validazione: B = ' + b, { fill: t.c2, 'font-size': 11, 'font-weight': 600 });
   }
   function drawStages() {
-    var P = SA.plot, t = SA.theme(), b = bestStep(); figStages.innerHTML = '';
-    var svg = P.svg('svg', { viewBox: '0 0 700 106', role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' }, figStages);
+    var P = SA.plot, t = SA.theme(), b = bestStep();
+    var svg = P.svg('svg', { viewBox: '0 0 700 106', role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' });
     var steps = [0, Math.floor(S.k / 3), Math.floor(2 * S.k / 3), S.k].filter(function (n, i, arr) { return arr.indexOf(n) === i; });
     steps.forEach(function (n, i) {
       var cx = 68 + i * 160, a = gridRaw(n), vals = a.map(function (f) { return SA.boost.response(f, S.family); });
@@ -110,6 +110,8 @@
       P.svg('path', { d: P.path(vals.map(function (v, q) { return [cx - 42 + q * 124 / (NG - 1), yy(v)]; })), stroke: t.accent, 'stroke-width': 1.8, fill: 'none' }, svg);
       P.text(svg, cx - 38, 9, 'B = ' + n, { fill: t.ink_2, 'font-size': 11, 'font-weight': 600 });
     });
+    if (figStages.replaceChildren) figStages.replaceChildren(svg);
+    else { figStages.innerHTML = ''; figStages.appendChild(svg); }
   }
   function updateTable() {
     var F = SA.fmt, B = SA.ui.badge, last = S.hist[S.k], first = S.hist[0], b = bestStep(), min = S.hist[b];
@@ -230,18 +232,18 @@
   }
   function restart() { run.stop(); S = newState(S); buildControls(); buildPrediction(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    if (full || !run.running || run.frame % 2 === 0) { drawFit(); drawLoss(); }
-    if (full || !run.running || run.frame % 4 === 0) { drawGrad(); drawStages(); updateTable(); }
+    drawFit(); drawLoss(); drawGrad(); drawStages();
+    if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
-    ctrlBox.innerHTML = '';
+    var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sel = function (label, key, vals, disp) { return el('label.field', el('span', label), el('select', { onchange: function () { S[key] = +this.value; restart(); } }, vals.map(function (v) { return el('option', { value: v, selected: v === S[key] }, disp ? disp(v) : String(v)); }))); };
     ctrlBox.append(
       el('label.field', el('span', 'Scenario'), el('select', { onchange: function () { S.sc = this.value; restart(); } }, Object.keys(MODELS).map(function (id) { return el('option', { value: id, selected: id === S.sc }, MODELS[id].label); }))),
       SA.ui.slider('Learning rate ν', { min: 0.02, max: 0.4, step: 0.02, value: S.eta, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.eta = v; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('n (training)', 'n', [80, 120, 200]), sel('Profondità', 'depth', [1, 2, 3]),
-        sel('Min. osservazioni foglia', 'minLeaf', [5, 8, 15, 25]), sel('Alberi B', 'B', [30, 60, 100, 150]),
+        sel('n (training)', 'n', [10, 25, 50, 100, 250]), sel('Profondità', 'depth', [1, 2, 3]),
+        sel('Min. osservazioni foglia', 'minLeaf', [5, 8, 15, 25]), sel('Alberi B', 'B', [30, 60, 100, 150, 1000]),
         sel('Rumore σ (solo regressione)', 'sigma', [0.2, 0.4, 0.7]),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', min: 1, value: S.seed, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       el('label.field', el('span', el('input', { type: 'checkbox', checked: S.showBest, onchange: function () { S.showBest = this.checked; drawFit(); drawStages(); } }), ' Mostra la stima al minimo di validazione')));
@@ -256,7 +258,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'alberi']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Gradient boosting', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num), el('h1', info.lab.title),
         el('p.lede', 'Un albero corregge gli errori del precedente: osserva come una sequenza di alberi di regressione segue i gradienti della perdita, e quando la validazione suggerisce di fermarsi.')),

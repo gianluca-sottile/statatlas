@@ -27,12 +27,43 @@ def inspect(width,language='it',all_labs=True):
         targets=LABS if all_labs else ['intervalli','reti-neurali','moran','kriging']
         for lab in targets:
             page.evaluate('(name)=>location.hash="#/"+name',lab)
+            if lab in SPATIAL:
+                # 2.2: i laboratori su confini ISTAT hanno la propria barra (.geo-dock) che inoltra i clic ai pulsanti
+                # originali; la barra dei laboratori 01–25 non deve essere montata.
+                page.wait_for_function('(name)=>SA.currentLab===name && document.querySelector(".geo-dock")',arg=lab)
+                assert page.locator('.sa-mobile-transport').count()==0,(lab,'runner transport on a geographic lab')
+                assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+2'),(width,lab,'horizontal overflow')
+                page.locator('.mo-map').first.scroll_into_view_if_needed()
+                page.wait_for_timeout(60)
+                dock=page.locator('.geo-dock')
+                if width>900:
+                    assert dock.is_hidden(),(width,lab,'geo dock visible on desktop')
+                else:
+                    page.wait_for_function('!document.querySelector(".geo-dock").hidden',timeout=4000)
+                    assert page.evaluate('''() => {
+                        const d=document.querySelector('.geo-dock').getBoundingClientRect();
+                        const nav=document.querySelector('.lab-mobile-nav');
+                        const btns=[...document.querySelectorAll('.geo-dock-btn')];
+                        return btns.length>=2 && d.bottom<=innerHeight+2 && d.top>=innerHeight-140 &&
+                               (!nav || getComputedStyle(nav).visibility==='hidden') &&
+                               btns.every(b=>b.getBoundingClientRect().height>=44);
+                    }'''),(width,lab,'geo dock overlap, too small or stacked nav')
+                    first=page.locator('.geo-dock-btn:not([disabled])').first
+                    if first.count(): first.click(); page.wait_for_timeout(80)
+                    # un dialogo (guida) nasconde la barra; chiuso con Esc, la barra torna
+                    page.evaluate('document.querySelector("[data-ux-action=guide]").click()')
+                    assert page.locator('.ux-dialog').is_visible() and dock.is_hidden(),(width,lab,'dock over dialog')
+                    page.keyboard.press('Escape')
+                    page.locator('.mo-map').first.scroll_into_view_if_needed()
+                    page.wait_for_function('!document.querySelector(".geo-dock").hidden',timeout=2500)
+                assert not errors,(width,lab,errors[-1] if errors else '')
+                continue
             page.wait_for_function('(name)=>SA.currentLab===name && document.querySelector(".sa-mobile-transport")',arg=lab)
             bar=page.locator('.sa-mobile-transport')
             assert bar.count()==1,(lab,'missing or duplicate transport')
             assert page.locator('.lab-mobile-nav').count()==1,(lab,'native bottom navigation missing')
             assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+2'),(width,lab,'horizontal overflow')
-            surface='.spatial-studio-map' if lab in SPATIAL else '.lab-grid .figure'
+            surface='.lab-grid .figure'
             page.locator(surface).first.scroll_into_view_if_needed()
             page.wait_for_timeout(35)
             if width>640:
@@ -46,9 +77,20 @@ def inspect(width,language='it',all_labs=True):
                 page.locator('.lab-grid .figure').first.scroll_into_view_if_needed()
             page.wait_for_function('!document.querySelector(".sa-mobile-transport").hidden',timeout=4000)
             mode=bar.get_attribute('data-transport-mode')
-            assert mode==('spatial' if lab in SPATIAL else 'runner'),(width,lab,mode)
+            assert mode=='runner',(width,lab,mode)
             keys=page.locator('.sa-mobile-transport-btn').evaluate_all('(a)=>a.map(x=>x.dataset.transportAction)')
-            if lab not in SPATIAL: assert keys==['play','step','finish','reset'],(width,lab,keys)
+            if lab not in SPATIAL:
+                assert keys==['play','step','finish','reset','params'],(width,lab,keys)
+                # 2.4: «Parametri» apre il foglio a scomparsa; un tocco fuori dal foglio lo richiude
+                page.locator('[data-transport-action="params"]').click()
+                page.wait_for_selector('.panel.controls.controls-sheet')
+                assert page.locator('.controls-sheet-backdrop').count()==1,(width,lab,'sheet backdrop')
+                page.mouse.click(width//2,40)
+                page.wait_for_function('!document.querySelector(".panel.controls.controls-sheet")')
+                assert page.locator('.controls-sheet-backdrop').count()==0,(width,lab,'sheet backdrop left behind')
+                assert page.evaluate('[...document.querySelectorAll(".lab-grid > *")].findIndex(e=>e.matches(".figure"))===0 || getComputedStyle(document.querySelector(".lab-grid > .figure")).order==="-1"'),(width,lab,'charts must come first on phones')
+                page.locator('.lab-grid .figure').first.scroll_into_view_if_needed()
+                page.wait_for_function('!document.querySelector(".sa-mobile-transport").hidden',timeout=4000)
             else: assert len(keys)==4 and keys[-2:]==['params','reset'],(width,lab,keys)
             assert page.evaluate('''() => {
                 const bar=document.querySelector('.sa-mobile-transport').getBoundingClientRect();
@@ -74,18 +116,6 @@ def inspect(width,language='it',all_labs=True):
                 assert original!=after,(lab,'step did not advance native runner')
                 page.locator('[data-transport-action="reset"]').click()
                 assert '0%' in page.locator('.controls .progress i').first.get_attribute('style'),(lab,'reset failed')
-            if lab in ('moran','kriging'):
-                root=page.locator('.spatial-studio')
-                second=page.locator('.sa-mobile-transport-btn').nth(1)
-                second.click()
-                tool=second.get_attribute('data-source-action')
-                # Every map action dispatches through the original spatial-study tool.
-                target=page.locator('.spatial-studio-tools [data-tool]').nth(1)
-                assert target.get_attribute('aria-pressed')=='true',(lab,'map tool not updated')
-                assert second.get_attribute('aria-pressed')=='true',(lab,'floating tool not synchronized')
-                if lab=='moran':
-                    root.locator('.spatial-studio-map svg').first.click(position={'x':180,'y':130})
-                    assert root.locator('.spatial-studio-stats').is_visible()
             # Drawer opens without the floating controls overlapping its interactive content.
             if lab=='intervalli':
                 page.evaluate('document.querySelector("[data-ux-action=guide]").click()')
@@ -132,7 +162,7 @@ def check_student():
         student.wait_for_function('SA.currentLab==="lgn-tcl"')
         student.locator('.lab-grid .figure').scroll_into_view_if_needed()
         student.wait_for_function('document.querySelector(".sa-mobile-transport") && !document.querySelector(".sa-mobile-transport").hidden')
-        assert student.locator('.sa-mobile-transport-btn').count()==4
+        assert student.locator('.sa-mobile-transport-btn').count()==5
         before=student.locator('.controls .progress i').first.get_attribute('style')
         student.locator('[data-transport-action="step"]').click()
         after=student.locator('.controls .progress i').first.get_attribute('style')

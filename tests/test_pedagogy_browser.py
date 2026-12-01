@@ -61,9 +61,10 @@ async def main():
                     assert 'ipotesi, derivazioni e limiti' in (await base.inner_text()),'wrong advanced heading'
                     await page.locator('.drawer-head button[aria-label="Chiudi"]').click()
                     if lab in SPATIAL:
-                        assert await page.locator('.spatial-studio').count()==1,'unified studio missing'
-                        assert await page.locator('.spatial-studio-map svg').count()==1,'single map missing'
-                        assert await page.locator('.transport button').count()==0,'legacy transport reintroduced'
+                        # 2.2: laboratorio su confini reali ISTAT; il vecchio «spatial studio» non deve ricomparire
+                        assert await page.locator('.spatial-studio').count()==0,'legacy spatial studio reintroduced'
+                        assert await page.locator('.geo-lab').count()==1,'geographic lab missing'
+                        assert await page.locator('.mo-map svg').count()>=1,'map missing'
                     assert not problems,'; '.join(problems)
                     print(f'OK {i:02d} {lab}: guida, cover, obiettivi, base, avanzato, mappa',flush=True)
                 except Exception as e:

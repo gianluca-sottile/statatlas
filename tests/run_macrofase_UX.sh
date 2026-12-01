@@ -7,6 +7,8 @@ rm -f verifica/REPORT_MACROFASE_UX.json
 printf '\n=== 1/4 COMPLETE STATATLAS A-E SCIENTIFIC / R / PARITY GATES ===\n'
 sh tests/run_macrofase_E.sh
 printf '\n=== 2/4 UX ALL 31 LABORATORIES, MOBILE AND DESKTOP ===\n'
+python3 tests/test_graphics_engine_browser.py
+python3 tests/test_simulation_updates_browser.py
 python3 tests/test_UX_workbench.py --width 390
 python3 tests/test_UX_workbench.py --width 1366
 printf "\n=== UX TOOLBAR: CHALLENGES AND LIVE R DRAWERS ===\n"
@@ -27,6 +29,7 @@ printf '\n=== EN FULL-LAB LIVE DISPLAY AND FOOTER LINKS ===\n'
 python3 tests/test_L_language_surface.py
 printf '\n=== 3/4 DESIGN AND OFFLINE CONTRACT ===\n'
 node tests/test_UX_contract.js
+python3 tests/test_git_guard.py
 python3 - <<'PY'
 from pathlib import Path
 from hashlib import sha256
@@ -51,6 +54,9 @@ assert prior['html_sha256']==sha and prior['gates']['student_html']=='PASS', 'Te
 record={'format':'statatlas.ux-acceptance','version':1,'html_sha256':sha,
   'gates':{'prior_macrofasi_A_to_E':'PASS','R_exports':31,'RJS_default_checks':84,
            'workbench_labs':31,'mobile_390':'PASS','desktop_1366':'PASS',
+           'simul2000_graphics_engine':'PASS','mixed_canvas_svg_export':'PASS',
+           'simulation_defaults_counters_fluidity':'PASS',
+           'glm_joint_and_long_arima':'PASS',
            'non_reflowing_overlays':'PASS','toolbar_six_actions':'PASS',
            'challenge_overlay':'PASS','live_r_code_overlay':'PASS','mobile_floating_transport':'PASS','teacher_master_detail':'PASS','teacher_guide_footer_it_en':'PASS',
            'standalone_student_report':'PASS','D_snapshots':'PASS'},

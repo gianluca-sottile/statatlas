@@ -7,7 +7,7 @@
 library(tidyverse)
 
 set.seed(2026)
-n <- 300; sigma <- 0.08; m <- 10; eps <- 0.2; minPts <- 5; K <- 2
+n <- 250; sigma <- 0.08; m <- 10; eps <- 0.25; minPts <- 5; K <- 2
 u <- runif(n); Z <- matrix(rnorm(2 * n), ncol = 2, byrow = TRUE)
 gruppo <- rep(1:2, each = n / 2); t <- pi * u
 X <- ifelse(gruppo == 1, 1, 0) * cbind(cos(t), sin(t)) + ifelse(gruppo == 2, 1, 0) * cbind(1 - cos(t), 0.5 - sin(t)) + sigma * Z

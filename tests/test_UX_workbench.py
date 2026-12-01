@@ -45,10 +45,11 @@ def check(width, shot=False):
             assert page.locator('.challenge-card').count()==3,lab
             assert page.locator('.ux-dialog').is_hidden(),lab
             pos=page.evaluate('''() => {
-              const studio=document.querySelector('.lab-grid,.spatial-studio');
+              const studio=document.querySelector('.lab-grid,.geo-lab,.spatial-studio');
               return studio ? studio.getBoundingClientRect().top+scrollY : -1;
             }''')
-            assert 0<pos<1000,(width,lab,'experiment too low',pos)
+            # 2.2+: i laboratori su confini ISTAT iniziano con domanda e livelli prima della mappa
+            assert 0<pos<(1800 if lab in ('moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale') else 1000),(width,lab,'experiment too low',pos)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'),(width,lab,'overflow')
             tops.append(round(pos))
             assert not errors,(width,lab,errors[-1] if errors else '')

@@ -84,24 +84,67 @@
       P.svg('circle', { cx: f.x(i), cy: f.y(pv), r: 3.5, fill: t.c_theory }, g);
     } else { P.hist(f, S.counts, S.lo, S.hi, S.k, t.c1); P.curve(f, function (x) { return L.pdf(x, S.p); }, S.lo, S.hi, { stroke: t.c_theory }); }
   }
+  /* Nuvola Monte Carlo su Canvas: uno strato conserva i punti già disegnati.
+   * Adattamento del livello persistente di simul_montecarlo.html, Marcello Chiodi,
+   * con autorizzazione comunicata dall'autore di StatAtlas. La finestra degli
+   * ultimi 1500 punti conserva esattamente la semantica precedente del lab. */
+  var mcCanvas = null, mcLayer = null, mcMissLayer = null, mcLayerKey = '', mcDrawn = 0, mcFrom = 0, mcData = null, mcObserver = null;
   function drawMcSquare() {
-    var P = SA.plot, F = fun();
-    var f = P.frame(figA, { W: 720, H: 330, x: [0, 1], y: [0, 1], xlabel: 'u', ylabel: 'v', m: { t: 16, r: 210, b: 42, l: 230 }, label: 'Punti nel quadrato unitario' });
-    var t = f.t, g = f.g, i, from = Math.max(0, S.k - 1500);
-    P.svg('path', { d: P.path([[f.x(0), f.y(0)]].concat((function () { var a = []; for (var j = 0; j <= 120; j++) a.push([f.x(j / 120), f.y(F.f(j / 120))]); return a; })(), [[f.x(1), f.y(0)]])) + 'Z', fill: t.c3, 'fill-opacity': 0.08 }, g);
-    var hits = [], miss = '';
-    for (i = from; i < S.k; i++) {
-      var cx = f.x(S.u[i]), cy = f.y(S.v[i]);
-      if (S.v[i] <= F.f(S.u[i])) hits.push([cx, cy]); else miss += 'M' + (cx - 2).toFixed(1) + ',' + (cy - 2).toFixed(1) + 'l4,4m0,-4l-4,4';
+    var F = fun(), th = SA.theme(), w = 720, h = 330, L = 230, R = 210, T = 16, B = 42;
+    if (!mcCanvas || mcCanvas.parentNode !== figA || figA.firstChild !== mcCanvas) {
+      mcCanvas = SA.flow.canvas(figA, w, h, 'Punti nel quadrato unitario');
+      mcCanvas.dataset.exportWidth = w; mcCanvas.dataset.exportHeight = h;
+      mcLayer = document.createElement('canvas'); mcMissLayer = document.createElement('canvas'); mcLayerKey = ''; mcDrawn = 0; mcFrom = 0; mcData = null;
     }
-    P.dots(g, hits, 2.2, t.c3, 0.8);
-    if (miss) P.svg('path', { d: miss, stroke: t.c2, 'stroke-width': 1, 'stroke-opacity': 0.75, fill: 'none' }, g);
-    P.curve(f, F.f, 0, 1, { stroke: t.c_theory });
+    // Un canvas nascosto non ha geometria affidabile: verrà ridisegnato quando riappare.
+    var rect = mcCanvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+    var c = SA.flow.fit(mcCanvas); if (!c) return;
+    var ctx = c.ctx, sx = c.w / w, sy = c.h / h, pw = w - L - R, ph = h - T - B;
+    var X = function (x) { return L + x * pw; }, Y = function (y) { return T + (1 - y) * ph; };
+    var key = [mcCanvas.width, mcCanvas.height, S.fun, SA.theme._key || '', th.c3, th.c2].join('|');
+    var from = Math.max(0, S.k - 1500);
+    if (key !== mcLayerKey || mcData !== S.u || S.k < mcDrawn || from !== mcFrom) {
+      mcLayer.width = mcCanvas.width; mcLayer.height = mcCanvas.height;
+      mcMissLayer.width = mcCanvas.width; mcMissLayer.height = mcCanvas.height;
+      mcLayerKey = key; mcDrawn = from; mcFrom = from; mcData = S.u;
+    }
+    if (mcDrawn < S.k) {
+      var lc = mcLayer.getContext('2d'); lc.setTransform(c.d * sx, 0, 0, c.d * sy, 0, 0);
+      lc.save(); lc.beginPath(); lc.rect(L, T, pw, ph); lc.clip();
+      lc.strokeStyle = th.c3; lc.lineWidth = 4.4; lc.lineCap = 'round'; lc.beginPath();
+      var i, px, py;
+      for (i = mcDrawn; i < S.k; i++) if (S.v[i] <= F.f(S.u[i])) { px = X(S.u[i]); py = Y(S.v[i]); lc.moveTo(px, py); lc.lineTo(px + 0.001, py); }
+      lc.stroke(); lc.restore();
+      lc = mcMissLayer.getContext('2d'); lc.setTransform(c.d * sx, 0, 0, c.d * sy, 0, 0);
+      lc.save(); lc.beginPath(); lc.rect(L, T, pw, ph); lc.clip();
+      lc.strokeStyle = th.c2; lc.lineWidth = 1; lc.lineCap = 'butt'; lc.beginPath();
+      for (i = mcDrawn; i < S.k; i++) if (S.v[i] > F.f(S.u[i])) { px = X(S.u[i]); py = Y(S.v[i]); lc.moveTo(px - 2, py - 2); lc.lineTo(px + 2, py + 2); lc.moveTo(px + 2, py - 2); lc.lineTo(px - 2, py + 2); }
+      lc.stroke(); lc.restore(); mcDrawn = S.k;
+    }
+    ctx.setTransform(c.d * sx, 0, 0, c.d * sy, 0, 0); ctx.clearRect(0, 0, w, h);
+    // Assi e griglia usano le stesse scale dei dati e del livello persistente.
+    ctx.font = '13px ' + (th.sans || 'sans-serif'); ctx.lineWidth = 1; ctx.strokeStyle = th.rule; ctx.fillStyle = th.ink_3;
+    var ticks = SA.plot.ticks(0, 1, 4), j, pos;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ticks.forEach(function (v) { pos = Y(v); ctx.beginPath(); ctx.setLineDash(v === 0 ? [] : [2, 4]); ctx.moveTo(L, pos); ctx.lineTo(L + pw, pos); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), L - 8, pos); });
+    ctx.setLineDash([]); ctx.strokeStyle = th.rule_2; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(L + pw, Y(0)); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    SA.plot.ticks(0, 1, 8).forEach(function (v) { pos = X(v); ctx.beginPath(); ctx.moveTo(pos, Y(0)); ctx.lineTo(pos, Y(0) + 5); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), pos, Y(0) + 7); });
+    ctx.fillStyle = th.ink_2; ctx.font = 'italic 13px ' + (th.serif || 'serif'); ctx.fillText('u', L + pw / 2, h - 19);
+    ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'left'; ctx.fillStyle = th.ink_3; ctx.fillText('v', L + 6, T);
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (j = 0; j <= 120; j++) ctx.lineTo(X(j / 120), Y(F.f(j / 120))); ctx.lineTo(X(1), Y(0)); ctx.closePath();
+    ctx.globalAlpha = 0.08; ctx.fillStyle = th.c3; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.8; ctx.drawImage(mcLayer, 0, 0, w, h);
+    ctx.globalAlpha = 0.75; ctx.drawImage(mcMissLayer, 0, 0, w, h); ctx.globalAlpha = 1;
+    ctx.beginPath(); for (j = 0; j <= 240; j++) { var q = j / 240; if (!j) ctx.moveTo(X(q), Y(F.f(q))); else ctx.lineTo(X(q), Y(F.f(q))); }
+    ctx.strokeStyle = th.c_theory; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
     if (S.k) {
-      var lu = S.u[S.k - 1], lv = S.v[S.k - 1];
-      P.svg('line', { x1: f.x(lu), x2: f.x(lu), y1: f.y(0), y2: f.y(F.f(lu)), stroke: t.c1, 'stroke-width': 2 }, g);
-      P.marker(g, 'circle', f.x(lu), f.y(lv), 11, 'none', t.accent);
+      var lu = S.u[S.k - 1], lv = S.v[S.k - 1]; ctx.strokeStyle = th.c1; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(X(lu), Y(0)); ctx.lineTo(X(lu), Y(F.f(lu))); ctx.stroke();
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(lu), Y(lv), 6, 0, Math.PI * 2); ctx.stroke();
     }
+    ctx.restore();
   }
   function drawMcTrace() {
     var P = SA.plot, F = fun(), sdM = Math.sqrt(F.I2 - F.I * F.I), sdH = Math.sqrt(F.I * (1 - F.I)), N = S.N;
@@ -272,7 +315,7 @@
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
     if (S.mode === 'inv') { drawInvCdf(); drawInvHist(); } else { drawMcSquare(); drawMcTrace(); }
-    if (full || run.frame % 6 === 0 || !run.running) updateTable();
+    if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
     ctrlBox.innerHTML = '';
@@ -303,7 +346,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.N,'estrazioni']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Metodi di simulazione', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Come un generatore di numeri uniformi diventa qualunque legge, e come il caso calcola un integrale.')),
@@ -314,7 +357,7 @@
       ctrlBox = el('div.panel.controls'); figA = el('div'); figB = el('div'); legA = el('div.legend'); legB = el('div.legend'); titA = el('h3'); titB = el('h3');
       s3.body.appendChild(el('div.lab-grid', ctrlBox, el('div.figure', el('div.fig', el('div.fig-title', titA, legA), figA), el('div.fig', el('div.fig-title', titB, legB), figB),
         el('div.toolbar', SA.ui.button('Dati CSV', { icon: 'download', cls: 'btn-ghost', onclick: exportCSV }),
-          SA.ui.button('Figura PNG', { icon: 'download', cls: 'btn-ghost', onclick: function () { SA.ui.exportPNG([figA.querySelector('svg'), figB.querySelector('svg')], 'statatlas_lab03_' + S.mode + '.png', [info.lab.title, S.k + ' estrazioni · seed ' + S.seed]); } })))));
+          SA.ui.button('Figura PNG', { icon: 'download', cls: 'btn-ghost', onclick: function () { SA.ui.exportPNG([figA.querySelector('svg, canvas'), figB.querySelector('svg')], 'statatlas_lab03_' + S.mode + '.png', [info.lab.title, S.k + ' estrazioni · seed ' + S.seed]); } })))));
       var s4 = SA.ui.step('4', 'Teoria e simulazione a confronto'); tblHead = el('thead'); tblBody = el('tbody'); kpiBox = el('div.kpis');
       s4.body.append(el('div.tbl-wrap', el('table.tv', tblHead, tblBody)), kpiBox);
       var s5 = SA.ui.step('5', 'Interpretazione'); interpBox = el('div.prose');
@@ -323,9 +366,10 @@
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
       buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh();
+      if (window.ResizeObserver) { mcObserver = new ResizeObserver(function () { if (S.mode === 'mc' && figA.isConnected) drawMcSquare(); }); mcObserver.observe(figA); }
       document.addEventListener('keydown', run.key);
     },
-    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
+    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (mcObserver) mcObserver.disconnect(); mcObserver = null; mcCanvas = mcLayer = mcMissLayer = mcData = null; },
     redraw: function () { legends(); render(true); }
   });
 })();

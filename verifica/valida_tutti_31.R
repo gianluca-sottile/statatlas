@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # StatAtlas 2.1 - un SOLO comando R per validare tutte le 31 esportazioni.
 # Dalla radice: Rscript verifica/valida_tutti_31.R
-# --no-refresh: verifica le 31 esportazioni gia' incluse nel repository.
+# --no-refresh: verifica le 31 esportazioni gia' generate in questa cartella.
 # --only=01,19: diagnostica su un sottoinsieme (NON accettazione completa).
 # --timeout=900: limite, in secondi, per ogni singolo laboratorio.
 #
@@ -72,7 +72,8 @@ if (refresh) {
 } else {
   cat('\n[STEP 1/4] Uso snapshot R inclusi (NON riconferma freshness browser).\n')
 }
-if (!file.exists(manifest_path)) stop('Manifest mancante: ', manifest_path)
+if (!file.exists(manifest_path)) stop('Manifest mancante: ', manifest_path,
+  '. Esegui la validazione senza --no-refresh per generare gli export dal browser.')
 manifest <- read.csv(manifest_path, stringsAsFactors = FALSE,
                      colClasses = c(number='integer', lab='character', file='character',
                                     md5='character', sha256='character', lines='integer',
@@ -105,8 +106,10 @@ for (i in selected) {
 
 # Includiamo solo le librerie effettivamente richieste dalle esportazioni.
 # Ognuna deve risultare installata: un pacchetto mancante e' un fallimento del gate.
-required <- c('tidyverse', 'quantreg', 'segmented', 'cluster')
-if (all(selected > 25L)) required <- character()
+required <- character()
+if (any(selected <= 25L)) required <- c(required, 'tidyverse', 'quantreg', 'segmented', 'cluster')
+# 2.2+: laboratori 26–31 su confini ISTAT
+if (any(selected > 25L)) required <- c(required, 'spdep', 'sf', 'spatstat', 'gstat', 'sp', 'spatialreg')
 missing <- required[!vapply(required, requireNamespace, logical(1), quietly=TRUE)]
 if (length(missing)) {
   cat('\nPACCHETTI R MANCANTI:', paste(missing, collapse=', '), '\n')
@@ -144,12 +147,13 @@ invarianti <- c(
   pca = 'all(is.finite(lambda_hat)) && all(lambda_hat>=0)',
   clustering = 'is.finite(km$tot.withinss) && km$tot.withinss>=0',
   dbscan = 'length(db$cluster)==nrow(X) && length(db$core)==nrow(X)',
-  moran = 'is.finite(moran(d$z,W))',
-  lisa = 'length(quadrante)==nrow(d) && is.finite(moran(d$z,W))',
-  `processi-puntuali` = 'all(is.finite(intensita)) && all(intensita>=0)',
-  variogrammi = 'length(bin)==length(distPairs)',
-  kriging = 'abs(sum(w)-1)<1e-6 && all(is.finite(w))',
-  `regressione-spaziale` = 'is.finite(summary(m1)$r.squared) && summary(m1)$r.squared + 1e-8 >= summary(m0)$r.squared'
+  # 2.2+: laboratori su confini ISTAT; gli script confrontano già i valori del browser con stopifnot
+  moran = 'is.finite(I) && max(abs(x - x_browser)) < 1e-8 && mc$p.value > 0 && mc$p.value <= 1',
+  lisa = 'max(abs(lm[, "Ii"] - Ii_browser)) < 1e-8 && all(p_adj + 1e-12 >= p_raw)',
+  `processi-puntuali` = 'inherits(X, "ppp") && max(abs(K_man - Kb$border[-1])) < 1e-8',
+  variogrammi = 'length(gamma) == length(gamma_browser) && all(gamma[is.finite(gamma)] >= 0)',
+  kriging = 'max(abs(pred - pred_browser)) < 1e-6 && all(var >= -1e-10)',
+  `regressione-spaziale` = 'is.finite(summary(B)$r.squared) && summary(B)$r.squared + 1e-8 >= summary(A)$r.squared && is.finite(AIC(sar))'
 )
 stopifnot(identical(names(invarianti), lab_ids))
 
@@ -207,7 +211,7 @@ cat('\n[STEP 4/4] Riepilogo\n')
 print(table(results$runtime))
 cat('Report:', csv_path, '\nDettagli:', run_dir, '\n')
 cat('NOTE: ogni LAB supera un invariante R, non una prova di equivalenza JS/R.\n')
-cat('NOTE: parita numerica sui 6 laboratori spaziali validata in tests/test_spatial_export_equivalence.py.\n')
+cat('NOTE: nei 6 laboratori spaziali gli script verificano con stopifnot i valori del browser (dati, I di Moran, LISA, K di Ripley, kriging).\n')
 cat('NOTE: i primi 25 richiedono benchmark numerici live aggiuntivi per parita R2.\n')
 cat('NOTE: --no-refresh certifica solo gli snapshot inclusi, non i nuovi stati del browser.\n')
 if (any(results$runtime != 'PASS') || length(selected) < 31L) {

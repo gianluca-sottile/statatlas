@@ -18,16 +18,22 @@
   };
   function M() { return MODELS[S.model]; }
   function newState(prev) {
-    var s = { model: 'norm', N: 1000, seed: 2026, x0: 1, h: 0.25, pred: null, view: '2d', a: null };
+    var s = { model: 'norm', N: 10000, seed: 2026, x0: 1, h: 0.25, pred: null, view: '2d', a: null };
     if (prev) for (var k in s) if (prev[k] !== undefined && prev[k] !== null) s[k] = prev[k];
     if (s.a == null) s.a = MODELS[s.model].def;
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.x = new Float64Array(s.N); s.y = new Float64Array(s.N);
+    s.cx = new Uint32Array(NB); s.cy = new Uint32Array(NB);
     return s;
   }
   function step() {
     if (S.k >= S.N) return false;
     var z1 = S.rng.norm(), z2 = S.rng.norm(), p = M().pair(z1, z2, S.a);
-    S.x[S.k] = p[0]; S.y[S.k] = p[1]; S.k++; return true;
+    S.x[S.k] = p[0]; S.y[S.k] = p[1];
+    // Frequenze marginali esatte: si aggiornano una sola volta per ogni nuova coppia.
+    var yr = M().ylim, ix = Math.floor((p[0] + LIM) / (2 * LIM / NB));
+    var iy = Math.floor((p[1] - yr[0]) / ((yr[1] - yr[0]) / NB));
+    if (ix >= 0 && ix < NB) S.cx[ix]++; if (iy >= 0 && iy < NB) S.cy[iy]++;
+    S.k++; return true;
   }
   function inBand(x) { return Math.abs(x - S.x0) <= S.h; }
 
@@ -58,11 +64,7 @@
     var pts = []; for (i = 0; i <= 120; i++) { var xv = -LIM + 2 * LIM * i / 120, yv = m.cmean(xv, S.a); if (yv >= yl[0] && yv <= yl[1]) pts.push([x(xv), y(yv)]); }
     P.svg('path', { d: P.path(pts), fill: 'none', stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' }, g);
     // istogrammi marginali (sopra: X, a destra: Y) con densità N(0,1) o teorica
-    var cx = new Uint32Array(NB), cy = new Uint32Array(NB), bx = 2 * LIM / NB, by = (yl[1] - yl[0]) / NB;
-    for (i = 0; i < S.k; i++) {
-      var a1 = Math.floor((S.x[i] + LIM) / bx), a2 = Math.floor((S.y[i] - yl[0]) / by);
-      if (a1 >= 0 && a1 < NB) cx[a1]++; if (a2 >= 0 && a2 < NB) cy[a2]++;
-    }
+    var cx = S.cx, cy = S.cy, bx = 2 * LIM / NB, by = (yl[1] - yl[0]) / NB;
     var hTop = 70, sTop = hTop / 0.5, wR = 80, sR = wR / (S.model === 'norm' ? 0.5 : 0.6);
     for (i = 0; i < NB; i++) {
       if (S.k) {
@@ -195,8 +197,8 @@
   var run, codeBox, ctrlBox, viewSeg;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    if (S.view === '3d') { if (full || run.frame % 4 === 0) draw3d(); } else drawScatter();
-    drawCond(); if (full || run.frame % 6 === 0 || !run.running) updateTable();
+    if (S.view === '3d') { if (full || run.due('3d', 66)) draw3d(); } else drawScatter();
+    drawCond(); if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
     ctrlBox.innerHTML = '';
@@ -219,7 +221,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.N,'coppie']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.N; }, progress: function () { return S.k / S.N; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('Variabili bivariate', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Due variabili insieme: la nuvola, le sue proiezioni e le sue sezioni. E perché una correlazione nulla può nascondere un legame fortissimo.')),

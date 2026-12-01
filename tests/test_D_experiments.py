@@ -28,7 +28,8 @@ def run(width=1366):
             snap2=page.evaluate('SA.experiments.capture()')
             assert snap2['lab']==lab,(i,lab)
             if snap['spatial']:
-                assert snap2['spatial']['points']==snap['spatial']['points'],(lab,'spatial')
+                # 2.2+: stato completo dei laboratori su confini ISTAT (geo-…-vN)
+                assert snap2['spatial']==snap['spatial'],(lab,'spatial')
             elif snap['checkpoint']:
                 assert snap2['checkpoint']['steps']==snap['checkpoint']['steps'],(lab,'steps')
             assert not errors,(lab,errors)

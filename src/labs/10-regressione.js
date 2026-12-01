@@ -1,7 +1,7 @@
 /* StatAtlas · Lab 10 — Regressione lineare interattiva.
  * Spunto da Simul2000 (regressione interattiva); implementazione e testi originali. */
 (function () {
-  var el, S, BINS = 36, X0 = 0, X1 = 10, UID = 0, run = null, figE, legE, cvE = null, layerE = null, scene = null;
+  var el, S, BINS = 36, X0 = 0, X1 = 10, UID = 0, run = null, figE, legE, cvE = null, layerE = null, scene = null, resizeObserver = null;
   var tq = function (p, df) { return SA.laws.get('t').q(p, { df: df }); };
   var ERR = {
     norm: { label: 'Normali', gen: function (g, n) { var o = new Float64Array(n); for (var i = 0; i < n; i++) o[i] = g.norm(); return o; }, r: 'rnorm(n)' },
@@ -11,7 +11,7 @@
 
   function design(n) { var x = []; for (var i = 0; i < n; i++) x.push(X0 + (X1 - X0) * (i + 0.5) / n); return x; }
   function newState(prev) {
-    var s = { n: 12, b0: 2, b1: 0.8, sigma: 1.5, err: 'norm', x0: 8, B: 1000, seed: 2026, pred: null };
+    var s = { n: 10, b0: 2, b1: 0.8, sigma: 1.5, err: 'norm', x0: 8, B: 1000, seed: 2026, pred: null, showLines: true };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.manual = false;
     s.slopes = new Float64Array(s.B); s.covM = 0; s.covP = 0; s.counts = new Uint32Array(BINS);
@@ -20,7 +20,7 @@
     s.hlo = s.b1 - 4.5 * s.sdSlope; s.hhi = s.b1 + 4.5 * s.sdSlope;
     // covarianza esatta di (β̂₀, β̂₁) = σ²(XᵀX)⁻¹ per il disegno fisso: ellissi di equiprobabilità
     var nn = xs.length; s.V = [s.sigma * s.sigma * (1 / nn + xm * xm / sxx), -s.sigma * s.sigma * xm / sxx, s.sigma * s.sigma / sxx];
-    s.icpts = new Float64Array(s.B); s.in95 = 0; s.prevPts = null; s.prevB = null; s.lastB = null; s.tStart = 0; s.dur = 0; s.uid = ++UID;
+    s.icpts = new Float64Array(s.B); s.counts0 = new Uint32Array(BINS); s.sd0 = Math.sqrt(s.V[0]); s.ilo = s.b0 - 4.5 * s.sd0; s.ihi = s.b0 + 4.5 * s.sd0; s.in95 = 0; s.prevPts = null; s.prevB = null; s.lastB = null; s.tStart = 0; s.dur = 0; s.uid = ++UID;
     return s;
   }
   /* minimi quadrati con diagnostiche */
@@ -58,11 +58,12 @@
     if (layerE) layerE.pending.push([f.b0, f.b1]);
     if (scene) { if (S.dur) scene.animate(S.dur); else scene.invalidate(); }
     var b = Math.floor((f.b1 - S.hlo) / ((S.hhi - S.hlo) / BINS)); if (b >= 0 && b < BINS) S.counts[b]++;
+    var b0i = Math.floor((f.b0 - S.ilo) / ((S.ihi - S.ilo) / BINS)); if (b0i >= 0 && b0i < BINS) S.counts0[b0i]++;
     S.k++; return true;
   }
 
   /* ---------- grafico interattivo ---------- */
-  var figA, figB, figC, legA, legB, legC, frameA = null, drag = null;
+  var figA, figB, figC, figD = null, legA, legB, legC, legD = null, frameA = null, drag = null;
   function yRange() {
     var lo = Math.min(S.b0, S.b0 + S.b1 * X1) - 4 * S.sigma - 1, hi = Math.max(S.b0, S.b0 + S.b1 * X1) + 4 * S.sigma + 1;
     S.pts.forEach(function (p) { lo = Math.min(lo, p[1] - 1); hi = Math.max(hi, p[1] + 1); });
@@ -84,6 +85,21 @@
         up.push([F.x(x), F.y(yh + cm)]); dn.push([F.x(x), F.y(yh - cm)]); pu.push([F.x(x), F.y(yh + cp)]); pd.push([F.x(x), F.y(yh - cp)]); }
       P.svg('path', { d: P.path(pu.concat(pd.slice().reverse())) + 'Z', fill: t.c3, 'fill-opacity': 0.08, stroke: t.c3, 'stroke-dasharray': '3 3', 'stroke-width': 1 }, g);
       P.svg('path', { d: P.path(up.concat(dn.slice().reverse())) + 'Z', fill: t.c1, 'fill-opacity': 0.18 }, g);
+    }
+    // 2.3 · come in simul_regressione.html di Simul2000: le rette stimate nei campioni precedenti restano sullo
+    // sfondo e mostrano la variabilità della retta (un solo tracciato; al massimo 400 rette, a passo regolare)
+    if (S.showLines && S.k > 1 && !S.manual) {
+      var dl = '', kk = S.k - 1, st = Math.max(1, Math.ceil(kk / 400)), xa = F.x(-0.5), xb = F.x(10.5);
+      for (i = kk - 1; i >= 0; i -= st) {
+        var ya = F.y(S.icpts[i] - 0.5 * S.slopes[i]), yb = F.y(S.icpts[i] + 10.5 * S.slopes[i]);
+        if (!isFinite(ya) || !isFinite(yb)) continue;
+        dl += 'M' + xa.toFixed(1) + ',' + ya.toFixed(1) + 'L' + xb.toFixed(1) + ',' + yb.toFixed(1);
+      }
+      if (dl) {
+        var cp = P.svg('clipPath', { id: 'sa-lab10-clip' }, g);
+        P.svg('rect', { x: F.m.l, y: F.m.t, width: F.W - F.m.l - F.m.r, height: F.H - F.m.t - F.m.b }, cp);
+        P.svg('path', { d: dl, stroke: t.c1, 'stroke-opacity': 0.09, 'stroke-width': 1, fill: 'none', 'clip-path': 'url(#sa-lab10-clip)' }, g);
+      }
     }
     P.curve(F, function (x) { return S.b0 + S.b1 * x; }, -0.5, 10.5, { stroke: t.ink_3, 'stroke-width': 1.2, 'stroke-dasharray': '2 3' });
     P.curve(F, function (x) { return f.b0 + f.b1 * x; }, -0.5, 10.5, { stroke: t.c1, 'stroke-width': 2.4 });
@@ -111,7 +127,7 @@
       if (c) { drag = +c.getAttribute('data-i'); figA.setPointerCapture(ev.pointerId); }
       else { S.pts.push(q); S.manual = true; refresh(); }
     });
-    figA.addEventListener('pointermove', function (ev) { if (drag == null) return; var q = toData(ev); if (!q) return; S.pts[drag] = q; S.manual = true; refresh(true); });
+    figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (drag == null) return; var q = toData(ev); if (!q) return; S.pts[drag] = q; S.manual = true; refresh(true); }));
     figA.addEventListener('pointerup', function () { if (drag != null) { drag = null; refresh(); } });
     figA.addEventListener('dblclick', function (ev) {
       var c = ev.target.closest && ev.target.closest('circle[data-i]'); if (!c || S.pts.length <= 3) return;
@@ -136,6 +152,14 @@
     P.hist(F, S.counts, S.hlo, S.hhi, S.k, t.c1);
     P.curve(F, function (b) { return SA.dens.norm(b, S.b1, sd); }, S.hlo, S.hhi, { stroke: t.c_theory });
     P.svg('line', { x1: F.x(S.b1), x2: F.x(S.b1), y1: F.m.t, y2: F.y(0), stroke: t.ink, 'stroke-dasharray': '3 3' }, F.g);
+  }
+  function drawIntercepts() {
+    if (!figD) return;
+    var P = SA.plot, sd = S.sd0, F = P.frame(figD, { W: 720, H: 220, x: [+S.ilo.toPrecision(3), +S.ihi.toPrecision(3)], y: [0, +(1.4 / (sd * Math.sqrt(2 * Math.PI))).toPrecision(2)], xlabel: 'β̂₀', ylabel: 'densità', label: 'Distribuzione dell\u2019intercetta stimata' });
+    var t = F.t;
+    P.hist(F, S.counts0, S.ilo, S.ihi, S.k, t.c3);
+    P.curve(F, function (b) { return SA.dens.norm(b, S.b0, sd); }, S.ilo, S.ihi, { stroke: t.c_theory });
+    P.svg('line', { x1: F.x(S.b0), x2: F.x(S.b0), y1: F.m.t, y2: F.y(0), stroke: t.ink, 'stroke-dasharray': '3 3' }, F.g);
   }
   /* ---------- coppie di stime ed ellissi di equiprobabilità (canvas, motore di Simul2000) ---------- */
   function ellipseRange() { var s0 = Math.sqrt(S.V[0]), s1 = Math.sqrt(S.V[2]); return [S.b0 - 4.2 * s0, S.b0 + 4.2 * s0, S.b1 - 4.2 * s1, S.b1 + 4.2 * s1]; }
@@ -182,6 +206,8 @@
       el('span', el('i', { style: 'display:inline-block;width:18px;height:10px;border:1px dashed ' + t.c3 + ';border-radius:2px' }), 'intervallo di previsione'));
     legB.append(el('span', sw(t.c1, null, 'circle'), 'osservazioni'), el('span', sw(t.c2, null, 'diamond'), 'influenti (Cook > 0,5)'), el('span', sw(t.ink_3, '4 3'), 'curve di livello di Cook'));
     legC.append(el('span', sw(t.c1, null), 'pendenze stimate'), el('span', sw(t.c_theory, null), 'N(β₁, σ²/Sxx)'));
+    if (legD) { legD.innerHTML = ''; legD.append(el('span', sw(t.c3, null), 'intercette stimate'), el('span', sw(t.c_theory, null), 'N(β₀, σ²(1/n + x̄²/Sxx))')); }
+    if (S.showLines) legA.appendChild(el('span', el('i', { style: 'display:inline-block;width:18px;height:2px;background:' + t.c1 + ';opacity:.35;vertical-align:middle' }), 'rette dei campioni precedenti'));
     if (legE) { legE.innerHTML = ''; legE.append(el('span', sw(t.c1, null, 'circle'), '(β̂₀, β̂₁) di ogni campione'), el('span', '+ valori veri'), el('span', sw(t.accent, null), 'ellissi di equiprobabilità ' + (S.err === 'norm' ? '(esatte)' : '(approssimate: errori non normali)'))); }
   }
 
@@ -291,19 +317,22 @@
   var run, codeBox, ctrlBox;
   function refresh(light) { S.yr = drag != null ? S.yr : null; drawMain(); drawInfluence(); if (!light) { updateTable(); } }
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); if (scene) scene.invalidate(); if (full || run.frame % 6 === 0 || !run.running) updateTable(); }
+  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); drawIntercepts(); if (scene) scene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
     ctrlBox.append(
       el('label.field', el('span', 'Errori'), el('select', { onchange: function () { S.err = this.value; restart(); interpretation(); } },
         Object.keys(ERR).map(function (k) { return el('option', { value: k, selected: k === S.err }, ERR[k].label); }))),
-      sl('Pendenza vera β₁', 'b1', -1.5, 1.5, 0.05, 2), sl('Rumore σ', 'sigma', 0.2, 4, 0.1, 1), sl('Numerosità n', 'n', 4, 60, 1, 0), sl('Punto x₀', 'x0', 0, 10, 0.5, 1),
+      sl('Pendenza vera β₁', 'b1', -1.5, 1.5, 0.05, 2), sl('Rumore σ', 'sigma', 0.2, 4, 0.1, 1),
+      el('label.field', el('span', 'Numerosità n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))), sl('Punto x₀', 'x0', 0, 10, 0.5, 1),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'Campioni B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [200, 1000, 5000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
+        el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.B = +this.value; restart(); } }, [200, 1000, 5000].map(function (v) { return el('option', { value: v, selected: v === S.B }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       SA.ui.button('Aggiungi un valore anomalo', { onclick: function () { run.stop(); S.pts.push([9.8, S.b0 + S.b1 * 9.8 - 5 * S.sigma]); S.manual = true; refresh(); } }));
-    if (!run._sp) { run.speed = 8; run._sp = 1; } // come Simul2000 (regressione: circa 4 campioni al secondo)
+    if (!run._sp) { run.speed = 20; run._sp = 1; } // velocità iniziale uniforme
+    ctrlBox.appendChild(el('label.field', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, el('input', { type: 'checkbox', checked: S.showLines, 'aria-label': 'Mostra le rette dei campioni precedenti',
+      onchange: function () { S.showLines = this.checked; legends(); render(true); } }), el('span', 'Rette dei campioni precedenti (come in Simul2000)')));
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
 
@@ -328,8 +357,8 @@
       return { label: 'Pendenza OLS stimata', value: S && S.k ? S.slopes[S.k-1] : NaN };
     },
     mount: function (page, info) {
-      el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
+      el = SA.ui.el; S = newState(S); page.classList.add('lab-regressione');
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione lineare', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Trascina i punti e guarda la retta reagire. Poi ripeti l’esperimento molte volte e controlla se le bande mantengono le loro promesse.')),
@@ -342,6 +371,7 @@
         el('div.fig', el('div.fig-title', el('h3', 'Dati e retta'), legA), el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Trascina un punto · clic su un’area vuota per aggiungerne uno · doppio clic per eliminarlo'), figA),
         el('div.fig', el('div.fig-title', el('h3', 'Residui standardizzati e leverage'), legB), figB),
         el('div.fig', el('div.fig-title', el('h3', 'Pendenza stimata nei campioni ripetuti'), legC), figC),
+        el('div.fig', el('div.fig-title', el('h3', 'Intercetta stimata nei campioni ripetuti'), legD = el('div.legend')), figD = el('div')),
         el('div.fig', el('div.fig-title', el('h3', 'Coppie di stime ed ellissi di equiprobabilità'), legE = el('div.legend')),
           el('p.muted', { style: 'margin:2px 0 4px;font-size:.8rem' }, 'Ogni punto è la coppia (intercetta, pendenza) stimata su un campione. Le ellissi contengono, con probabilità p, la coppia stimata: N((β₀, β₁), σ²(XᵀX)⁻¹). La loro inclinazione mostra che intercetta e pendenza stimate sono correlate.'), figE = el('div')),
         el('div.toolbar', SA.ui.button('Dati CSV', { icon: 'download', cls: 'btn-ghost', onclick: function () {
@@ -357,11 +387,11 @@
       page.append(s1, s2, s3, s4, s5, s6);
       cvE = SA.flow.canvas(figE, 720, 440, 'Coppie di stime di intercetta e pendenza con le ellissi di equiprobabilità'); layerE = SA.flow.layer();
       if (scene) scene.stop(); scene = SA.flow.scene(drawScene);
-      if (window.ResizeObserver) new ResizeObserver(function () { if (scene) scene.invalidate(); }).observe(figE);
+      if (window.ResizeObserver) { resizeObserver = new ResizeObserver(function () { if (scene) scene.invalidate(); }); resizeObserver.observe(figE); }
       step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag();
       document.addEventListener('keydown', run.key);
     },
-    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (scene) scene.stop(); scene = null; },
+    unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (resizeObserver) resizeObserver.disconnect(); resizeObserver = null; if (scene) scene.stop(); scene = null; },
     redraw: function () { legends(); render(true); if (layerE) layerE.reset(); if (scene) scene.invalidate(); }
   });
 })();

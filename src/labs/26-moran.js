@@ -407,7 +407,7 @@
     mount: function (page, info) {
       el = SA.ui.el; ds = SA.geo.dataset(DS); curriculum();
       S = newState(S);
-      run = SA.ui.runner({ coop: true, step: permStep, render: render, done: function () { return S.perms.length >= S.B; }, progress: function () { return S.perms.length / S.B; }, reset: function () { resetPerms(S); } });
+      run = SA.ui.runner({ count: function () { return [S.perms.length,S.B,'permutazioni']; }, coop: true, step: permStep, render: render, done: function () { return S.perms.length >= S.B; }, progress: function () { return S.perms.length / S.B; }, reset: function () { resetPerms(S); } });
       var openT = function (l) { SA.ui.openDrawer(t('Moran I su aree reali', 'Moran’s I on real areas'), THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · ' + t('Laboratorio ', 'Laboratory ') + info.lab.num),
         el('h1', info.lab.title), el('p.lede', t('I comuni vicini si assomigliano? Su una mappa vera della Sicilia, confronta i valori con gli stessi valori mescolati a caso.', 'Are neighbouring municipalities alike? On a real map of Sicily, compare the values with the same values shuffled at random.'))),

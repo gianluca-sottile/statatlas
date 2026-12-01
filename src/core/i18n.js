@@ -88,6 +88,8 @@
     'Completa':'Complete',
     'Azzera':'Reset',
     'Velocità':'Speed',
+    'Aggiornamenti al secondo':'Updates per second',
+    'Passi per aggiornamento':'Steps per update',
     'Campione':'Sample',
     'Numerosità':'Sample size',
     'Numerosità campionaria':'Sample size',

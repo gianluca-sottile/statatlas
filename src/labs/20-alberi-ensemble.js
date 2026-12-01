@@ -16,7 +16,7 @@
     return { X: X, y: y };
   }
   function newState(prev) {
-    var s = { sc: 'circle', n: 200, eps: 0.1, q: 3, maxDepth: 30, minLeaf: 1, B: 100, mtry: 0, seed: 2026, show: 'rf', pred: null };
+    var s = { sc: 'circle', n: 100, eps: 0.1, q: 3, maxDepth: 30, minLeaf: 1, B: 1000, mtry: 0, seed: 2026, show: 'rf', pred: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.p = 2 + s.q; if (!s.mtry || s.mtry > s.p) s.mtry = Math.max(1, Math.floor(Math.sqrt(s.p)));
     var S0 = S; S = s;
@@ -224,8 +224,8 @@
   var run, codeBox, ctrlBox;
   function restart() { var p0 = S.p; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== p0) buildControls(); render(true); run.refresh(); }
   function render(full) {
-    if (full || run.frame % 2 === 0 || !run.running) drawParts(); drawErr();
-    if (full || run.frame % 4 === 0 || !run.running) { drawSnaps(); drawRoot(); updateTable(); }
+    drawParts(); drawErr(); drawSnaps(); drawRoot();
+    if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
     ctrlBox.innerHTML = '';
@@ -235,9 +235,9 @@
       el('label.field', el('span', 'Frontiera vera'), el('select', { onchange: function () { S.sc = this.value; restart(); } }, Object.keys(SC).map(function (k) { return el('option', { value: k, selected: k === S.sc }, SC[k].label); }))),
       SA.ui.slider('Etichette scambiate ε (errore di Bayes)', { min: 0, max: 0.3, step: 0.05, value: S.eps, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.eps = v; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('n', 'n', [100, 200, 400]), sel('Variabili di rumore', 'q', [0, 3, 8]),
+        sel('n', 'n', [10, 25, 50, 100, 250]), sel('Variabili di rumore', 'q', [0, 3, 8]),
         sel('Profondità massima', 'maxDepth', [2, 4, 6, 30], function (v) { return v === 30 ? 'nessun limite' : String(v); }), sel('Min. per foglia', 'minLeaf', [1, 3, 5, 10]),
-        sel('mtry (foresta)', 'mtry', mt, function (v) { return v + (v === S.p ? ' = p (bagging)' : ''); }), sel('Alberi B', 'B', [50, 100, 200, 500]),
+        sel('mtry (foresta)', 'mtry', mt, function (v) { return v + (v === S.p ? ' = p (bagging)' : ''); }), sel('Alberi B', 'B', [50, 100, 200, 500, 1000]),
         el('label.field', el('span', 'Fotogrammi di'), el('select', { onchange: function () { S.show = this.value; drawSnaps(); } }, [['rf', 'foresta casuale'], ['bag', 'bagging']].map(function (o) { return el('option', { value: o[0], selected: o[0] === S.show }, o[1]); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
     run.controls('Un albero in più per metodo').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -249,7 +249,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.B,'alberi per metodo']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.B; }, progress: function () { return S.k / S.B; }, reset: function () { S = newState(S); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Alberi ed ensemble', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Un albero di decisione è facile da leggere e difficile da fidarsi: basta poco per cambiarlo. Farne votare molti, resi diversi apposta, è una delle idee più efficaci della statistica moderna.')),

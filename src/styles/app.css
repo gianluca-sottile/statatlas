@@ -217,3 +217,14 @@ table.tv .est { display: inline-flex; align-items: center; gap: 8px; font-weight
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .sidebar, .topbar, .controls, .toolbar, .drawer { display: none !important; } .app { display: block; } }
+
+/* 2.3 · velocità alla Simul2000: aggiornamenti al secondo + passi per aggiornamento + durata stimata */
+.speed-ctl { display: grid; gap: 6px; }
+.speed-ctl > label { display: grid; gap: 4px; }
+.speed-ctl .speed-per { grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.speed-ctl .speed-per select { min-width: 6.5em; }
+.speed-ctl .speed-est { margin: 0; font-size: .78rem; color: var(--ink-3); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.lln-explain { margin: 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--paper-2); border-radius: var(--r-sm); font-size: var(--fs-1); line-height: 1.45; color: var(--ink); }
+
+/* gruppi di grafici annidati in .figure: stessa distanza dei grafici diretti */
+.fig-stack:not([hidden]) { display: grid; gap: inherit; min-width: 0; }

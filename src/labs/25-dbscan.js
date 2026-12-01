@@ -33,8 +33,10 @@
     }
     return best.lab;
   }
+  /* 2.4 · default scelti perché DBSCAN mostri la sua efficacia: con n = 50 ogni luna aveva 25 punti, troppo
+   * radi per ε = 0,2 (ARI ≈ 0,03, quasi tutto rumore). Con n = 250 e ε = 0,25: ARI ≈ 0,98 contro ≈ 0,27 di k-means. */
   function newState(prev) {
-    var s = { data: 'moons', n: 300, sigma: 0.08, out: 10, eps: 0.2, minPts: 5, scale: 1, std: false, seed: 2026, pred: null, sel: null };
+    var s = { data: 'moons', n: 250, sigma: 0.08, out: 10, eps: 0.25, minPts: 5, scale: 1, std: false, seed: 2026, pred: null, sel: null };
     if (prev) for (var k in s) if (prev[k] !== undefined) s[k] = prev[k];
     s.rng = new SA.RRNG(s.seed); var D = gen(s); s.X = D.X; s.truth = D.truth; s.N = s.X.length;
     var CL = SA.cluster; s.nb = CL.neighbors(s.X, s.eps); s.ref = CL.dbscan(s.X, s.eps, s.minPts, s.nb);
@@ -216,7 +218,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { var sel = S.sel; run.stop(); S = newState(S); S.sel = sel != null && sel < S.N ? sel : null; legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { drawMain(); if (full || run.frame % 4 === 0 || !run.running) { drawKdist(); drawCompare(); drawSweep(); updateTable(); } }
+  function render(full) { drawMain(); if (full || !run.running) { drawKdist(); drawCompare(); drawSweep(); } if (full || run.due('tbl', 200)) updateTable(); }
   function bindClick() {
     figA.addEventListener('pointerdown', function (ev) {
       var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return;
@@ -234,7 +236,7 @@
       SA.ui.slider('minPts (punto compreso)', { min: 2, max: 20, step: 1, value: S.minPts, format: function (v) { return String(v); }, onchange: function (v) { S.minPts = v; restart(); } }),
       SA.ui.slider('Rumore attorno alle forme σ', { min: 0.02, max: 0.3, step: 0.01, value: S.sigma, format: function (v) { return SA.fmt(v, 2); }, onchange: function (v) { S.sigma = v; restart(); } }),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        sel('n', 'n', [150, 300, 600]), sel('Punti anomali', 'out', [0, 10, 30]), sel('Scala di x₂', 'scale', [1, 3], function (v) { return '× ' + v; }),
+        sel('n', 'n', [10, 25, 50, 100, 250]), sel('Punti anomali', 'out', [0, 10, 30]), sel('Scala di x₂', 'scale', [1, 3], function (v) { return '× ' + v; }),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))),
       el('label.field', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, el('input', { type: 'checkbox', checked: S.std, onchange: function () { S.std = this.checked; restart(); } }), el('span', 'Standardizza le variabili')));
     run.controls('Un passo dell’espansione').forEach(function (n) { ctrlBox.appendChild(n); });
@@ -246,7 +248,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S);
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.finished; }, progress: function () { var d = 0; for (var i = 0; i < S.N; i++) if (S.cl[i] !== -1) d++; return S.finished ? 1 : d / S.N; }, reset: function () { S = newState(S); } });
+      run = SA.ui.runner({ count: function () { return [Array.prototype.filter.call(S.cl,function (v) { return v !== -1; }).length,S.N,'punti classificati']; }, coop: true, step: step, render: render, done: function () { return S.finished; }, progress: function () { var d = 0; for (var i = 0; i < S.N; i++) if (S.cl[i] !== -1) d++; return S.finished ? 1 : d / S.N; }, reset: function () { S = newState(S); } });
       var openT = function (l) { SA.ui.openDrawer('DBSCAN', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Gruppi come regioni dense separate da zone vuote: forme qualunque, nessun K da scegliere, e un’etichetta onesta per i punti che non appartengono a nessuno.')),

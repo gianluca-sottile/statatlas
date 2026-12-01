@@ -16,7 +16,7 @@ set.seed(2026)
 mu    <- 0   # valore atteso della popolazione
 sigma <- sqrt(1)
 K <- 4      # traiettorie
-N <- 1000   # osservazioni per traiettoria
+N <- 10000   # osservazioni per traiettoria
 
 # Matrice K × N riempita per colonne: al passo k ogni traiettoria riceve
 # una nuova osservazione, nello stesso ordine usato da StatAtlas.

@@ -347,10 +347,18 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     document.removeEventListener('keydown', escPart);
     if (modalLast) modalLast.focus();
   }
+  /* 2.3: nei <details> chiusi Chromium recente conserva i riquadri del contenuto (content-visibility: hidden),
+   * quindi getClientRects() non basta a escludere ciò che non si può raggiungere con Tab */
+  function inClosedDetails(n) {
+    for (var a = n.parentElement; a; a = a.parentElement) {
+      if (a.tagName === 'DETAILS' && !a.open) { var sm = a.querySelector(':scope > summary'); if (!sm || !sm.contains(n)) return true; }
+    }
+    return false;
+  }
   function escPart(e) {
     if (e.key === 'Escape') { e.preventDefault(); closePart(); return; }
     if (e.key !== 'Tab' || !modal) return;
-    var focusable = Array.prototype.filter.call(modal.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"]),input:not([disabled]),select:not([disabled])'), function (n) { return n.getClientRects().length; });
+    var focusable = Array.prototype.filter.call(modal.querySelectorAll('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"]),input:not([disabled]),select:not([disabled])'), function (n) { return n.getClientRects().length && !inClosedDetails(n); });
     if (!focusable.length) return;
     var first = focusable[0], last = focusable[focusable.length-1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -396,10 +404,10 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var source = el('a', {href:'https://marcellochiodi.github.io/simul2000/', target:'_blank', rel:'noopener noreferrer'}, 'Simul2000');
     var colleague = el('a', {href:'mailto:Marcello.chiodi@unipa.it', 'aria-label':en?'Email Marcello Chiodi':'Scrivi a Marcello Chiodi'}, 'Marcello Chiodi');
     if(en) return el('footer.foot',
-      el('p','StatAtlas · a teaching project by ',owner,' (',ownerEmail,'). Some experiments are inspired by ',source,' by ',colleague,'; this application’s code and texts are original.'),
+      el('p','StatAtlas · a teaching project by ',owner,' (',ownerEmail,'). Some experiments are inspired by ',source,' by ',colleague,'; certain graphics components are adapted from Simul2000 with the author’s permission.'),
       el('p','Random numbers reproduce R’s Mersenne Twister where documented. Full R/JavaScript numerical equivalence is established only for the verified cases; see the validation matrix.'));
     return el('footer.foot',
-      el('p','StatAtlas · progetto didattico di ',owner,' (',ownerEmail,'). Alcuni laboratori traggono ispirazione dalle idee di ',source,' di ',colleague,' (Università di Palermo); codice e testi sono originali.'),
+      el('p','StatAtlas · progetto didattico di ',owner,' (',ownerEmail,'). Alcuni laboratori traggono ispirazione dalle idee di ',source,' di ',colleague,' (Università di Palermo); alcuni componenti grafici sono adattati da Simul2000 con l’autorizzazione dell’autore.'),
       el('p','Numeri casuali generati con il Mersenne-Twister di R. La riproducibilità dei campioni e la concordanza con R sono documentate per ciascun laboratorio; i confronti R ancora da completare sono segnalati esplicitamente.'));
   }
 
@@ -564,9 +572,9 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     if (SA.workbench) SA.workbench.teardown();
     var id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || '';
     if (current && current.unmount) current.unmount();
+    if (SA.ui && SA.ui.releaseRunner) SA.ui.releaseRunner();
     current = null;
     main.innerHTML = '';
-    if (SA.ui) SA.ui.activeRunner = null;
     sidebar.querySelectorAll('.nav-link').forEach(function (a) {
       if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });

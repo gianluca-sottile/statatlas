@@ -69,10 +69,11 @@
   function loocv(Sm, y) { var n = y.length, s = 0; for (var i = 0; i < n; i++) { var yh = 0; for (var j = 0; j < n; j++) yh += Sm[i][j] * y[j]; var r = (y[i] - yh) / (1 - Sm[i][i]); s += r * r; } return s / n; }
 
   function newState(prev) {
-    var s = { method: 'regspline', n: 100, sigma: 0.3, M: 300, seed: 2026, comp: null, pred: null, showBasis: true };
+    var s = { method: 'regspline', n: 50, sigma: 0.3, M: 1000, seed: 2026, comp: null, pred: null, showBasis: true };
     if (prev) for (var k in s) if (prev[k] !== undefined && prev[k] !== null) s[k] = prev[k];
-    if (s.comp == null || METHODS[s.method].grid.indexOf(s.comp) < 0) { // valore della griglia più vicino al predefinito
-      var Mm = METHODS[s.method]; s.comp = Mm.grid.reduce(function (b, v) { return Math.abs(Math.log(v / Mm.def)) < Math.abs(Math.log(b / Mm.def)) ? v : b; }, Mm.grid[0]);
+    s.comps = METHODS[s.method].grid.filter(function (v) { return s.method === 'poly' ? v <= s.n - 2 : s.method === 'regspline' ? v <= s.n - 2 : true; });
+    if (s.comp == null || s.comps.indexOf(s.comp) < 0) {
+      var Mm = METHODS[s.method]; s.comp = s.comps.reduce(function (b, v) { return Math.abs(Math.log(v / Mm.def)) < Math.abs(Math.log(b / Mm.def)) ? v : b; }, s.comps[0]);
     }
     s.rng = new SA.RRNG(s.seed); s.k = 0; s.ise = 0; s.fits = [];
     s.x = []; for (var i = 0; i < s.n; i++) s.x.push((i + 0.5) / s.n);
@@ -81,7 +82,7 @@
   }
   function prepare() {
     S.sm = smoother(S.method, S.comp); S.ex = exact(S.sm.S);
-    S.curveTable = METHODS[S.method].grid.map(function (c) { var sm = c === S.comp ? S.sm : smoother(S.method, c); var e = exact(sm.S); e.c = c; e.Sm = sm.S; return e; });
+    S.curveTable = S.comps.map(function (c) { var sm = c === S.comp ? S.sm : smoother(S.method, c); var e = exact(sm.S); e.c = c; e.Sm = sm.S; return e; });
   }
   function step() {
     if (S.k >= S.M) return false;
@@ -182,7 +183,7 @@
     else L.push('h <- ' + c, 'pesi_locali <- function(x0) {   # regressione locale lineare, kernel gaussiano', '  w <- dnorm((x - x0) / h); d <- x - x0', '  l <- w * (sum(w * d^2) - d * sum(w * d)); l / sum(l)', '}', 'S <- t(sapply(x, pesi_locali))');
     L.push('', '# Gradi di libertà effettivi, distorsione² e varianza (esatti)', 'c(gdl = sum(diag(S)), distorsione2 = mean((S %*% f(x) - f(x))^2), varianza = sigma^2 * sum(S^2) / n)', '',
       '# Validazione incrociata leave-one-out in forma chiusa', 'yhat <- drop(S %*% y)', 'mean(((y - yhat) / (1 - diag(S)))^2)', '',
-      '# Errore Monte Carlo su ' + S.M + ' campioni (il primo è quello già generato)', 'set.seed(' + S.seed + ')', 'ise <- map_dbl(seq_len(' + S.M + '), \\(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })', 'mean(ise)', '',
+      '# Errore Monte Carlo: B repliche (la prima è il campione già generato)', 'B <- ' + S.M, 'set.seed(' + S.seed + ')', 'ise <- map_dbl(seq_len(B), \\(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })', 'mean(ise)', '',
       'theme_statatlas <- function(base_size = 12) {', '  theme_minimal(base_size = base_size, base_family = "serif") +', '    theme(panel.grid.minor = element_blank(), plot.background = element_rect(fill = "#FAF8F3", colour = NA))', '}',
       'tibble(x, y, yhat) |>', '  ggplot(aes(x, y)) + geom_point(alpha = 0.5) +', '  geom_function(fun = f, linetype = "dashed") +', '  geom_line(aes(y = yhat), colour = "#0072B2", linewidth = 1.1) +',
       '  labs(title = "' + METHODS[m].label + '", subtitle = sprintf("gradi di libertà effettivi %.1f", sum(diag(S)))) +', '  theme_statatlas()', '');
@@ -205,20 +206,20 @@
   };
 
   var run, codeBox, ctrlBox;
-  function restart() { run.stop(); S = newState(S); prepare(); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { drawFit(); if (full || run.frame % 6 === 0 || !run.running) { drawBV(); updateTable(); } }
+  function restart() { run.stop(); S = newState(S); prepare(); step(); buildControls(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
+  function render(full) { drawFit(); drawBV(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
-    ctrlBox.innerHTML = '';
-    var M = METHODS[S.method], gi = M.grid.indexOf(S.comp);
+    var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
+    var M = METHODS[S.method], choices = S.comps, gi = choices.indexOf(S.comp);
     ctrlBox.append(
-      el('label.field', el('span', 'Metodo'), el('select', { onchange: function () { S.method = this.value; S.comp = null; buildControls(); restart(); } }, Object.keys(METHODS).map(function (k) { return el('option', { value: k, selected: k === S.method }, METHODS[k].label); }))),
-      SA.ui.slider('Complessità: ' + M.par, { min: 0, max: M.grid.length - 1, step: 1, value: gi, format: function (v) { return M.fmt(M.grid[v]); },
-        onchange: function (v) { S.comp = M.grid[v]; var keep = S.fits; run.stop(); S.sm = smoother(S.method, S.comp); S.ex = exact(S.sm.S); S.k = 0; S.ise = 0; S.fits = S.y ? [S.sm.curve(S.y)] : []; legends(); codeBox.refresh(); render(true); run.refresh(); } }),
+      el('label.field', el('span', 'Metodo'), el('select', { onchange: function () { S.method = this.value; S.comp = null; restart(); } }, Object.keys(METHODS).map(function (k) { return el('option', { value: k, selected: k === S.method }, METHODS[k].label); }))),
+      SA.ui.slider('Complessità: ' + M.par, { min: 0, max: choices.length - 1, step: 1, value: gi, format: function (v) { return M.fmt(choices[v]); },
+        onchange: function (v) { S.comp = choices[v]; var keep = S.fits; run.stop(); S.sm = smoother(S.method, S.comp); S.ex = exact(S.sm.S); S.k = 0; S.ise = 0; S.fits = S.y ? [S.sm.curve(S.y)] : []; legends(); codeBox.refresh(); render(true); run.refresh(); } }),
       el('label.field', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, el('input', { type: 'checkbox', checked: S.showBasis, onchange: function () { S.showBasis = this.checked; drawFit(); } }), el('span', 'Mostra le basi (o i pesi locali)')),
       el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [50, 100, 200].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
+        el('label.field', el('span', 'n'), el('select', { onchange: function () { S.n = +this.value; restart(); } }, [10, 25, 50, 100, 250].map(function (v) { return el('option', { value: v, selected: v === S.n }, String(v)); }))),
         el('label.field', el('span', 'Rumore σ'), el('select', { onchange: function () { S.sigma = +this.value; restart(); } }, [0.1, 0.3, 0.6].map(function (v) { return el('option', { value: v, selected: v === S.sigma }, SA.fmt(v, 1)); }))),
-        el('label.field', el('span', 'Campioni M'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
+        el('label.field', el('span', 'Repliche B'), el('select', { onchange: function () { S.M = +this.value; restart(); } }, [100, 300, 1000].map(function (v) { return el('option', { value: v, selected: v === S.M }, String(v)); }))),
         el('label.field', el('span', 'Seed'), el('input', { type: 'number', value: S.seed, min: 1, onchange: function () { S.seed = Math.max(1, Math.floor(+this.value || 1)); restart(); } }))));
     run.controls('Un nuovo campione').forEach(function (n) { ctrlBox.appendChild(n); });
   }
@@ -229,7 +230,7 @@
     },
     mount: function (page, info) {
       el = SA.ui.el; S = newState(S); prepare();
-      run = SA.ui.runner({ step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); prepare(); step(); } });
+      run = SA.ui.runner({ count: function () { return [S.k,S.M,'repliche']; }, coop: true, step: step, render: render, done: function () { return S.k >= S.M; }, progress: function () { return S.k / S.M; }, reset: function () { S = newState(S); prepare(); step(); } });
       var openT = function (l) { SA.ui.openDrawer('Regressione non parametrica e spline', THEORY, l); };
       page.appendChild(el('header.lab-head', el('div', el('div.kicker', info.part.part + ' · ' + info.part.title + ' · Laboratorio ' + info.lab.num),
         el('h1', info.lab.title), el('p.lede', 'Quando la relazione non è una retta, lasciamo che i dati disegnino la curva. Ma quanta libertà concedere?')),

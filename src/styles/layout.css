@@ -23,6 +23,13 @@
 /* pannello dei controlli più compatto */
 .lab-grid > .panel.controls { gap: 12px; padding: 16px; }
 .lab-grid > .panel.controls .field { gap: 4px; }
+.sim-counter { color: var(--ink-2); font-size: .82rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+@media (max-width: 900px) { .panel.controls > .sim-counter { grid-column: 1 / -1; } }
+@media (min-width: 1100px) {
+  .lab-regressione .figure.fig-grid > .fig-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .lab-regressione .figure.fig-grid > .fig-rail > .fig { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
+  .lab-regressione .figure.fig-grid > .fig-rail > .fig > div:last-child { flex: 1; display: flex; align-items: center; justify-content: center; }
+}
 @media (min-width: 1400px) { .lab-grid { grid-template-columns: 264px minmax(0, 1fr); } }
 @media (max-width: 900px) { .theory-pair { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .acf-pair { grid-template-columns: 1fr; } }

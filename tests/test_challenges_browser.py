@@ -30,7 +30,7 @@ with sync_playwright() as p:
             assert 'Imposta t' in card.locator('.challenge-feedback').inner_text()
             # Valid configuration and actual 100 Monte Carlo replications.
             page.locator('label.field').filter(has_text='Parametro e metodo').locator('select').select_option('t')
-            page.locator('label.field').filter(has_text='Intervalli B').locator('select').select_option('100')
+            page.locator('label.field').filter(has_text='Repliche B').locator('select').select_option('100')
             page.get_by_role('button',name='Completa l’esperimento').click()
             assert page.evaluate("window.SA.labs['intervalli'].challengeState().k")>=100
             card.get_by_role('button',name='Verifica la sfida').click()

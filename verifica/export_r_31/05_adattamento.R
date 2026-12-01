@@ -5,7 +5,7 @@
 library(tidyverse)
 
 set.seed(2026)
-N <- 100
+N <- 10000
 x <- qnorm(runif(N), mean = 0, sd = 1)
 
 # Stima ML del modello ipotizzato
