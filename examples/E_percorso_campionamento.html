@@ -1345,12 +1345,12 @@ html{scrollbar-gutter:stable}
 .geo-links .geo-link-origin { fill: var(--accent); stroke: var(--card); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .geo-label circle { fill: var(--ink); }
 .geo-label text { font: 600 13px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
-.geo-tools { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
+.geo-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; } /* 2.4 · in riga: in colonna coprivano Messina */
 .geo-tool { min-width: 44px; min-height: 44px; font-size: 18px; background: var(--card); }
 .geo-scale { position: absolute; left: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; font: 600 .78rem var(--sans); color: var(--ink-2); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 4px 8px; border-radius: 6px; }
 .geo-scale-bar { display: inline-block; height: 6px; border: 1.5px solid var(--ink-2); border-top: 0; }
 .geo-provenance { position: absolute; left: 12px; top: 10px; max-width: min(62%, 420px); font: 700 .78rem var(--sans); letter-spacing: .02em; color: var(--ink); background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--rule); border-left: 4px solid var(--st-approx, var(--accent)); padding: 6px 10px; border-radius: 6px; }
-.geo-inset { position: absolute; right: 64px; bottom: 10px; width: 88px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule); border-radius: 6px; padding: 4px; }
+.geo-inset { position: absolute; right: 8px; bottom: 10px; width: 88px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule); border-radius: 6px; padding: 4px; }
 .geo-inset svg { width: 100%; height: auto; display: block; }
 .geo-inset-off { fill: var(--rule); stroke: var(--card); stroke-width: .4; }
 .geo-inset-on { fill: var(--accent); }
@@ -1458,7 +1458,8 @@ html{scrollbar-gutter:stable}
 @media (max-width: 640px) {
   .mo-levels { display: flex; width: 100%; }
   .mo-levels button { flex: 1; text-align: center; padding: 10px 6px; font-size: .85rem; }
-  .geo-tools { top: 6px; right: 6px; gap: 4px; }
+  /* 2.4 · sotto la mappa: sopra coprivano Messina e la costa orientale */
+  .geo-tools { position: static; top: auto; right: auto; display: flex; justify-content: flex-end; gap: 6px; padding: 6px; background: var(--card); border-top: 1px solid var(--rule); }
   .geo-tool { min-width: 40px; min-height: 40px; }
   .geo-provenance { font-size: .68rem; max-width: 70%; padding: 4px 7px; }
   .geo-inset { display: none; }
@@ -1522,8 +1523,26 @@ html{scrollbar-gutter:stable}
 /* tutti gli altri grafici (passi 3–4, laboratori spaziali): stessa altezza massima */
 .step .fig svg { max-height: 440px; margin-left: auto; margin-right: auto; }
 
-.teacher-student-banner{position:sticky;top:0;z-index:25;padding:12px 20px;background:var(--paper,#fff);border-bottom:2px solid var(--accent,#85421a);box-shadow:0 2px 7px #0001}.teacher-student-banner h1{font-size:1.12rem;margin:0 0 6px}.teacher-student-banner .teacher-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.teacher-student-banner button{font:inherit;padding:5px 10px;border:1px solid #777;border-radius:6px;background:transparent;color:inherit;cursor:pointer}.teacher-student-banner button[aria-current="step"]{background:#245d54;color:white}.teacher-student-banner textarea{display:block;width:min(100%,60rem);min-height:60px;margin:6px 0;border:1px solid #888;padding:7px;background:var(--card,#fff);color:inherit}.teacher-student-banner .student-status{font-size:.85rem}.sidebar,.topbar{display:none!important}.app{display:block!important;margin:0!important;width:100%!important}.app main{width:100%!important;max-width:1200px;margin:auto}.challenge-card[hidden],.challenge-section[hidden],.challenge-progress[hidden],.challenge-shortcut[hidden]{display:none!important}@media(max-width:640px){.teacher-student-banner{position:relative;padding:10px}}</style></head><body><a class="sr-only" href="#main">Skip to content</a><div class="topbar"><a class="brand" href="#/" id="topBrand"><span class="brand-mark">StatAtlas</span></a><button class="btn btn-ghost btn-icon" id="menuBtn" type="button" aria-label="Open menu"></button></div><section class="teacher-student-banner" id="teacherStudent" aria-label="Teaching path"></section><div class="app"><aside class="sidebar" id="sidebar"></aside><main id="main" tabindex="-1"></main></div><script id="teacherProject" type="application/json">{"format":"statatlas.teaching-path","version":1,"engine":"3cda2b4c9a8edca710823004c22f403970fd9e0a600d3edabfafadef202f8186","id":"esempio-campionamento-e","title":"Dal campionamento agli intervalli di confidenza","language":"it","description":"Un percorso in tre attività: grandi numeri, stimatori e intervalli.","audience":"Primo anno universitario o scuola superiore avanzata","steps":[{"id":"step-mwkn3fh5-5zn6m1b","lab":"lgn-tcl","title":"1. Dalle medie alla regolarità","instructions":"Confronta le traiettorie delle medie. Che cosa cambia al crescere di n? Quali ipotesi servono?","minutes":25,"challengeIds":["full-lgn-tcl-1","full-lgn-tcl-2"],"preset":null},{"id":"step-mwkn3fh5-22kg5oo","lab":"stimatori","title":"2. Stimatori e campioni","instructions":"Confronta media e mediana sugli stessi campioni, poi interpreta precisione e robustezza.","minutes":25,"challengeIds":["full-stimatori-1","full-stimatori-2"],"preset":null},{"id":"step-mwkn3fh5-u954ihy","lab":"intervalli","title":"3. Copertura e interpretazione","instructions":"Confronta la copertura nominale e osservata. Esamina Wald e Wilson per piccoli campioni.","minutes":30,"challengeIds":["ci-t","ci-wald"],"preset":null}]}</script><script>
-window.SA = window.SA || {}; window.SA.buildId = '3cda2b4c9a8edca710823004c22f403970fd9e0a600d3edabfafadef202f8186';
+/* 2.4 · ricerca, tastiera, mappa delle leggi su telefono */
+.sidebar .teacher-nav { display: block; }
+.search-hit { display: block; font-size: .72rem; font-weight: 500; color: var(--ink-3); }
+.search-none { font-size: .84rem; color: var(--ink-2); margin: 10px 2px 0; }
+.key-points:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.key-hint { display: none; margin: 6px 0 0; font-size: .8rem; color: var(--ink-2); }
+.key-points:focus-visible + .key-hint { display: block; }
+.tbl-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) {
+  /* la barra delle azioni scorre con la pagina: fissa copriva quasi 120 px di grafico */
+  .ux-workbench .ux-actions { position: static; }
+  /* LAB 01: prima il grafico, poi la scheda della legge */
+  .figure > .law-card { order: 1; }
+  .law-map { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .law-map > svg { width: 860px !important; max-width: none; max-height: none !important; }
+  .law-map > .feedback { position: sticky; left: 0; }
+}
+
+.teacher-student-banner{position:sticky;top:0;z-index:25;padding:12px 20px;background:var(--paper,#fff);border-bottom:2px solid var(--accent,#85421a);box-shadow:0 2px 7px #0001}.teacher-student-banner h1{font-size:1.12rem;margin:0 0 6px}.teacher-student-banner .teacher-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.teacher-student-banner button{font:inherit;padding:5px 10px;border:1px solid #777;border-radius:6px;background:transparent;color:inherit;cursor:pointer}.teacher-student-banner button[aria-current="step"]{background:#245d54;color:white}.teacher-student-banner textarea{display:block;width:min(100%,60rem);min-height:60px;margin:6px 0;border:1px solid #888;padding:7px;background:var(--card,#fff);color:inherit}.teacher-student-banner .student-status{font-size:.85rem}.sidebar,.topbar{display:none!important}.app{display:block!important;margin:0!important;width:100%!important}.app main{width:100%!important;max-width:1200px;margin:auto}.challenge-card[hidden],.challenge-section[hidden],.challenge-progress[hidden],.challenge-shortcut[hidden]{display:none!important}@media(max-width:640px){.teacher-student-banner{position:relative;padding:10px}}</style></head><body><a class="sr-only" href="#main">Skip to content</a><div class="topbar"><a class="brand" href="#/" id="topBrand"><span class="brand-mark">StatAtlas</span></a><button class="btn btn-ghost btn-icon" id="menuBtn" type="button" aria-label="Open menu"></button></div><section class="teacher-student-banner" id="teacherStudent" aria-label="Teaching path"></section><div class="app"><aside class="sidebar" id="sidebar"></aside><main id="main" tabindex="-1"></main></div><script id="teacherProject" type="application/json">{"format":"statatlas.teaching-path","version":1,"engine":"bd2157ff9ae3800924e7517949c09ad58b9cc5b172091218de0d2cf6683e2a90","id":"esempio-campionamento-e","title":"Dal campionamento agli intervalli di confidenza","language":"it","description":"Un percorso in tre attività: grandi numeri, stimatori e intervalli.","audience":"Primo anno universitario o scuola superiore avanzata","steps":[{"id":"step-mwkn3fh5-5zn6m1b","lab":"lgn-tcl","title":"1. Dalle medie alla regolarità","instructions":"Confronta le traiettorie delle medie. Che cosa cambia al crescere di n? Quali ipotesi servono?","minutes":25,"challengeIds":["full-lgn-tcl-1","full-lgn-tcl-2"],"preset":null},{"id":"step-mwkn3fh5-22kg5oo","lab":"stimatori","title":"2. Stimatori e campioni","instructions":"Confronta media e mediana sugli stessi campioni, poi interpreta precisione e robustezza.","minutes":25,"challengeIds":["full-stimatori-1","full-stimatori-2"],"preset":null},{"id":"step-mwkn3fh5-u954ihy","lab":"intervalli","title":"3. Copertura e interpretazione","instructions":"Confronta la copertura nominale e osservata. Esamina Wald e Wilson per piccoli campioni.","minutes":30,"challengeIds":["ci-t","ci-wald"],"preset":null}]}</script><script>
+window.SA = window.SA || {}; window.SA.buildId = 'bd2157ff9ae3800924e7517949c09ad58b9cc5b172091218de0d2cf6683e2a90';
 /* core/rng.js */
 /* StatAtlas · core/rng.js
  * Generatore Mersenne-Twister compatibile con R (RNGkind predefinito:
@@ -2281,6 +2300,29 @@ SA.ml = (function () {
     }
     return { idx: ii.subarray(0, c), d2: dd.subarray(0, c) };
   }
+  /* 2.4 · voto di maggioranza dei k vicini su una griglia gx × gy (due variabili): stessa regola di nearest(), parità
+   * comprese (vince l'indice più basso), con vettori piatti e memoria riusata. Restituisce 0/1 per cella (i·|gy| + j). */
+  function voteGrid(X, y, gx, gy, K) {
+    var n = X.length, a = new Float64Array(n), b = new Float64Array(n), dx = new Float64Array(n), dd = new Float64Array(K), ii = new Int32Array(K);
+    var out = new Uint8Array(gx.length * gy.length), i, j, u, d, t, c, r, s;
+    for (u = 0; u < n; u++) { a[u] = X[u][0]; b[u] = X[u][1]; }
+    for (i = 0; i < gx.length; i++) {
+      for (u = 0; u < n; u++) { t = a[u] - gx[i]; dx[u] = t * t; }
+      for (j = 0; j < gy.length; j++) {
+        c = 0;
+        for (u = 0; u < n; u++) {
+          if (c === K && dx[u] >= dd[K - 1]) continue;
+          t = b[u] - gy[j]; d = dx[u] + t * t;
+          if (c < K) r = c++; else if (d < dd[K - 1]) r = K - 1; else continue;
+          while (r > 0 && dd[r - 1] > d) { dd[r] = dd[r - 1]; ii[r] = ii[r - 1]; r--; }
+          dd[r] = d; ii[r] = u;
+        }
+        for (s = 0, r = 0; r < c; r++) s += y[ii[r]];
+        out[i * gy.length + j] = s > K / 2 ? 1 : 0;
+      }
+    }
+    return out;
+  }
   /* classe prevista (0/1) per ciascun k di kVals (dispari) a partire dai vicini ordinati */
   function votePath(idx, y, kVals) {
     var out = new Uint8Array(kVals.length), s = 0, j = 0;
@@ -2339,7 +2381,7 @@ SA.ml = (function () {
     return nodes;
   }
   function treePredict(nodes, x) { var k = 0; while (!nodes[k].leaf) k = x[nodes[k].j] < nodes[k].thr ? nodes[k].l : nodes[k].r; return nodes[k].cls; }
-  return { nearest: nearest, votePath: votePath, scaler: scaler, wilson: wilson, tree: tree, treePredict: treePredict };
+  return { voteGrid: voteGrid, nearest: nearest, votePath: votePath, scaler: scaler, wilson: wilson, tree: tree, treePredict: treePredict };
 })();
 
 /* core/boost.js */
@@ -3197,13 +3239,13 @@ SA.geoMap = (function () {
     var gSel = svg('g', { class: 'geo-sel', 'pointer-events': 'none' }, gAll);
     var selPath = svg('path', { class: 'geo-sel-outline', d: '' }, gSel);
     var hovPath = svg('path', { class: 'geo-hover-outline', d: '' }, gSel);
-    var gLabels = svg('g', { class: 'geo-labels', 'pointer-events': 'none' }, gAll);
+    var labs = [], gLabels = svg('g', { class: 'geo-labels', 'pointer-events': 'none' }, gAll);
     (opts.labels || []).forEach(function (L) {
       var u = ds.units[L.index]; if (!u) return;
       var o = shift[L.index] || [0, 0], g = svg('g', { class: 'geo-label' }, gLabels), x = tx(u.cx + o[0]), y = ty(u.cy + o[1]);
       svg('circle', { cx: x, cy: y, r: 3.2 }, g);
       // i nomi dei comuni sono nomi propri italiani: lang="it" per lettori di schermo e controlli linguistici
-      var tt = svg('text', { x: x + 6, y: y - 5, lang: 'it' }, g); tt.textContent = L.text || u.name;
+      var tt = svg('text', { x: x + 6, y: y - 5, lang: 'it' }, g); tt.textContent = L.text || u.name; labs.push([g.firstChild, tt, x, y]);
     });
     frame.appendChild(s);
     // scala, riquadro Italia, legenda e provenienza sono HTML/SVG sovrapposti: non si deformano con lo zoom
@@ -3258,6 +3300,13 @@ SA.geoMap = (function () {
     function updateScale() {
       var r = s.getBoundingClientRect(), pxPerUnit = r.width ? r.width / view.w : 0.72;
       var mPerPx = 1 / (sx * pxPerUnit), km = niceKm(mPerPx * 120 / 1000);
+      // 2.4 · nomi e punti hanno dimensione costante in pixel: prima su telefono i nomi scendevano sotto i 5 px
+      var px = 1 / pxPerUnit, fs = 11.5 * px;
+      labs.forEach(function (L) {
+        var w = L[1].textContent.length * fs * 0.6, end = L[2] + 6 * px + w > W - 4;
+        L[0].setAttribute('r', (2.6 * px).toFixed(2)); L[1].style.fontSize = fs.toFixed(2) + 'px'; L[1].style.strokeWidth = (3 * px).toFixed(2) + 'px';
+        L[1].setAttribute('text-anchor', end ? 'end' : 'start'); L[1].setAttribute('x', (L[2] + (end ? -5 : 5) * px).toFixed(2)); L[1].setAttribute('y', (L[3] - 4 * px).toFixed(2));
+      });
       scaleBar.style.width = (km * 1000 / mPerPx).toFixed(0) + 'px'; scaleTxt.textContent = km + ' km';
     }
     // ---------- interazione col puntatore ----------
@@ -3796,6 +3845,59 @@ SA.plot = (function () {
   }
   function fmtTick(v) { return String(v).replace('.', ',').replace('-', '−'); }
 
+  /* ---------- 2.4 · misure per schermi stretti ----------
+   * Fino alla 2.3 un grafico da 720 unità veniva rimpicciolito in blocco: su telefono i testi scendevano a 5–6 px.
+   * Se il contenitore è stretto (240–480 px) l'area di disegno prende le misure REALI del contenitore: un'unità = un
+   * pixel, quindi testi, punti e linee conservano la loro dimensione e cambiano solo le scale. La larghezza si legge
+   * una volta (evita ricalcoli di layout a ogni fotogramma) e si azzera al ridimensionamento o con l'ingrandimento. */
+  var WID = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function boxWidth(c) {
+    var w = WID && WID.get(c); if (w) return w;
+    w = c.clientWidth || 0;
+    if (!w) { var vw = window.innerWidth || 0; return vw && vw <= 520 ? vw - 66 : 0; } // contenitore non ancora in pagina
+    if (WID) WID.set(c, w); return w;
+  }
+  function resetWidths() { if (WID) WID = new WeakMap(); }
+  function size(c, W, H) {
+    var w = Math.floor(boxWidth(c)); if (w < 240 || w >= 480 || W <= w * 1.15) return null;
+    return { W: w, H: Math.round(H <= 180 ? H : W / H > 1.3 ? Math.min(0.95 * w, Math.max(200, 0.78 * H)) : H * w / W) };
+  }
+  /* stima della larghezza di un testo senza misurarlo nel DOM */
+  function textW(s, fs, bold) { return String(s).length * fs * (bold ? 0.57 : 0.53); }
+  function wrap(s, max, fs, bold) {
+    s = String(s); if (textW(s, fs, bold) <= max) return [s];
+    var out = [], line = '';
+    s.split(' ').forEach(function (w) { var q = line ? line + ' ' + w : w; if (line && textW(q, fs, bold) > max) { out.push(line); line = w; } else line = q; });
+    out.push(line); return out;
+  }
+  /* 2.4 · grafici fuori dallo schermo: durante una simulazione non si ridisegnano; al rientro si aggiornano subito.
+   * A simulazione ferma (full) si disegna sempre, quindi lo stato finale è completo ovunque. */
+  var SEEN = typeof WeakMap !== 'undefined' ? new WeakMap() : null, IO = null;
+  function live(c, full, fn) {
+    if (!SEEN || !window.IntersectionObserver || !c) { fn(); return; }
+    if (!IO) IO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var s = SEEN.get(e.target); if (!s) return; s.on = e.isIntersecting; if (s.on && s.stale && e.target.isConnected) { s.stale = false; s.fn(); } });
+    }, { rootMargin: '60px' });
+    var s = SEEN.get(c); if (!s) { s = { on: true, stale: false }; SEEN.set(c, s); IO.observe(c); }
+    s.fn = fn;
+    if (full || s.on) { s.stale = false; fn(); } else s.stale = true;
+  }
+  /* 2.4 · celle di una griglia n × n raggruppate per valore: le celle uguali e consecutive in colonna diventano un solo
+   * rettangolo (tracciati molto più corti, stessa figura) */
+  function cellPaths(n, key, x0, yb, cw, ch) {
+    var out = {};
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; ) {
+      var k = key(i, j), a = j; while (j < n && key(i, j) === k) j++;
+      out[k] = (out[k] || '') + 'M' + (x0 + i * cw).toFixed(1) + ',' + (yb - j * ch).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + ((j - a) * ch).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
+    }
+    return out;
+  }
+  /* molti triangoli in un solo tracciato (stessa forma di marker 'tri') */
+  function tris(parent, points, s, fill) {
+    var d = ''; points.forEach(function (p) { d += 'M' + p[0].toFixed(1) + ',' + (p[1] - s * 0.7).toFixed(1) + 'l' + (s * 0.68).toFixed(1) + ',' + (s * 1.2).toFixed(1) + 'h' + (-s * 1.36).toFixed(1) + 'z'; });
+    return svg('path', { d: d, fill: fill }, parent);
+  }
+
   /* Crea un'area di disegno con assi. Restituisce {root, g, x, y, W, H, m, t} */
   /* massimo dell'asse verticale che scivola durante una simulazione in corso (come yMax in Simul2000);
    * a simulazione ferma l'asse è sempre quello esatto */
@@ -3811,6 +3913,10 @@ SA.plot = (function () {
   function frame(container, o) {
     if (o.ySmooth && o.y) o = Object.assign({}, o, { y: [o.y[0], smoothY(container, o.y[1])] });
     var t = SA.theme(), W = o.W || 720, H = o.H || 300, m = o.m || { t: 16, r: 16, b: 42, l: 48 };
+    var cs = size(container, W, H), nx = o.xTicks || 8, xlab = !o.xlabel ? '' : SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.xlabel) : o.xlabel;
+    if (cs) { W = cs.W; H = cs.H; if (!o.m) m = { t: 16, r: 12, b: 42, l: 42 }; nx = Math.min(nx, o.xTicks ? 6 : 5); }
+    var xl2 = xlab ? wrap(xlab, W - 12, 12.5) : [];
+    if (xl2.length > 1) { m = { t: m.t, r: m.r, b: m.b + 15 * (xl2.length - 1), l: m.l }; if (cs) H += 15 * (xl2.length - 1); }
     // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
     // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).
     var old = container.childNodes.length === 1 && container.firstChild.nodeName.toLowerCase() === 'svg' ? container.firstChild : null;
@@ -3818,13 +3924,13 @@ SA.plot = (function () {
      * lingua non cambiano, si conserva l'svg con griglia, tacche e testi e si ridisegnano solo i dati. Durante una
      * simulazione si evita così di ricreare a ogni fotogramma decine di nodi di testo e linee identici. */
     var en = !!(SA.i18n && SA.i18n.isEnglish());
-    var sig = [W, H, m.t, m.r, m.b, m.l, o.x[0], o.x[1], o.y ? o.y[0] : '', o.y ? o.y[1] : '', o.xTicks || 8, o.yTicks,
+    var sig = [W, H, m.t, m.r, m.b, m.l, o.x[0], o.x[1], o.y ? o.y[0] : '', o.y ? o.y[1] : '', nx, o.yTicks,
       o.xlabel || '', o.ylabel || '', o.label || '', en].join('|');
     if (old && old._sig === sig && old._theme === t && SA.plot.reuseAxes !== false) {
       if (old.querySelector('[data-flow]')) flowKeys(old, old); // le posizioni di partenza si leggono prima di svuotare
       for (var c = old.lastChild; c; ) { var prev = c.previousSibling; if (!c._axis) old.removeChild(c); c = prev; }
       old._histIdx = 0;
-      var gx = svg('g', null, old);
+      var gx = svg('g', null, old); gx._fr = { W: W, l: m.l, r: m.r };
       return { root: old, g: gx, x: scale(o.x[0], o.x[1], m.l, W - m.r), y: o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null, W: W, H: H, m: m, t: t };
     }
     if (!old) container.innerHTML = '';
@@ -3844,22 +3950,25 @@ SA.plot = (function () {
       tx.textContent = fmtTick(v);
     });
     svg('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: t.rule_2 }, ax);
-    ticks(o.x[0], o.x[1], o.xTicks || 8).forEach(function (v) {
+    ticks(o.x[0], o.x[1], nx).forEach(function (v) {
       svg('line', { x1: x(v), x2: x(v), y1: H - m.b, y2: H - m.b + 5, stroke: t.rule_2 }, ax);
-      var tx = svg('text', { x: x(v), y: H - m.b + 19, 'text-anchor': 'middle', fill: t.ink_3, stroke: 'none' }, ax);
-      tx.textContent = fmtTick(v);
+      var lb = fmtTick(v), hw = lb.length * 8.4 / 2 + 1; // l'ultima etichetta non esce dal riquadro
+      var tx = svg('text', { x: Math.max(hw, Math.min(W - hw, x(v))), y: H - m.b + 19, 'text-anchor': 'middle', fill: t.ink_3, stroke: 'none' }, ax);
+      tx.textContent = lb;
     });
     if (o.xlabel) {
-      var xl = svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', fill: t.ink_2,
-        'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, root);
-      xl.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.xlabel) : o.xlabel;
+      xl2.forEach(function (ln, k) {
+        var xl = svg('text', { x: xl2.length > 1 ? W / 2 : (m.l + W - m.r) / 2, y: H - 6 - 15 * (xl2.length - 1 - k), 'text-anchor': 'middle', fill: t.ink_2,
+          'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, root);
+        xl.textContent = ln;
+      });
     }
     if (o.ylabel) {
       var yl = svg('text', { x: m.l + 6, y: Math.max(10, m.t - 4), fill: t.ink_3, 'font-size': 11 }, root);
       yl.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.ylabel) : o.ylabel;
     }
     for (var ch = root.firstChild; ch; ch = ch.nextSibling) ch._axis = true; // assi ed etichette: strato fisso
-    var g = svg('g', null, root);
+    var g = svg('g', null, root); g._fr = { W: W, l: m.l, r: m.r };
     return { root: root, g: g, x: x, y: y, W: W, H: H, m: m, t: t };
   }
 
@@ -4004,10 +4113,23 @@ SA.plot = (function () {
   }
   function text(parent, x, y, txt, attrs) {
     var a = { x: x, y: y }; for (var k in attrs) a[k] = attrs[k];
-    var e = svg('text', a, parent); e.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : txt; return e;
+    var s = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : String(txt), fr = parent && parent._fr, lines = [s];
+    if (fr) { // dentro un'area di disegno: alone di contrasto, a capo se troppo lungo, mai fuori dal riquadro
+      var fs = +a['font-size'] || 13, bold = +a['font-weight'] >= 600, an = a['text-anchor'] || 'start';
+      if (a.stroke == null) { a.stroke = SA.theme().card; a['stroke-width'] = 3; a['stroke-linejoin'] = 'round'; a['paint-order'] = 'stroke'; }
+      lines = wrap(s, fr.W - fr.l - 10, fs, bold);
+      var w = Math.max.apply(null, lines.map(function (q) { return textW(q, fs, bold); }));
+      var left = an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, dx = left + w > fr.W - 3 ? fr.W - 3 - left - w : 0;
+      if (left + dx < 3) dx = 3 - left;
+      a.x = x + dx;
+    }
+    var e = svg('text', a, parent);
+    if (lines.length < 2) e.textContent = s;
+    else lines.forEach(function (q, i) { var ts = svg('tspan', { x: a.x, dy: i ? '1.2em' : 0 }, e); ts.textContent = q + (i < lines.length - 1 ? ' ' : ''); });
+    return e;
   }
 
-  return { animating: function () { return LIVE.length + KLIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
+  return { size: size, resetWidths: resetWidths, wrap: wrap, textW: textW, live: live, cellPaths: cellPaths, tris: tris, animating: function () { return LIVE.length + KLIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
 })();
 
 /* core/animation.js */
@@ -4067,6 +4189,7 @@ SA.flow = (function () {
   var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   /* canvas che riempie la larghezza del contenitore con proporzioni W:H */
   function canvas(container, W, H, label) {
+    var cs = SA.plot && SA.plot.size ? SA.plot.size(container, W, H) : null; if (cs) { W = cs.W; H = cs.H; } // 2.4 · telefoni
     var cv = document.createElement('canvas');
     cv.setAttribute('role', 'img'); if (label) cv.setAttribute('aria-label', label);
     cv.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:' + W + ' / ' + H + ';touch-action:pan-y';
@@ -4091,7 +4214,7 @@ SA.flow = (function () {
     opt = opt || {}; var th = SA.theme(), L = opt.L || 52, R = 12, T = 10, B = opt.B || 34, pw = w - L - R, ph = h - T - B;
     var X = function (x) { return L + (x - xr[0]) / (xr[1] - xr[0]) * pw; }, Y = function (y) { return T + (1 - (y - yr[0]) / (yr[1] - yr[0])) * ph; };
     ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.lineWidth = 1; ctx.strokeStyle = th.rule; ctx.fillStyle = th.ink_3;
-    var sx = niceStep(xr[1] - xr[0], opt.nx || 7), sy = niceStep(yr[1] - yr[0], opt.ny || 6), dx = decs(sx), dy = decs(sy), v;
+    var sx = niceStep(xr[1] - xr[0], w < 480 ? Math.min(5, opt.nx || 5) : opt.nx || 7), sy = niceStep(yr[1] - yr[0], opt.ny || 6), dx = decs(sx), dy = decs(sy), v;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (v = Math.ceil(xr[0] / sx - 1e-9) * sx; v <= xr[1] + 1e-9; v += sx) { var px = Math.round(X(v)) + 0.5; ctx.beginPath(); ctx.moveTo(px, T); ctx.lineTo(px, T + ph); ctx.stroke(); ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, dx), px, T + ph + 5); }
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -4164,8 +4287,9 @@ SA.plot3d = (function () {
   /* o = { xs, ys, z(i, j), zmax, discrete, section: j (indice ys) | null,
    *       labels: {x, y, z}, view: {az, el} (oggetto condiviso, viene aggiornato), label } */
   function draw(container, o) {
-    var P = SA.plot, t = SA.theme(), W = 720, H = 400, nx = o.xs.length, ny = o.ys.length;
+    var P = SA.plot, t = SA.theme(), W = 720, H = 400, K3 = 205, nx = o.xs.length, ny = o.ys.length;
     var view = o.view || (o.view = { az: -0.75, el: 0.5 });
+    var cs = P.size(container, W, H); if (cs) { W = cs.W; H = Math.round(0.86 * W); K3 = 0.33 * W; }
     container.innerHTML = '';
     var root = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': (o.label || 'Superficie') + '. Trascina o usa le frecce per ruotare.',
       'font-family': t.sans, 'font-size': 12, xmlns: 'http://www.w3.org/2000/svg', style: 'cursor:grab;touch-action:none' }, container);
@@ -4175,7 +4299,7 @@ SA.plot3d = (function () {
       var u = 2 * (x - x0) / (x1 - x0) - 1, v = 2 * (y - y0) / (y1 - y0) - 1, w = 1.25 * Math.min(z, o.zmax) / o.zmax;
       var ca = Math.cos(view.az), sa = Math.sin(view.az), ce = Math.cos(view.el), se = Math.sin(view.el);
       var u2 = u * ca - v * sa, v2 = u * sa + v * ca;
-      return [W / 2 + 205 * u2, H * 0.6 - 205 * (w * ce + v2 * se) * 0.78, v2 * ce - w * se];
+      return [W / 2 + K3 * u2, H * 0.6 - K3 * (w * ce + v2 * se) * 0.78, v2 * ce - w * se];
     }
     function render() {
       g.innerHTML = '';
@@ -4229,7 +4353,7 @@ SA.plot3d = (function () {
         lt.textContent = o.sectionLabel || 'valore attuale';
       }
       // etichette degli assi
-      function lab(p, txt, anchor, col) { var e = P.svg('text', { x: p[0], y: p[1], 'text-anchor': anchor || 'middle', fill: col || t.ink_3, 'font-size': 11.5 }, g); e.textContent = txt; }
+      function lab(p, txt, anchor, col) { var w = P.textW(txt, 11.5), x = anchor === 'start' ? Math.min(p[0], W - 2 - w) : anchor === 'end' ? Math.max(p[0], w + 2) : p[0]; var e = P.svg('text', { x: x, y: p[1], 'text-anchor': anchor || 'middle', fill: col || t.ink_3, 'font-size': 11.5 }, g); e.textContent = txt; }
       var px0 = proj(x0, y0, 0), px1 = proj(x1, y0, 0), py1 = proj(x1, y1, 0);
       lab([px0[0], px0[1] + 16], fmt(x0)); lab([px1[0], px1[1] + 16], fmt(x1));
       lab([(px0[0] + px1[0]) / 2, (px0[1] + px1[1]) / 2 + 30], o.labels.x, 'middle', t.ink_2);
@@ -4598,8 +4722,8 @@ SA.content = {
     tabella: 'Media 0 e varianza 1 della media standardizzata sono esatte per ogni n; la coda P(|z| > 1,96) = 0,05 vale solo al limite. La distanza osservata include l’errore Monte Carlo (circa 1/√B), per questo con dati discreti può superare di poco il limite di Berry–Esseen.',
     esempio: '<p><strong>Esempio svolto.</strong> Dati Esponenziale(1): γ = 2. Con n = 10 l’asimmetria della media è 2/√10 ≈ 0,63, ancora ben visibile; con n = 100 scende a 0,2. Per avere asimmetria 0,1 servono n = 400 osservazioni.</p>',
     errori: ['Credere che dopo una serie di valori alti “debbano” arrivare valori bassi (fallacia del giocatore)', 'Applicare il TCL ai singoli dati invece che alla media', 'Confondere n (numerosità del campione) con B (numero di campioni simulati)', 'Usare la normale per la media di dati con varianza infinita'],
-    avanzato: '<h3>Legge forte e legge del logaritmo iterato</h3><p>Le traiettorie convergono quasi certamente (Kolmogorov), e la legge del logaritmo iterato descrive l’ampiezza esatta delle oscillazioni: lim sup (x̄ₙ − μ)/(σ√(2 log log n / n)) = 1. Le traiettorie escono dalla banda ±1,96σ/√n infinite volte, ma sempre più raramente in proporzione.</p><h3>Teorema di Lindeberg–Feller</h3><p>Per somme di variabili indipendenti non identicamente distribuite la normalità limite vale se nessun termine domina (condizione di Lindeberg). È il fondamento della normalità asintotica degli stimatori in regressione.</p><h3>Metodo delta</h3><p>Se √n(x̄ₙ − μ) → N(0, σ²) e g è derivabile con g′(μ) ≠ 0, allora √n(g(x̄ₙ) − g(μ)) → N(0, g′(μ)²σ²). Così si ottengono, per esempio, gli errori standard di log x̄ o di 1/x̄.</p>',
-    esercizi: [['Con dati Bernoulli(0,35) e n = 30, la probabilità che x̄ superi 0,5 è piccola? Usa il TCL.', 'σ/√n = √(0,2275/30) ≈ 0,087; z = (0,5 − 0,35)/0,087 ≈ 1,72 ⇒ circa 0,043 (con correzione di continuità ≈ 0,06).'], ['Perché per la Cauchy la media di n osservazioni ha la stessa legge di una sola?', 'Funzione caratteristica e<sup>−|t|</sup>: φ(t/n)ⁿ = e<sup>−|t|</sup>. La Cauchy è stabile con indice 1.'], ['Calcola il limite di Berry–Esseen per l’Uniforme con n = 10.', '0,4748 · 1,299/√10 ≈ 0,195: una garanzia molto prudente rispetto alla distanza effettiva, molto più piccola.']],
+    avanzato: '<h3>Legge forte e legge del logaritmo iterato</h3><p>Le traiettorie convergono quasi certamente (Kolmogorov), e la legge del logaritmo iterato descrive l’ampiezza esatta delle oscillazioni: lim sup (x̄ₙ − μ)/(σ√(2 log log n / n)) = 1. Con probabilità 1 ogni traiettoria esce dalla banda ±1,96σ/√n infinite volte: per ogni n grande la probabilità di trovarla fuori resta circa 0,05 e non diminuisce. La banda vale per un n fissato, non per tutti gli n insieme; a ridursi è l’ampiezza delle oscillazioni.</p><h3>Teorema di Lindeberg–Feller</h3><p>Per somme di variabili indipendenti non identicamente distribuite la normalità limite vale se nessun termine domina (condizione di Lindeberg). È il fondamento della normalità asintotica degli stimatori in regressione.</p><h3>Metodo delta</h3><p>Se √n(x̄ₙ − μ) → N(0, σ²) e g è derivabile con g′(μ) ≠ 0, allora √n(g(x̄ₙ) − g(μ)) → N(0, g′(μ)²σ²). Così si ottengono, per esempio, gli errori standard di log x̄ o di 1/x̄.</p>',
+    esercizi: [['Con dati Bernoulli(0,35) e n = 30, la probabilità che x̄ superi 0,5 è piccola? Usa il TCL.', 'σ/√n = √(0,2275/30) ≈ 0,087; z = (0,5 − 0,35)/0,087 ≈ 1,72 ⇒ circa 0,043. Con la correzione di continuità, P(x̄ &gt; 0,5) = P(S ≥ 16) ≈ 1 − Φ((15,5/30 − 0,35)/0,087) ≈ 0,028, vicino al valore binomiale esatto 0,030.'], ['Perché per la Cauchy la media di n osservazioni ha la stessa legge di una sola?', 'Funzione caratteristica e<sup>−|t|</sup>: φ(t/n)ⁿ = e<sup>−|t|</sup>. La Cauchy è stabile con indice 1.'], ['Calcola il limite di Berry–Esseen per l’Uniforme con n = 10.', '0,4748 · 1,299/√10 ≈ 0,195: una garanzia molto prudente rispetto alla distanza effettiva, molto più piccola.']],
     riferimenti: ['Billingsley P. (1995). Probability and Measure, 3ª ed. Wiley, §§ 6, 27.', 'Shevtsova I. (2011). On the absolute constants in the Berry–Esseen type inequalities. arXiv:1111.6554.', 'Wasserman L. (2004). All of Statistics. Springer, cap. 5.']
   },
   adattamento: {
@@ -4638,7 +4762,7 @@ SA.content = {
     tabella: 'Nominale è il livello dichiarato; Esatta è la vera probabilità di copertura del metodo con questi parametri (per Bernoulli e Poisson calcolata sommando su tutti i valori possibili della statistica sufficiente); Simulazione è la frequenza osservata, con il suo margine Monte Carlo.',
     esempio: '<p><strong>Esempio svolto.</strong> Wald per una proporzione con p = 0,1 e n = 20: P(p̂ = 0) = 0,9²⁰ ≈ 0,12, e in quel caso l’intervallo è il solo punto 0, che non copre mai. Già questo sottrae il 12% di copertura: la copertura esatta è 87,6%, non 95%.</p>',
     errori: ['Dire “θ sta nell’intervallo con probabilità 95%” dopo averlo calcolato', 'Usare Wald per proporzioni con np(1 − p) piccolo', 'Pensare che un intervallo esatto abbia copertura esattamente nominale con dati discreti', 'Confrontare metodi solo per la copertura, ignorando l’ampiezza'],
-    avanzato: '<h3>Clopper–Pearson</h3><p>Per la binomiale, l’analogo di Garwood inverte due test unilaterali esatti: [B(α/2; s, n − s + 1), B(1 − α/2; s + 1, n − s)] con B quantili Beta. Copertura ≥ nominale per ogni p, spesso molto conservativa: Agresti e Coull raccomandano Wilson o il loro intervallo “aggiustato” (aggiungere 2 successi e 2 insuccessi).</p><h3>Intervalli bootstrap</h3><p>Quando non c’è un pivot noto si ricampiona: percentile, BCa, bootstrap-t. Hanno copertura asintoticamente corretta, con errori di ordine 1/√n (percentile) o 1/n (BCa, bootstrap-t).</p><h3>Interpretazione bayesiana</h3><p>Un intervallo di credibilità soddisfa P(θ ∈ C | dati) = 0,95: è l’affermazione che spesso si vorrebbe fare, ma richiede una distribuzione a priori. Per molte situazioni regolari i due approcci danno intervalli numericamente simili.</p>',
+    avanzato: '<h3>Clopper–Pearson</h3><p>Per la binomiale, l’analogo di Garwood inverte due test unilaterali esatti: [B(α/2; s, n − s + 1), B(1 − α/2; s + 1, n − s)] con B quantili Beta. Copertura ≥ nominale per ogni p, spesso molto conservativa: Agresti e Coull raccomandano Wilson o il loro intervallo “aggiustato” (aggiungere 2 successi e 2 insuccessi).</p><h3>Intervalli bootstrap</h3><p>Quando non c’è un pivot noto si ricampiona: percentile, BCa, bootstrap-t. Hanno copertura asintoticamente corretta. In condizioni regolari l’errore di copertura degli intervalli unilaterali è di ordine 1/√n (percentile) o 1/n (BCa, bootstrap-t); per quelli bilaterali è di ordine 1/n in tutti e tre i casi (Hall, 1992).</p><h3>Interpretazione bayesiana</h3><p>Un intervallo di credibilità soddisfa P(θ ∈ C | dati) = 0,95: è l’affermazione che spesso si vorrebbe fare, ma richiede una distribuzione a priori. Per molte situazioni regolari i due approcci danno intervalli numericamente simili.</p>',
     esercizi: [['Calcola l’intervallo Z al 95% con x̄ = 10,4, σ = 2, n = 25.', '10,4 ± 1,96 · 2/5 = [9,616; 11,184].'], ['Con S = 0 eventi in n = 10 osservazioni Poisson, quanto vale l’estremo superiore di Garwood al 95%?', 'χ²₂;₀.₉₇₅/(2·10) = 7,378/20 ≈ 0,369.'], ['Perché l’intervallo t è in media più largo dello Z?', 't<sub>n−1</sub> &gt; z e la stima s introduce variabilità aggiuntiva; per n → ∞ la differenza svanisce.']],
     riferimenti: ['Brown L. D., Cai T. T., DasGupta A. (2001). Interval estimation for a binomial proportion. Statistical Science 16, 101–133.', 'Agresti A., Coull B. A. (1998). Approximate is better than “exact”. The American Statistician 52, 119–126.', 'Garwood F. (1936). Fiducial limits for the Poisson distribution. Biometrika 28, 437–442.']
   },
@@ -5516,127 +5640,127 @@ SA.pedagogy = {
  var notes={
  "distribuzioni": [
   "<h3>Domanda statistica e ipotesi</h3><p>La funzione di ripartizione F(x)=P(X≤x) esiste per qualsiasi legge; una densità rispetto a Lebesgue, invece, esiste solo nelle componenti assolutamente continue. Per una legge discreta si sommano le masse: la densità disegnata, quando presente, non è da interpretare come probabilità puntuale.</p><h3>Lettura dell’esperimento</h3><p>Fissa una probabilità di intervallo e aumenta n: confronta la frequenza empirica con l’integrale teorico; poi passa a una distribuzione senza momenti.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per a&lt;b, l’additività degli eventi dà P(a&lt;X≤b)=F(b)−F(a). Se X è continua con densità f, questa differenza vale l’integrale di f fra a e b. Per n osservazioni iid, la ripartizione empirica F_n(x)=n⁻¹∑1{X_i≤x} ha E[F_n(x)]=F(x) e Var[F_n(x)]=F(x){1−F(x)}/n; la banda DKW controlla il supremo su x, non una singola ordinata.</p><h3>Quando il risultato non vale</h3><p>Le leggi Cauchy non possiedono media e varianza; non usare grafici di media campionaria come evidenza della LGN. Per i campioni discreti, la differenza fra F(a) e F(a−) distingue intervalli che includono il bordo.</p><h3>Verifica empirica mirata</h3><p>Fissa una probabilità di intervallo e aumenta n: confronta la frequenza empirica con l’integrale teorico; poi passa a una distribuzione senza momenti.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per a&lt;b, l’additività degli eventi dà P(a&lt;X≤b)=F(b)−F(a). Se X è continua con densità f, questa differenza vale l’integrale di f fra a e b. Per n osservazioni iid, la ripartizione empirica F_n(x)=n⁻¹∑1{X_i≤x} ha E[F_n(x)]=F(x) e Var[F_n(x)]=F(x){1−F(x)}/n; la banda DKW controlla il supremo su x, non una singola ordinata.</p><h3>Quando il risultato non vale</h3><p>Le leggi Cauchy non possiedono media e varianza; non usare grafici di media campionaria come evidenza della LGN. Per i campioni discreti, la differenza fra F(a) e F(a−) distingue intervalli che includono il bordo.</p>"
  ],
  "bivariata": [
   "<h3>Domanda statistica e ipotesi</h3><p>La correlazione di Pearson è definita quando le varianze sono finite e positive. Correlazione nulla non equivale a indipendenza in generale; la distribuzione condizionata richiede una definizione coerente quando l’evento X=x ha probabilità zero.</p><h3>Lettura dell’esperimento</h3><p>Confronta un generatore normale e uno curvilineo mantenendo la correlazione vicina a zero; osserva le marginali e la distribuzione condizionata.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per una normale bivariata (X,Y) con medie μ_X,μ_Y, deviazioni σ_X,σ_Y e correlazione ρ, Y|X=x è normale con media μ_Y+ρ(σ_Y/σ_X)(x−μ_X) e varianza σ_Y²(1−ρ²). L’identità discende dalla decomposizione Y=μ_Y+ρσ_Y(X−μ_X)/σ_X+σ_Y√(1−ρ²)Z con Z normale indipendente. La formula non si estende a distribuzioni arbitrarie.</p><h3>Quando il risultato non vale</h3><p>Nel caso Y=X² con X simmetrica centrata, Cov(X,Y)=E(X³)=0 ma Y è determinato da X. Una fascia condizionante di ampiezza positiva stima Y|X in un intorno, non esattamente Y|X=x.</p><h3>Verifica empirica mirata</h3><p>Confronta un generatore normale e uno curvilineo mantenendo la correlazione vicina a zero; osserva le marginali e la distribuzione condizionata.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per una normale bivariata (X,Y) con medie μ_X,μ_Y, deviazioni σ_X,σ_Y e correlazione ρ, Y|X=x è normale con media μ_Y+ρ(σ_Y/σ_X)(x−μ_X) e varianza σ_Y²(1−ρ²). L’identità discende dalla decomposizione Y=μ_Y+ρσ_Y(X−μ_X)/σ_X+σ_Y√(1−ρ²)Z con Z normale indipendente. La formula non si estende a distribuzioni arbitrarie.</p><h3>Quando il risultato non vale</h3><p>Nel caso Y=X² con X simmetrica centrata, Cov(X,Y)=E(X³)=0 ma Y è determinato da X. Una fascia condizionante di ampiezza positiva stima Y|X in un intorno, non esattamente Y|X=x.</p>"
  ],
  "simulazione": [
   "<h3>Domanda statistica e ipotesi</h3><p>L’inversione della ripartizione richiede di utilizzare la funzione quantile generalizzata per distribuzioni con salti: F⁻¹(u)=inf{x:F(x)≥u}. I metodi Monte Carlo richiedono di chiarire campione, variabile integrata e condizioni di integrabilità.</p><h3>Lettura dell’esperimento</h3><p>Genera lo stesso integrale con due stimatori diversi e confronta su molte repliche bias e varianza, non una sola realizzazione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Se U~U(0,1), P(F⁻¹(U)≤x)=P(U≤F(x))=F(x). Per Z_i iid con varianza τ² finita, la media Monte Carlo ha varianza τ²/M e errore standard τ/√M. Per un Rao–Blackwell Z*=E(Z|V), la varianza totale dà Var(Z)=E Var(Z|V)+Var(Z*), quindi Var(Z*)≤Var(Z) a parità di valore atteso.</p><h3>Quando il risultato non vale</h3><p>L’uso di tecniche per ridurre la varianza non rende sempre qualsiasi metodo migliore: se Z ha varianza infinita, l’errore standard classico non è disponibile; i confronti richiedono uno stesso estimando.</p><h3>Verifica empirica mirata</h3><p>Genera lo stesso integrale con due stimatori diversi e confronta su molte repliche bias e varianza, non una sola realizzazione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Se U~U(0,1), P(F⁻¹(U)≤x)=P(U≤F(x))=F(x). Per Z_i iid con varianza τ² finita, la media Monte Carlo ha varianza τ²/M e errore standard τ/√M. Per un Rao–Blackwell Z*=E(Z|V), la varianza totale dà Var(Z)=E Var(Z|V)+Var(Z*), quindi Var(Z*)≤Var(Z) a parità di valore atteso.</p><h3>Quando il risultato non vale</h3><p>L’uso di tecniche per ridurre la varianza non rende sempre qualsiasi metodo migliore: se Z ha varianza infinita, l’errore standard classico non è disponibile; i confronti richiedono uno stesso estimando.</p>"
  ],
  "lgn-tcl": [
   "<h3>Domanda statistica e ipotesi</h3><p>Distinguere convergenza quasi certa/in probabilità della media e convergenza in distribuzione della media normalizzata. Il TCL classico iid richiede media μ e varianza σ² finite con σ&gt;0.</p><h3>Lettura dell’esperimento</h3><p>Metti a confronto normale, asimmetrica e Cauchy, separando traiettoria delle medie e istogramma delle medie standardizzate.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Posto S_n=∑(X_i−μ), l’indipendenza dà Var(S_n)=nσ², perciò Var(√n(X̄_n−μ)/σ)=1. Il TCL di Lindeberg–Lévy conclude la convergenza in distribuzione a N(0,1); non garantisce che la media sia normale per n finito. La LGN deriva, sotto iid integrabili, da condizioni diverse e converge a μ senza specificare necessariamente la velocità.</p><h3>Quando il risultato non vale</h3><p>Per la Cauchy iid la media conserva la stessa legge di partenza e non converge in probabilità a un valore finito. Per distribuzioni asimmetriche con varianza finita la convergenza alla normale può essere lenta.</p><h3>Verifica empirica mirata</h3><p>Metti a confronto normale, asimmetrica e Cauchy, separando traiettoria delle medie e istogramma delle medie standardizzate.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Posto S_n=∑(X_i−μ), l’indipendenza dà Var(S_n)=nσ², perciò Var(√n(X̄_n−μ)/σ)=1. Il TCL di Lindeberg–Lévy conclude la convergenza in distribuzione a N(0,1); non garantisce che la media sia normale per n finito. La LGN deriva, sotto iid integrabili, da condizioni diverse e converge a μ senza specificare necessariamente la velocità.</p><h3>Quando il risultato non vale</h3><p>Per la Cauchy iid la media conserva la stessa legge di partenza e non converge in probabilità a un valore finito. Per distribuzioni asimmetriche con varianza finita la convergenza alla normale può essere lenta.</p>"
  ],
  "adattamento": [
   "<h3>Domanda statistica e ipotesi</h3><p>Il test confronta una famiglia di probabilità teoriche con frequenze osservate; scelta delle classi, stima di parametri e campioni piccoli determinano la calibrazione della distribuzione nulla.</p><h3>Lettura dell’esperimento</h3><p>Genera dati dal modello nullo e confronta livello empirico prima e dopo stima dei parametri e accorpamento delle classi.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per k categorie e probabilità π_j note, X²=∑(O_j−nπ_j)²/(nπ_j), con somma dei residui zero; sotto H0 e condizioni regolari converge a χ²_(k−1). Se q parametri vengono stimati con una procedura compatibile con l’assetto multinomiale, i gradi di libertà possono scendere a k−1−q; non vale automaticamente per qualunque stimatore o raggruppamento. Un bootstrap parametrico deve rifare la stima in ogni campione simulato.</p><h3>Quando il risultato non vale</h3><p>Le frequenze attese molto basse invalidano l’approssimazione chi-quadrato; non considerare il mancato rifiuto una conferma del modello. Adattare le classi dopo aver visto i dati può alterare il livello.</p><h3>Verifica empirica mirata</h3><p>Genera dati dal modello nullo e confronta livello empirico prima e dopo stima dei parametri e accorpamento delle classi.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per k categorie e probabilità π_j note, X²=∑(O_j−nπ_j)²/(nπ_j), con somma dei residui zero; sotto H0 e condizioni regolari converge a χ²_(k−1). Se q parametri vengono stimati con una procedura compatibile con l’assetto multinomiale, i gradi di libertà possono scendere a k−1−q; non vale automaticamente per qualunque stimatore o raggruppamento. Un bootstrap parametrico deve rifare la stima in ogni campione simulato.</p><h3>Quando il risultato non vale</h3><p>Le frequenze attese molto basse invalidano l’approssimazione chi-quadrato; non considerare il mancato rifiuto una conferma del modello. Adattare le classi dopo aver visto i dati può alterare il livello.</p>"
  ],
  "stimatori": [
   "<h3>Domanda statistica e ipotesi</h3><p>Uno stimatore può essere non distorto ma non robusto, o avere bias piccolo ma MSE superiore. I momenti della distribuzione devono esistere prima di confrontare varianze e MSE teorici.</p><h3>Lettura dell’esperimento</h3><p>Confronta mediana e media sotto normale, Laplace e Cauchy usando MSE solo quando è definito; osserva la distribuzione delle stime.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per T, MSE(T)=E(T−θ)²=Var(T)+Bias(T)² quando i secondi momenti esistono. Per la normale con scala σ, Var(X̄)=σ²/n e Var(mediana)≈πσ²/(2n) asintoticamente; sotto Laplace(θ,b) la mediana è MLE di posizione e la sua varianza asintotica è b²/n contro 2b²/n per la media. Questi confronti valgono nel rispettivo modello.</p><h3>Quando il risultato non vale</h3><p>Per Cauchy la media campionaria mantiene la legge Cauchy: scrivere la sua varianza come infinito è una scorciatoia, non una varianza ordinaria. L’MLE di Cauchy può avere massimi locali e richiede attenzione all’inizializzazione.</p><h3>Verifica empirica mirata</h3><p>Confronta mediana e media sotto normale, Laplace e Cauchy usando MSE solo quando è definito; osserva la distribuzione delle stime.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per T, MSE(T)=E(T−θ)²=Var(T)+Bias(T)² quando i secondi momenti esistono. Per la normale con scala σ, Var(X̄)=σ²/n e Var(mediana)≈πσ²/(2n) asintoticamente; sotto Laplace(θ,b) la mediana è MLE di posizione e la sua varianza asintotica è b²/n contro 2b²/n per la media. Questi confronti valgono nel rispettivo modello.</p><h3>Quando il risultato non vale</h3><p>Per Cauchy la media campionaria mantiene la legge Cauchy: scrivere la sua varianza come infinito è una scorciatoia, non una varianza ordinaria. L’MLE di Cauchy può avere massimi locali e richiede attenzione all’inizializzazione.</p>"
  ],
  "fisher": [
   "<h3>Domanda statistica e ipotesi</h3><p>L’informazione è un oggetto del modello: dipende dal parametro, dall’esperimento e dalla parametrizzazione. Le identità dello score e il limite di Cramér–Rao necessitano ipotesi di regolarità esplicite.</p><h3>Lettura dell’esperimento</h3><p>Scegli più modelli, confronta informazione attesa e osservata e verifica come cambia la dispersione della stima con n.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Se f_θ è derivabile con supporto fisso e si può scambiare derivata e integrale, Eθ U(θ)=∫∂θ f_θ(x)dx=0. Derivando ancora si ottiene 0=Eθ[∂θ² log f]+Eθ[U²], cioè I=Var(U)=−E ℓʺ per un’osservazione. Per n iid I_n=nI_1; uno stimatore non distorto differenziabile soddisfa Var(T)≥{gʹ(θ)}²/I_n sotto le altre condizioni del teorema.</p><h3>Quando il risultato non vale</h3><p>La famiglia uniforme su (0,θ) ha supporto dipendente dal parametro e non ammette le manipolazioni standard di Bartlett. Per campioni piccoli, MLE e Wald possono divergere dalle proprietà asintotiche.</p><h3>Verifica empirica mirata</h3><p>Scegli più modelli, confronta informazione attesa e osservata e verifica come cambia la dispersione della stima con n.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Se f_θ è derivabile con supporto fisso e si può scambiare derivata e integrale, Eθ U(θ)=∫∂θ f_θ(x)dx=0. Derivando ancora si ottiene 0=Eθ[∂θ² log f]+Eθ[U²], cioè I=Var(U)=−E ℓʺ per un’osservazione. Per n iid I_n=nI_1; uno stimatore non distorto differenziabile soddisfa Var(T)≥{gʹ(θ)}²/I_n sotto le altre condizioni del teorema.</p><h3>Quando il risultato non vale</h3><p>La famiglia uniforme su (0,θ) ha supporto dipendente dal parametro e non ammette le manipolazioni standard di Bartlett. Per campioni piccoli, MLE e Wald possono divergere dalle proprietà asintotiche.</p>"
  ],
  "intervalli": [
   "<h3>Domanda statistica e ipotesi</h3><p>Il livello nominale riguarda una procedura aleatoria prima di osservare il campione. Occorre distinguere copertura reale, copertura asintotica e ampiezza; un intervallo più stretto non è necessariamente meglio calibrato.</p><h3>Lettura dell’esperimento</h3><p>Fissa n=20, p=0,1 e confronta copertura esatta di Wald, Wilson e un intervallo esatto; poi aumenta n.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per X_i iid N(μ,σ²) con σ ignota, (X̄−μ)/(S/√n)~t_(n−1); invertendo l’evento centrale si ottiene l’intervallo t con copertura esatta 1−α. Per Bernoulli, la copertura di un intervallo C(X) è ∑_{k=0}^n 1{p∈C(k)} Bin(n,k;p). Questo consente di mostrare che Wilson e Wald possono sottocoprire, mentre l’inversione esatta di Clopper–Pearson è tipicamente conservativa.</p><h3>Quando il risultato non vale</h3><p>La copertura realizzata di 100 repliche non è un’uguaglianza al 95%. Intervalli bootstrap, percentile e BCa richiedono condizioni di regolarità: non promettere accuratezza di secondo ordine per ogni statistica o a n arbitrario.</p><h3>Verifica empirica mirata</h3><p>Fissa n=20, p=0,1 e confronta copertura esatta di Wald, Wilson e un intervallo esatto; poi aumenta n.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per X_i iid N(μ,σ²) con σ ignota, (X̄−μ)/(S/√n)~t_(n−1); invertendo l’evento centrale si ottiene l’intervallo t con copertura esatta 1−α. Per Bernoulli, la copertura di un intervallo C(X) è ∑_{k=0}^n 1{p∈C(k)} Bin(n,k;p). Questo consente di mostrare che Wilson e Wald possono sottocoprire, mentre l’inversione esatta di Clopper–Pearson è tipicamente conservativa.</p><h3>Quando il risultato non vale</h3><p>La copertura realizzata di 100 repliche non è un’uguaglianza al 95%. Intervalli bootstrap, percentile e BCa richiedono condizioni di regolarità: non promettere accuratezza di secondo ordine per ogni statistica o a n arbitrario.</p>"
  ],
  "test": [
   "<h3>Domanda statistica e ipotesi</h3><p>Un test di livello α controlla l’errore di primo tipo sotto la specifica ipotesi nulla. Il p-value non è P(H0|dati); la potenza è una funzione del parametro sotto alternative considerate.</p><h3>Lettura dell’esperimento</h3><p>Confronta potenze empiriche e teoriche cambiando livello, n, effetto e unilateralità; misura separatamente gli errori sotto H0.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per test Z bilaterale con Z~N(δ√n,1) sotto l’alternativa, la potenza è P(Z&gt;z_(1−α/2))+P(Z&lt;−z_(1−α/2)), valutata nella normale spostata. L’approssimazione Φ(δ√n−z_(1−α/2)) trascura la coda inferiore, talvolta piccola ma non identicamente nulla. Con H0 continua e statistica calibrata, il p-value può essere uniforme; con statistiche discrete è spesso superuniforme.</p><h3>Quando il risultato non vale</h3><p>La non significatività non prova equivalenza. La potenza post hoc calcolata sullo stesso effetto stimato è essenzialmente una riscrittura del risultato osservato.</p><h3>Verifica empirica mirata</h3><p>Confronta potenze empiriche e teoriche cambiando livello, n, effetto e unilateralità; misura separatamente gli errori sotto H0.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per test Z bilaterale con Z~N(δ√n,1) sotto l’alternativa, la potenza è P(Z&gt;z_(1−α/2))+P(Z&lt;−z_(1−α/2)), valutata nella normale spostata. L’approssimazione Φ(δ√n−z_(1−α/2)) trascura la coda inferiore, talvolta piccola ma non identicamente nulla. Con H0 continua e statistica calibrata, il p-value può essere uniforme; con statistiche discrete è spesso superuniforme.</p><h3>Quando il risultato non vale</h3><p>La non significatività non prova equivalenza. La potenza post hoc calcolata sullo stesso effetto stimato è essenzialmente una riscrittura del risultato osservato.</p>"
  ],
  "regressione": [
   "<h3>Domanda statistica e ipotesi</h3><p>Nel modello lineare con disegno fisso e rango pieno, la media condizionata e una futura osservazione sono due target distinti. La non distorsione OLS non implica che gli intervalli t classici siano esatti sotto qualunque rumore.</p><h3>Lettura dell’esperimento</h3><p>Sposta un punto in x e poi in y, confronta la retta, gli intervalli della media e quelli predittivi e registra la distanza di Cook.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per Y=Xβ+ε, E(ε|X)=0 e Var(ε|X)=σ²I, β̂=(XᵀX)⁻¹XᵀY soddisfa E(β̂|X)=β e Var(β̂|X)=σ²(XᵀX)⁻¹. Per x0 fissato, Var(x0ᵀβ̂)=σ²h0, mentre la varianza dell’errore di una nuova risposta è σ²(1+h0) assumendo un nuovo errore indipendente. La differenza spiega la maggiore larghezza del predittivo.</p><h3>Quando il risultato non vale</h3><p>Con eteroschedasticità, i coefficienti OLS possono restare non distorti, ma l’errore standard omoschedastico è inconsistente. Punti ad alto leverage non sono necessariamente outlier in y.</p><h3>Verifica empirica mirata</h3><p>Sposta un punto in x e poi in y, confronta la retta, gli intervalli della media e quelli predittivi e registra la distanza di Cook.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per Y=Xβ+ε, E(ε|X)=0 e Var(ε|X)=σ²I, β̂=(XᵀX)⁻¹XᵀY soddisfa E(β̂|X)=β e Var(β̂|X)=σ²(XᵀX)⁻¹. Per x0 fissato, Var(x0ᵀβ̂)=σ²h0, mentre la varianza dell’errore di una nuova risposta è σ²(1+h0) assumendo un nuovo errore indipendente. La differenza spiega la maggiore larghezza del predittivo.</p><h3>Quando il risultato non vale</h3><p>Con eteroschedasticità, i coefficienti OLS possono restare non distorti, ma l’errore standard omoschedastico è inconsistente. Punti ad alto leverage non sono necessariamente outlier in y.</p>"
  ],
  "regressione-lp": [
   "<h3>Domanda statistica e ipotesi</h3><p>I criteri Lp con p≥1 sono convessi nei residui e, attraverso un predittore lineare, in β. L’unicità richiede ulteriori condizioni (per esempio rango e proprietà stretta del criterio). Robustezza ed efficienza dipendono dalla legge degli errori.</p><h3>Lettura dell’esperimento</h3><p>Confronta L1 e L2 sotto normale, Laplace e contaminazione usando bias, quantili e dispersione campionaria.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per loss ρ_p(r)=|r|^p, lo score è ψ_p(r)=p sign(r)|r|^(p−1), definito con subgradiente in r=0 per p=1. Per uno stimatore M di posizione regolare con score differenziabile e momenti adeguati, la varianza asintotica è E[ψ(ε)²]/{n(E[ψʹ(ε)])²}. Questa espressione non si applica direttamente allo score discontinuo della loss L1: la varianza della mediana usa la densità f(θ)>0, con limite 1/{4n f(θ)²}. In regressione la formula diventa matriciale e dipende dal disegno. La funzione quadratica è efficiente per errori normali, la loss assoluta per Laplace.</p><h3>Quando il risultato non vale</h3><p>Con p&lt;1 la funzione obiettivo perde convessità; con errori Cauchy l’MSE per L2 non è definito. Il metodo numerico IRLS può richiedere regolarizzazioni vicino a residuo zero.</p><h3>Verifica empirica mirata</h3><p>Confronta L1 e L2 sotto normale, Laplace e contaminazione usando bias, quantili e dispersione campionaria.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per loss ρ_p(r)=|r|^p, lo score è ψ_p(r)=p sign(r)|r|^(p−1), definito con subgradiente in r=0 per p=1. Per uno stimatore M di posizione regolare con score differenziabile e momenti adeguati, la varianza asintotica è E[ψ(ε)²]/{n(E[ψʹ(ε)])²}. Questa espressione non si applica direttamente allo score discontinuo della loss L1: la varianza della mediana usa la densità f(θ)>0, con limite 1/{4n f(θ)²}. In regressione la formula diventa matriciale e dipende dal disegno. La funzione quadratica è efficiente per errori normali, la loss assoluta per Laplace.</p><h3>Quando il risultato non vale</h3><p>Con p&lt;1 la funzione obiettivo perde convessità; con errori Cauchy l’MSE per L2 non è definito. Il metodo numerico IRLS può richiedere regolarizzazioni vicino a residuo zero.</p>"
  ],
  "glm": [
   "<h3>Domanda statistica e ipotesi</h3><p>Un GLM richiede famiglia esponenziale (o struttura quasi-verosimile separatamente dichiarata), link e varianza condizionata appropriati. I coefficienti vivono sulla scala del link, non necessariamente su quella della risposta.</p><h3>Lettura dell’esperimento</h3><p>Aumenta la separazione nel generatore binario, osserva la convergenza IRLS e confronta l’intervallo Wald con una verifica su più campioni.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Con η_i=x_iᵀβ e μ_i=g⁻¹(η_i), la log-verosimiglianza genera score U(β)=XᵀD V⁻¹(y−μ) nella parametrizzazione generale, dove D=diag(dμ/dη) e V contiene le varianze condizionate appropriate. Il Fisher scoring porta a una regressione pesata iterata, con risposta di lavoro z=η+(y−μ)/(dμ/dη), quando la derivata è non nulla. Per il logit, exp(β_j) è un odds ratio condizionato.</p><h3>Quando il risultato non vale</h3><p>Separazione completa nella logistica può portare stime divergenti e matrici di informazione mal condizionate. L’approssimazione normale di Wald è fragile anche vicino a confini del parametro.</p><h3>Verifica empirica mirata</h3><p>Aumenta la separazione nel generatore binario, osserva la convergenza IRLS e confronta l’intervallo Wald con una verifica su più campioni.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Con η_i=x_iᵀβ e μ_i=g⁻¹(η_i), la log-verosimiglianza genera score U(β)=XᵀD V⁻¹(y−μ) nella parametrizzazione generale, dove D=diag(dμ/dη) e V contiene le varianze condizionate appropriate. Il Fisher scoring porta a una regressione pesata iterata, con risposta di lavoro z=η+(y−μ)/(dμ/dη), quando la derivata è non nulla. Per il logit, exp(β_j) è un odds ratio condizionato.</p><h3>Quando il risultato non vale</h3><p>Separazione completa nella logistica può portare stime divergenti e matrici di informazione mal condizionate. L’approssimazione normale di Wald è fragile anche vicino a confini del parametro.</p>"
  ],
  "arma": [
   "<h3>Domanda statistica e ipotesi</h3><p>AR(p), MA(q) e ARMA(p,q) richiedono specifiche condizioni sulle radici per stazionarietà e invertibilità. I risultati per AR(1) non sono automaticamente formule generali ARMA.</p><h3>Lettura dell’esperimento</h3><p>Varia φ, lunghezza della serie e modello AR/MA; verifica l’effetto sulla varianza e sulle stime delle correlazioni.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per X_t=φX_(t−1)+ε_t, con ε_t rumore bianco di varianza σ² e |φ|&lt;1, iterando si ha X_t=∑_{j≥0} φ^j ε_(t−j). La varianza è σ²∑φ^(2j)=σ²/(1−φ²), e la covarianza a lag h è γ(h)=φ^|h|σ²/(1−φ²). La PACF di un AR(p) teorico si tronca dopo p; l’ACF di un MA(q) dopo q.</p><h3>Quando il risultato non vale</h3><p>Avvicinarsi a una radice unitaria rallenta molto il decadimento della dipendenza; ACF/PACF campionarie non mostrano necessariamente tagli netti in piccole serie.</p><h3>Verifica empirica mirata</h3><p>Varia φ, lunghezza della serie e modello AR/MA; verifica l’effetto sulla varianza e sulle stime delle correlazioni.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per X_t=φX_(t−1)+ε_t, con ε_t rumore bianco di varianza σ² e |φ|&lt;1, iterando si ha X_t=∑_{j≥0} φ^j ε_(t−j). La varianza è σ²∑φ^(2j)=σ²/(1−φ²), e la covarianza a lag h è γ(h)=φ^|h|σ²/(1−φ²). La PACF di un AR(p) teorico si tronca dopo p; l’ACF di un MA(q) dopo q.</p><h3>Quando il risultato non vale</h3><p>Avvicinarsi a una radice unitaria rallenta molto il decadimento della dipendenza; ACF/PACF campionarie non mostrano necessariamente tagli netti in piccole serie.</p>"
  ],
  "quantilica": [
   "<h3>Domanda statistica e ipotesi</h3><p>La regressione quantilica studia un quantile della risposta condizionata a X, non un quantile dei residui della regressione OLS. La sua interpretazione causale richiederebbe ipotesi aggiuntive e non deriva dalla sola stima.</p><h3>Lettura dell’esperimento</h3><p>Varia τ e la dispersione degli errori per confrontare media e quantili condizionati, includendo un outlier.</p>",
-  "<h3>Enunciato e derivazione</h3><p>La loss check è ρ_τ(u)=u(τ−1{u&lt;0}); il suo subgradiente è τ−1{u&lt;0} lontano da zero. Minimizzare ∑ρ_τ(y_i−x_iᵀβ) conduce a condizioni di bilanciamento delle osservazioni sopra e sotto l’iperpiano. L’inferenza asintotica dipende dalla densità condizionata del residuo al quantile, non soltanto dalla matrice dei regressori.</p><h3>Quando il risultato non vale</h3><p>Le rette quantiliche stimate separatamente possono incrociarsi e non implicano automaticamente una famiglia di distribuzioni condizionate coerente. Eteroschedasticità e misspecificazione della forma sono due fenomeni diversi.</p><h3>Verifica empirica mirata</h3><p>Varia τ e la dispersione degli errori per confrontare media e quantili condizionati, includendo un outlier.</p>"
+  "<h3>Enunciato e derivazione</h3><p>La loss check è ρ_τ(u)=u(τ−1{u&lt;0}); il suo subgradiente è τ−1{u&lt;0} lontano da zero. Minimizzare ∑ρ_τ(y_i−x_iᵀβ) conduce a condizioni di bilanciamento delle osservazioni sopra e sotto l’iperpiano. L’inferenza asintotica dipende dalla densità condizionata del residuo al quantile, non soltanto dalla matrice dei regressori.</p><h3>Quando il risultato non vale</h3><p>Le rette quantiliche stimate separatamente possono incrociarsi e non implicano automaticamente una famiglia di distribuzioni condizionate coerente. Eteroschedasticità e misspecificazione della forma sono due fenomeni diversi.</p>"
  ],
  "penalizzata": [
   "<h3>Domanda statistica e ipotesi</h3><p>La penalizzazione richiede di dichiarare scala della loss, standardizzazione dei predittori e trattamento dell’intercetta. La selezione di λ per CV non equivale a inferenza non selettiva sul modello scelto.</p><h3>Lettura dell’esperimento</h3><p>Confronta percorsi lasso con predittori correlati e controlla l’errore test dopo il tuning in CV.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Nel lasso il problema min_β ½||y−Xβ||²+λ||β||_1 ha condizioni KKT X_jᵀ(y−Xβ̂)=λ s_j con s_j=sign(β̂_j) se β̂_j≠0, e |X_jᵀr|≤λ se β̂_j=0. Per XᵀX diagonale con colonne normalizzate, la soluzione usa soft-thresholding. Ridge produce shrinkage continuo; elastic net combina L1 e L2 e può modificare la stabilità con regressori correlati.</p><h3>Quando il risultato non vale</h3><p>Le soglie su λ cambiano se la loss viene divisa per n. L’intercetta normalmente non va penalizzata; standardizzare sull’intero dataset prima della CV crea leakage.</p><h3>Verifica empirica mirata</h3><p>Confronta percorsi lasso con predittori correlati e controlla l’errore test dopo il tuning in CV.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Nel lasso il problema min_β ½||y−Xβ||²+λ||β||_1 ha condizioni KKT X_jᵀ(y−Xβ̂)=λ s_j con s_j=sign(β̂_j) se β̂_j≠0, e |X_jᵀr|≤λ se β̂_j=0. Per XᵀX diagonale con colonne normalizzate, la soluzione usa soft-thresholding. Ridge produce shrinkage continuo; elastic net combina L1 e L2 e può modificare la stabilità con regressori correlati.</p><h3>Quando il risultato non vale</h3><p>Le soglie su λ cambiano se la loss viene divisa per n. L’intercetta normalmente non va penalizzata; standardizzare sull’intero dataset prima della CV crea leakage.</p>"
  ],
  "spline": [
   "<h3>Domanda statistica e ipotesi</h3><p>Spline penalizzate e kernel sono famiglie differenti di stimatori flessibili; la quantità di regolarizzazione deve essere collegata al rischio fuori campione, non soltanto alla bontà di adattamento.</p><h3>Lettura dell’esperimento</h3><p>Confronta la curva stimata e la funzione generatrice sotto diversi parametri di levigatura, usando errore fuori campione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per una spline di smoothing (con valori x interni e condizioni al bordo appropriate) si minimizza ∑(y_i−f(x_i))²+λ∫{fʺ(t)}²dt nello spazio funzionale adeguato; il teorema di rappresentazione conduce a una spline cubica naturale con nodi nei dati. Per smoothers lineari si scrive f̂=S_λy e df_eff=tr(S_λ), da non confondere con il numero dei nodi. Nel kernel di Nadaraya–Watson si usano pesi normalizzati K((x−x_i)/h), e la bandwidth h controlla il vicinato.</p><h3>Quando il risultato non vale</h3><p>Una scelta molto piccola di bandwidth può amplificare il rumore; una spline troppo liscia può cancellare un cambiamento brusco. L’estrapolazione oltre i dati può essere instabile.</p><h3>Verifica empirica mirata</h3><p>Confronta la curva stimata e la funzione generatrice sotto diversi parametri di levigatura, usando errore fuori campione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per una spline di smoothing (con valori x interni e condizioni al bordo appropriate) si minimizza ∑(y_i−f(x_i))²+λ∫{fʺ(t)}²dt nello spazio funzionale adeguato; il teorema di rappresentazione conduce a una spline cubica naturale con nodi nei dati. Per smoothers lineari si scrive f̂=S_λy e df_eff=tr(S_λ), da non confondere con il numero dei nodi. Nel kernel di Nadaraya–Watson si usano pesi normalizzati K((x−x_i)/h), e la bandwidth h controlla il vicinato.</p><h3>Quando il risultato non vale</h3><p>Una scelta molto piccola di bandwidth può amplificare il rumore; una spline troppo liscia può cancellare un cambiamento brusco. L’estrapolazione oltre i dati può essere instabile.</p>"
  ],
  "segmentata": [
   "<h3>Domanda statistica e ipotesi</h3><p>La regressione segmentata continua modifica la pendenza in un breakpoint ψ non noto; se δ=0 il breakpoint sparisce dal modello e l’inferenza regolare su ψ non è giustificata.</p><h3>Lettura dell’esperimento</h3><p>Avvicina il breakpoint al bordo e riduci δ fino a zero, confrontando profilo RSS e stime in più repliche.</p>",
-  "<h3>Enunciato e derivazione</h3><p>La funzione E(Y|x)=β0+β1x+δ(x−ψ)_+ ha pendenza β1 per x&lt;ψ e β1+δ per x&gt;ψ, con continuità in ψ. Per ψ fissato è lineare nei coefficienti e può essere stimata con OLS; stimare ψ richiede invece una ricerca o ottimizzazione sul punto di cambiamento. Sotto δ=0 la derivata rispetto a ψ è identicamente zero quasi ovunque, rendendo il parametro non identificato.</p><h3>Quando il risultato non vale</h3><p>Il test standard sul coefficiente aggiuntivo con ψ fissato non calibra automaticamente il test quando ψ è scelto dai dati. Pochi punti da un lato e scarsa variazione di pendenza rendono l’incertezza elevata.</p><h3>Verifica empirica mirata</h3><p>Avvicina il breakpoint al bordo e riduci δ fino a zero, confrontando profilo RSS e stime in più repliche.</p>"
+  "<h3>Enunciato e derivazione</h3><p>La funzione E(Y|x)=β0+β1x+δ(x−ψ)_+ ha pendenza β1 per x&lt;ψ e β1+δ per x&gt;ψ, con continuità in ψ. Per ψ fissato è lineare nei coefficienti e può essere stimata con OLS; stimare ψ richiede invece una ricerca o ottimizzazione sul punto di cambiamento. Sotto δ=0 la derivata rispetto a ψ è identicamente zero quasi ovunque, rendendo il parametro non identificato.</p><h3>Quando il risultato non vale</h3><p>Il test standard sul coefficiente aggiuntivo con ψ fissato non calibra automaticamente il test quando ψ è scelto dai dati. Pochi punti da un lato e scarsa variazione di pendenza rendono l’incertezza elevata.</p>"
  ],
  "validazione": [
   "<h3>Domanda statistica e ipotesi</h3><p>Distinguere errore di training, stima del rischio mediante validazione, scelta dell’iperparametro e valutazione finale su test indipendente. Le trasformazioni vanno addestrate dentro i fold.</p><h3>Lettura dell’esperimento</h3><p>Confronta errore training e test al crescere della complessità e ripeti selezioni CV con campioni indipendenti.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per una procedura A_λ e K fold, R_CV(λ)=∑_k n_k R_k(λ)/∑_k n_k per perdita media per osservazione. Se tutti i fold hanno uguale dimensione coincide con K⁻¹∑R_k. Selezionando λ̂ che minimizza la CV, il minimo osservato è generalmente ottimista rispetto al rischio della procedura scelta; per una stima non contaminata dopo tuning serve un test esterno o nested CV coerente con il target.</p><h3>Quando il risultato non vale</h3><p>Una classe di modelli misspecificata può dare prestazioni mediocri pur con CV perfettamente eseguita. Valutare lo stesso test dopo averlo usato ripetutamente per scegliere caratteristiche genera un ulteriore bias di selezione.</p><h3>Verifica empirica mirata</h3><p>Confronta errore training e test al crescere della complessità e ripeti selezioni CV con campioni indipendenti.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per una procedura A_λ e K fold, R_CV(λ)=∑_k n_k R_k(λ)/∑_k n_k per perdita media per osservazione. Se tutti i fold hanno uguale dimensione coincide con K⁻¹∑R_k. Selezionando λ̂ che minimizza la CV, il minimo osservato è generalmente ottimista rispetto al rischio della procedura scelta; per una stima non contaminata dopo tuning serve un test esterno o nested CV coerente con il target.</p><h3>Quando il risultato non vale</h3><p>Una classe di modelli misspecificata può dare prestazioni mediocri pur con CV perfettamente eseguita. Valutare lo stesso test dopo averlo usato ripetutamente per scegliere caratteristiche genera un ulteriore bias di selezione.</p>"
  ],
  "knn": [
   "<h3>Domanda statistica e ipotesi</h3><p>kNN dipende da metrica, scala, dimensione e distribuzione locale dei dati. Non è un modello parametrico globale; la probabilità di classe stimata è una proporzione locale.</p><h3>Lettura dell’esperimento</h3><p>Confronta k=1 e k elevato su dati rumorosi, visualizzando rischio stimato e, quando disponibile, frontiera di Bayes.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per risposta binaria, p̂(x)=k⁻¹∑_{i∈N_k(x)}Y_i. Con k troppo piccolo la varianza locale è alta, mentre con k grande si miscelano regioni con probabilità diverse introducendo bias. In condizioni regolari in dimensione fissata, il compromesso k→∞ e k/n→0 sostiene la consistenza dei metodi kNN; la regola k=1 non ha tale garanzia generale.</p><h3>Quando il risultato non vale</h3><p>La standardizzazione deve essere stimata sul training. In dimensioni alte le distanze possono concentrarsi e il vicinato diventare meno informativo; non chiamare la frontiera stimata una frontiera di Bayes.</p><h3>Verifica empirica mirata</h3><p>Confronta k=1 e k elevato su dati rumorosi, visualizzando rischio stimato e, quando disponibile, frontiera di Bayes.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per risposta binaria, p̂(x)=k⁻¹∑_{i∈N_k(x)}Y_i. Con k troppo piccolo la varianza locale è alta, mentre con k grande si miscelano regioni con probabilità diverse introducendo bias. In condizioni regolari in dimensione fissata, il compromesso k→∞ e k/n→0 sostiene la consistenza dei metodi kNN; la regola k=1 non ha tale garanzia generale.</p><h3>Quando il risultato non vale</h3><p>La standardizzazione deve essere stimata sul training. In dimensioni alte le distanze possono concentrarsi e il vicinato diventare meno informativo; non chiamare la frontiera stimata una frontiera di Bayes.</p>"
  ],
  "alberi": [
   "<h3>Domanda statistica e ipotesi</h3><p>Gli alberi CART costruiscono partizioni ricorsive e il loro comportamento dipende da profondità, criteri di split e stabilità del campione. Bagging e random forest aggregano alberi, ma non eliminano automaticamente il bias.</p><h3>Lettura dell’esperimento</h3><p>Aumenta numero di alberi e modifica mtry per confrontare instabilità, errore OOB e generalizzazione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per B predittori con varianza comune v e correlazione comune ρ, Var(B⁻¹∑T_b)=v{ρ+(1−ρ)/B}. La derivazione somma B termini di varianza e B(B−1) covarianze, dividendo per B². La formula è descrittiva sotto equicorrelazione e non fornisce il rischio predittivo completo senza bias e struttura della risposta. Campioni bootstrap generano variabilità; mtry può ridurre la correlazione tra alberi.</p><h3>Quando il risultato non vale</h3><p>OOB evita di usare gli stessi record con cui l’albero è stimato, ma il riuso di OOB per tuning e selezione può introdurre ottimismo. Uno split isolato può essere instabile con predittori molto correlati.</p><h3>Verifica empirica mirata</h3><p>Aumenta numero di alberi e modifica mtry per confrontare instabilità, errore OOB e generalizzazione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per B predittori con varianza comune v e correlazione comune ρ, Var(B⁻¹∑T_b)=v{ρ+(1−ρ)/B}. La derivazione somma B termini di varianza e B(B−1) covarianze, dividendo per B². La formula è descrittiva sotto equicorrelazione e non fornisce il rischio predittivo completo senza bias e struttura della risposta. Campioni bootstrap generano variabilità; mtry può ridurre la correlazione tra alberi.</p><h3>Quando il risultato non vale</h3><p>OOB evita di usare gli stessi record con cui l’albero è stimato, ma il riuso di OOB per tuning e selezione può introdurre ottimismo. Uno split isolato può essere instabile con predittori molto correlati.</p>"
  ],
  "boost": [
   "<h3>Domanda statistica e ipotesi</h3><p>Il gradient boosting costruisce una somma sequenziale di weak learners adattando una direzione di miglioramento della loss. Le formule dipendono dal target e dall’eventuale funzione di link.</p><h3>Lettura dell’esperimento</h3><p>Scegli una funzione con salto e confronta training, validation e test al variare di ν e numero di alberi.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Con loss L(y,F), il pseudo-residuo al passo m è r_im=−∂L(y_i,F(x_i))/∂F valutato in F_(m−1). Con loss quadratica ½(y−F)², r=y−F; con log-loss binaria e F sulla scala logit, r=y−sigmoid(F). Un albero di regressione adatta questi pseudo-residui e produce F_m=F_(m−1)+ν h_m (con eventuale ottimizzazione dei valori foglia, se prevista). Il numero di iterazioni è selezionato su validation.</p><h3>Quando il risultato non vale</h3><p>Boosting con alberi di piccola profondità non equivale per definizione a implementazioni come XGBoost/LightGBM; regolarizzazioni, Hessiane e gestione dei mancanti possono differire. Il training error monotono non garantisce migliore test error.</p><h3>Verifica empirica mirata</h3><p>Scegli una funzione con salto e confronta training, validation e test al variare di ν e numero di alberi.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Con loss L(y,F), il pseudo-residuo al passo m è r_im=−∂L(y_i,F(x_i))/∂F valutato in F_(m−1). Con loss quadratica ½(y−F)², r=y−F; con log-loss binaria e F sulla scala logit, r=y−sigmoid(F). Un albero di regressione adatta questi pseudo-residui e produce F_m=F_(m−1)+ν h_m (con eventuale ottimizzazione dei valori foglia, se prevista). Il numero di iterazioni è selezionato su validation.</p><h3>Quando il risultato non vale</h3><p>Boosting con alberi di piccola profondità non equivale per definizione a implementazioni come XGBoost/LightGBM; regolarizzazioni, Hessiane e gestione dei mancanti possono differire. Il training error monotono non garantisce migliore test error.</p>"
  ],
  "reti-neurali": [
   "<h3>Domanda statistica e ipotesi</h3><p>Una rete feed-forward compone mappe affini e attivazioni. La non linearità consente di modellare superfici non lineari; la performance dipende da ottimizzazione e regolarizzazione.</p><h3>Lettura dell’esperimento</h3><p>Ripeti la rete con inizializzazioni diverse su XOR o semilune e osserva errori e frontiere, non solo un fit.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per z_l=W_l a_(l−1)+b_l, a_l=σ_l(z_l), la derivata ∂L/∂W_l=δ_l a_(l−1)ᵀ; i termini δ_l si ricavano a ritroso moltiplicando la derivata locale per il Jacobiano del layer successivo (regola della catena). Con discesa del gradiente W_l←W_l−η∂L/∂W_l. Gradient checking con differenze centrate [L(w+h)−L(w−h)]/(2h) verifica implementazioni su reti piccole.</p><h3>Quando il risultato non vale</h3><p>La perdita è generalmente non convessa. ReLU può produrre unità inattive; sigmoid può saturare; un learning rate troppo alto può divergere. La validation loss va separata dal training e dalle ripetizioni di tuning.</p><h3>Verifica empirica mirata</h3><p>Ripeti la rete con inizializzazioni diverse su XOR o semilune e osserva errori e frontiere, non solo un fit.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per z_l=W_l a_(l−1)+b_l, a_l=σ_l(z_l), la derivata ∂L/∂W_l=δ_l a_(l−1)ᵀ; i termini δ_l si ricavano a ritroso moltiplicando la derivata locale per il Jacobiano del layer successivo (regola della catena). Con discesa del gradiente W_l←W_l−η∂L/∂W_l. Gradient checking con differenze centrate [L(w+h)−L(w−h)]/(2h) verifica implementazioni su reti piccole.</p><h3>Quando il risultato non vale</h3><p>La perdita è generalmente non convessa. ReLU può produrre unità inattive; sigmoid può saturare; un learning rate troppo alto può divergere. La validation loss va separata dal training e dalle ripetizioni di tuning.</p>"
  ],
  "pca": [
   "<h3>Domanda statistica e ipotesi</h3><p>La PCA è una proiezione lineare su direzioni di massima varianza. I risultati dipendono dal centramento e, se applicata, dalla standardizzazione; non implicano automaticamente fattori causali.</p><h3>Lettura dell’esperimento</h3><p>Varia la correlazione, scala una variabile e osserva loadings, PVE ed errore di ricostruzione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Data X_c centrata con S=X_cᵀX_c/(n−1), per un vettore unitario v la varianza di X_cv è vᵀSv. Il massimo del quoziente di Rayleigh è λ1 con autovettore v1; imponendo ortogonalità si ottengono le componenti successive. La SVD X_c=UΣVᵀ implica λ_j=σ_j²/(n−1). Troncando alla prima k si ottiene la migliore approssimazione di rango k in norma di Frobenius.</p><h3>Quando il risultato non vale</h3><p>Il segno di un autovettore è arbitrario; con autovalori uguali la base del sottospazio non è unica. La PCA su matrice di correlazione cambia l’estimando geometrico rispetto alla covarianza.</p><h3>Verifica empirica mirata</h3><p>Varia la correlazione, scala una variabile e osserva loadings, PVE ed errore di ricostruzione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Data X_c centrata con S=X_cᵀX_c/(n−1), per un vettore unitario v la varianza di X_cv è vᵀSv. Il massimo del quoziente di Rayleigh è λ1 con autovettore v1; imponendo ortogonalità si ottengono le componenti successive. La SVD X_c=UΣVᵀ implica λ_j=σ_j²/(n−1). Troncando alla prima k si ottiene la migliore approssimazione di rango k in norma di Frobenius.</p><h3>Quando il risultato non vale</h3><p>Il segno di un autovettore è arbitrario; con autovalori uguali la base del sottospazio non è unica. La PCA su matrice di correlazione cambia l’estimando geometrico rispetto alla covarianza.</p>"
  ],
  "clustering": [
   "<h3>Domanda statistica e ipotesi</h3><p>Un metodo di clustering produce sempre una partizione o una gerarchia compatibile con il suo criterio, anche quando il generatore non contiene gruppi distinti. Le distanze e lo scaling fanno parte del problema.</p><h3>Lettura dell’esperimento</h3><p>Confronta più inizializzazioni di k-means, quindi costruisci il dendrogramma sugli stessi punti.</p>",
-  "<h3>Enunciato e derivazione</h3><p>L’obiettivo k-means è J=∑_k∑_{i∈C_k}||x_i−μ_k||². Per C_k fissato, derivare rispetto a μ_k fornisce la media dei punti del gruppo. Per centroidi fissati, assegnare ogni punto al più vicino minimizza il contributo locale; quindi le iterazioni di Lloyd non aumentano J e terminano su uno stato stazionario finito, salvo convenzioni sui pareggi e gruppi vuoti.</p><h3>Quando il risultato non vale</h3><p>La monotonia della loss non implica ottimo globale; diversi semi possono produrre partizioni differenti. Single linkage può avere chaining e Ward non è intercambiabile con single/complete.</p><h3>Verifica empirica mirata</h3><p>Confronta più inizializzazioni di k-means, quindi costruisci il dendrogramma sugli stessi punti.</p>"
+  "<h3>Enunciato e derivazione</h3><p>L’obiettivo k-means è J=∑_k∑_{i∈C_k}||x_i−μ_k||². Per C_k fissato, derivare rispetto a μ_k fornisce la media dei punti del gruppo. Per centroidi fissati, assegnare ogni punto al più vicino minimizza il contributo locale; quindi le iterazioni di Lloyd non aumentano J e terminano su uno stato stazionario finito, salvo convenzioni sui pareggi e gruppi vuoti.</p><h3>Quando il risultato non vale</h3><p>La monotonia della loss non implica ottimo globale; diversi semi possono produrre partizioni differenti. Single linkage può avere chaining e Ward non è intercambiabile con single/complete.</p>"
  ],
  "dbscan": [
   "<h3>Domanda statistica e ipotesi</h3><p>DBSCAN raggruppa la densità locale rispetto a ε e minPts, senza richiedere K; la sua definizione di rumore è algoritmica e dipende da quei parametri.</p><h3>Lettura dell’esperimento</h3><p>Passa da semilune a cerchi e a dati senza struttura; varia ε e confronta core, bordo, rumore, ARI e silhouette.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Un punto x è core se |N_ε(x)|≥minPts secondo una convenzione che include x. La raggiungibilità per densità è costruita percorrendo core in catene di vicinato; un punto di bordo può essere raggiunto da un core ma non estende autonomamente il cluster. L’assegnazione di un bordo conteso può dipendere dall’ordine di visita, pur lasciando invariata la componente dei core.</p><h3>Quando il risultato non vale</h3><p>Densità differenti rendono difficile una singola ε; silhouette su soli punti non-rumore e ARI con rumore trattato come gruppo rispondono a domande distinte. Un cluster trovato non è prova inferenziale di una popolazione.</p><h3>Verifica empirica mirata</h3><p>Passa da semilune a cerchi e a dati senza struttura; varia ε e confronta core, bordo, rumore, ARI e silhouette.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Un punto x è core se |N_ε(x)|≥minPts secondo una convenzione che include x. La raggiungibilità per densità è costruita percorrendo core in catene di vicinato; un punto di bordo può essere raggiunto da un core ma non estende autonomamente il cluster. L’assegnazione di un bordo conteso può dipendere dall’ordine di visita, pur lasciando invariata la componente dei core.</p><h3>Quando il risultato non vale</h3><p>Densità differenti rendono difficile una singola ε; silhouette su soli punti non-rumore e ARI con rumore trattato come gruppo rispondono a domande distinte. Un cluster trovato non è prova inferenziale di una popolazione.</p>"
  ],
  "moran": [
   "<h3>Domanda statistica e ipotesi</h3><p>L’autocorrelazione globale dipende da valori centrati, definizione del vicinato e convenzione sui pesi. Il riferimento permutazionale va distinto da indipendenza in senso probabilistico generale.</p><h3>Lettura dell’esperimento</h3><p>Confronta rook/queen e pesi per riga su stessa mappa; rimuovi il trend vero simulato e ripeti il test.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Con z=x−x̄1, I=(n/S0)(zᵀWz)/(zᵀz), S0=∑ijw_ij. Sotto permutazione casuale uniforme dei valori, con w_ii=0, E[z_{π(i)}z_{π(j)}]=−(∑z_i²)/(n(n−1)) per i≠j, e quindi E(I)=−1/(n−1). La standardizzazione per riga può rompere la simmetria di W; il confronto JS–R deve rispettare questa scelta.</p><h3>Quando il risultato non vale</h3><p>La correlazione positiva dei valori può essere prodotta da un trend deterministico anche con errori indipendenti. Non interpretare un Moran significativo come prova di causalità o di un preciso meccanismo SAR.</p><h3>Verifica empirica mirata</h3><p>Confronta rook/queen e pesi per riga su stessa mappa; rimuovi il trend vero simulato e ripeti il test.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Con z=x−x̄1, I=(n/S0)(zᵀWz)/(zᵀz), S0=∑ijw_ij. Sotto permutazione casuale uniforme dei valori, con w_ii=0, E[z_{π(i)}z_{π(j)}]=−(∑z_i²)/(n(n−1)) per i≠j, e quindi E(I)=−1/(n−1). La standardizzazione per riga può rompere la simmetria di W; il confronto JS–R deve rispettare questa scelta.</p><h3>Quando il risultato non vale</h3><p>La correlazione positiva dei valori può essere prodotta da un trend deterministico anche con errori indipendenti. Non interpretare un Moran significativo come prova di causalità o di un preciso meccanismo SAR.</p>"
  ],
  "lisa": [
   "<h3>Domanda statistica e ipotesi</h3><p>Le statistiche locali classificano configurazioni relative e, separatamente, testano una specifica ipotesi nulla locale. I quadranti HH,LL,HL,LH non sono etichette di significatività.</p><h3>Lettura dell’esperimento</h3><p>Costruisci un High–Low, osserva p-value e FDR, poi aggrega in 16 o 4 zone e ricostruisci i vicinati.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Con z_i=x_i−x̄ e m2=n⁻¹∑z_i², una forma di Local Moran è I_i=(z_i/m2)∑_jw_ijz_j. Le permutazioni condizionali mantengono fisso z_i e permutano i valori delle altre unità, producendo una distribuzione di riferimento specifica. Applicare BH ai p-value è giustificato sotto opportune dipendenze; BY fornisce un controllo più conservativo sotto condizioni più generali.</p><h3>Quando il risultato non vale</h3><p>Cambiare aggregazione territoriale può modificare media, varianza, W e numero dei test simultanei: il MAUP cambia l’oggetto statistico stesso. Non confrontare p-value di griglie diverse come se misurassero lo stesso estimando.</p><h3>Verifica empirica mirata</h3><p>Costruisci un High–Low, osserva p-value e FDR, poi aggrega in 16 o 4 zone e ricostruisci i vicinati.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Con z_i=x_i−x̄ e m2=n⁻¹∑z_i², una forma di Local Moran è I_i=(z_i/m2)∑_jw_ijz_j. Le permutazioni condizionali mantengono fisso z_i e permutano i valori delle altre unità, producendo una distribuzione di riferimento specifica. Applicare BH ai p-value è giustificato sotto opportune dipendenze; BY fornisce un controllo più conservativo sotto condizioni più generali.</p><h3>Quando il risultato non vale</h3><p>Cambiare aggregazione territoriale può modificare media, varianza, W e numero dei test simultanei: il MAUP cambia l’oggetto statistico stesso. Non confrontare p-value di griglie diverse come se misurassero lo stesso estimando.</p>"
  ],
  "processi-puntuali": [
   "<h3>Domanda statistica e ipotesi</h3><p>Le configurazioni di punti possono mostrare aggregazione per due ragioni diverse: interazione tra eventi oppure intensità spazialmente variabile. Le conclusioni sul secondo ordine richiedono un modello di primo ordine adeguato.</p><h3>Lettura dell’esperimento</h3><p>Confronta Poisson omogeneo, Thomas, inibizione e Poisson non omogeneo su stessi raggi e medesimo metodo dei bordi.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per un Poisson omogeneo con intensità λ sul piano, il numero atteso di ulteriori punti entro r da un evento tipico è λπr²; per definizione K(r)=πr² e L(r)=√(K(r)/π)=r. La stima empirica K pesa le coppie e corregge le regioni del disco non osservate ai bordi; il metodo di correzione deve essere dichiarato e non equivale all’assenza di bordo.</p><h3>Quando il risultato non vale</h3><p>Envelope punto per punto al livello 95% non è automaticamente un test simultaneo al 5% su tutti i raggi. Con un Poisson non omogeneo, K omogenea può indicare falsa aggregazione.</p><h3>Verifica empirica mirata</h3><p>Confronta Poisson omogeneo, Thomas, inibizione e Poisson non omogeneo su stessi raggi e medesimo metodo dei bordi.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per un Poisson omogeneo con intensità λ sul piano, il numero atteso di ulteriori punti entro r da un evento tipico è λπr²; per definizione K(r)=πr² e L(r)=√(K(r)/π)=r. La stima empirica K pesa le coppie e corregge le regioni del disco non osservate ai bordi; il metodo di correzione deve essere dichiarato e non equivale all’assenza di bordo.</p><h3>Quando il risultato non vale</h3><p>Envelope punto per punto al livello 95% non è automaticamente un test simultaneo al 5% su tutti i raggi. Con un Poisson non omogeneo, K omogenea può indicare falsa aggregazione.</p>"
  ],
  "variogrammi": [
   "<h3>Domanda statistica e ipotesi</h3><p>Il variogramma è funzione dell’incremento spaziale e richiede ipotesi diverse a seconda che si adotti stazionarietà intrinseca o del secondo ordine. Nugget di misura e nugget microscopico non sono sempre identificabili separatamente.</p><h3>Lettura dell’esperimento</h3><p>Seleziona due siti e identifica il contributo al bin; modifica anisotropia e confronta variogrammi per direzione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Per Z con media costante e covarianza stazionaria C(h), E[(Z(s+h)−Z(s))²]=2(C(0)−C(h)), quindi γ(h)=C(0)−C(h). L’estimatore empirico aggrega [Z(s_i)−Z(s_j)]²/2 per coppie nella classe di lag. Con C(h)=σ²exp(−||h||/φ), il contributo strutturale del variogramma raggiunge circa il 95% del sill a distanza 3φ, non a φ.</p><h3>Quando il risultato non vale</h3><p>Il modello gaussiano con campionamento molto denso può produrre matrici quasi singolari; un trend non rimosso aumenta artificialmente le semivarianze a grandi distanze. Il nugget introduce un salto nel variogramma per distanze strettamente positive.</p><h3>Verifica empirica mirata</h3><p>Seleziona due siti e identifica il contributo al bin; modifica anisotropia e confronta variogrammi per direzione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Per Z con media costante e covarianza stazionaria C(h), E[(Z(s+h)−Z(s))²]=2(C(0)−C(h)), quindi γ(h)=C(0)−C(h). L’estimatore empirico aggrega [Z(s_i)−Z(s_j)]²/2 per coppie nella classe di lag. Con C(h)=σ²exp(−||h||/φ), il contributo strutturale del variogramma raggiunge circa il 95% del sill a distanza 3φ, non a φ.</p><h3>Quando il risultato non vale</h3><p>Il modello gaussiano con campionamento molto denso può produrre matrici quasi singolari; un trend non rimosso aumenta artificialmente le semivarianze a grandi distanze. Il nugget introduce un salto nel variogramma per distanze strettamente positive.</p>"
  ],
  "kriging": [
   "<h3>Domanda statistica e ipotesi</h3><p>Il kriging fornisce previsioni lineari basate su un modello di covarianza, dichiarando la media e il target (processo latente o nuova osservazione). IDW non eredita automaticamente una varianza di kriging.</p><h3>Lettura dell’esperimento</h3><p>Posiziona un sensore nella zona di varianza massima e confronta varianza media ed errore sul campo vero, mantenendo la stessa realizzazione.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Nel simple kriging a media nota, minimizzare Var(Z0−wᵀY) dà Cw=c e w=C⁻¹c quando C è invertibile, con varianza σ0²−cᵀC⁻¹c. Con media ignota costante si impone 1ᵀw=1 e si aggiunge un moltiplicatore di Lagrange (ordinary kriging). Se Y=Z+e con nugget di osservazione, il termine di errore entra in Cov(Y) ma non in Cov(Y,Z0) per target latente.</p><h3>Quando il risultato non vale</h3><p>Le varianze condizionate ai parametri del modello non comprendono automaticamente l’incertezza dovuta alla stima del variogramma. Una superficie stimata più vicina ai dati non assicura migliore errore su un campo realizzato.</p><h3>Verifica empirica mirata</h3><p>Posiziona un sensore nella zona di varianza massima e confronta varianza media ed errore sul campo vero, mantenendo la stessa realizzazione.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Nel simple kriging a media nota, minimizzare Var(Z0−wᵀY) dà Cw=c e w=C⁻¹c quando C è invertibile, con varianza σ0²−cᵀC⁻¹c. Con media ignota costante si impone 1ᵀw=1 e si aggiunge un moltiplicatore di Lagrange (ordinary kriging). Se Y=Z+e con nugget di osservazione, il termine di errore entra in Cov(Y) ma non in Cov(Y,Z0) per target latente.</p><h3>Quando il risultato non vale</h3><p>Le varianze condizionate ai parametri del modello non comprendono automaticamente l’incertezza dovuta alla stima del variogramma. Una superficie stimata più vicina ai dati non assicura migliore errore su un campo realizzato.</p>"
  ],
  "regressione-spaziale": [
   "<h3>Domanda statistica e ipotesi</h3><p>Nel SAR la dipendenza attraversa direttamente la risposta e produce propagazione degli effetti; nel SEM è l’errore a essere strutturato. La matrice W deve essere fissata e il dominio di ρ deve rendere invertibile I−ρW.</p><h3>Lettura dell’esperimento</h3><p>Aumenta |ρ| mantenendo W fisso, osserva come cambiano impatti e residui, poi confronta random CV e blocchi geografici.</p>",
-  "<h3>Enunciato e derivazione</h3><p>Nel SAR y=ρWy+Xβ+ε si ha E(y|X)=(I−ρW)⁻¹Xβ. Per una covariata j, la matrice degli effetti marginali è β_j(I−ρW)⁻¹; la media della diagonale misura l’impatto diretto, le somme fuori diagonale quelli indiretti. La trasformazione ε=(I−ρW)y−Xβ introduce log|det(I−ρW)| nella log-verosimiglianza gaussiana. Nel SEM la trasformazione opera sui residui y−Xβ e non sulla media y nello stesso modo.</p><h3>Quando il risultato non vale</h3><p>Un massimo della verosimiglianza calcolato su griglia dipende dalla risoluzione e non equivale a una ottimizzazione continua. Random CV e spatial block CV mirano a target di generalizzazione differenti.</p><h3>Verifica empirica mirata</h3><p>Aumenta |ρ| mantenendo W fisso, osserva come cambiano impatti e residui, poi confronta random CV e blocchi geografici.</p>"
+  "<h3>Enunciato e derivazione</h3><p>Nel SAR y=ρWy+Xβ+ε si ha E(y|X)=(I−ρW)⁻¹Xβ. Per una covariata j, la matrice degli effetti marginali è β_j(I−ρW)⁻¹; la media della diagonale misura l’impatto diretto, le somme fuori diagonale quelli indiretti. La trasformazione ε=(I−ρW)y−Xβ introduce log|det(I−ρW)| nella log-verosimiglianza gaussiana. Nel SEM la trasformazione opera sui residui y−Xβ e non sulla media y nello stesso modo.</p><h3>Quando il risultato non vale</h3><p>Un massimo della verosimiglianza calcolato su griglia dipende dalla risoluzione e non equivale a una ottimizzazione continua. Random CV e spatial block CV mirano a target di generalizzazione differenti.</p>"
  ]
 };
  Object.keys(notes).forEach(function(id){
@@ -6032,6 +6156,46 @@ SA.ui = (function () {
     };
   }
 
+  /* 2.4 · alternativa da tastiera al trascinamento (WCAG 2.1.1). Il grafico riceve il focus una sola volta;
+   * o = { label, count(), get(i), set(i, [x, y]), step: [dx, dy], end(), add(), remove(i), name(i, p) }.
+   * Frecce: sposta (Maiusc = passo × 5) · Pag su/giù: cambia punto · Invio: aggiunge · Canc: elimina. */
+  function keyPoints(box, o) {
+    var i = 0, en = function () { return !!(SA.i18n && SA.i18n.isEnglish()); }, live = el('p.sr-only', { 'aria-live': 'polite' });
+    var hint = el('p.key-hint', { id: 'kh-' + Math.random().toString(36).slice(2, 8) });
+    var many = o.count() > 1 || o.add, dead = function () { return o.enabled && !o.enabled(); };
+    hint.textContent = en()
+      ? 'Keyboard: arrows move' + (many ? ' · Page Up/Down change point' : '') + (o.add ? ' · Enter adds · Delete removes' : '')
+      : 'Tastiera: frecce per spostare' + (many ? ' · Pag su/giù per cambiare punto' : '') + (o.add ? ' · Invio aggiunge · Canc elimina' : '');
+    box.setAttribute('tabindex', '0'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', en() ? o.labelEn || o.label : o.label); box.setAttribute('aria-describedby', hint.id);
+    box.classList.add('key-points'); box.parentNode.insertBefore(hint, box.nextSibling); hint.appendChild(live);
+    function say() {
+      var n = o.count(); i = Math.max(0, Math.min(n - 1, i)); var p = o.get(i);
+      live.textContent = (en() ? 'Point ' : 'Punto ') + (i + 1) + (en() ? ' of ' : ' di ') + n + ': ' + SA.fmt(p[0], 2) + '; ' + SA.fmt(p[1], 2);
+      ring(); setTimeout(ring, 60); setTimeout(ring, 700); // anche dopo la scivolata dei punti
+    }
+    function ring() {
+      box.querySelectorAll('.key-ring').forEach(function (e) { e.remove(); });
+      if (document.activeElement !== box || dead()) return;
+      var s = o.at(i), svg = box.querySelector('svg'); if (!s || !svg) return;
+      // _axis: resta quando il grafico ridisegna solo i dati
+      SA.plot.svg('circle', { class: 'key-ring', cx: s[0], cy: s[1], r: 15, fill: 'none', stroke: SA.theme().ink, 'stroke-width': 2.5, 'stroke-dasharray': '4 3', 'pointer-events': 'none' }, svg)._axis = true;
+    }
+    box.addEventListener('focus', function () { if (box.matches && !box.matches(':focus-visible')) return; if (!dead()) say(); });
+    box.addEventListener('blur', ring);
+    box.addEventListener('keydown', function (e) {
+      if (dead() || e.target !== box || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key, m = e.shiftKey ? 5 : 1, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k];
+      if (d) { var p = o.get(i); o.set(i, [p[0] + d[0] * m * o.step[0], p[1] + d[1] * m * o.step[1]]); }
+      else if (k === 'PageDown' && many) i = (i + 1) % o.count();
+      else if (k === 'PageUp' && many) i = (i + o.count() - 1) % o.count();
+      else if (k === 'Enter' && o.add) { o.add(); i = o.count() - 1; }
+      else if ((k === 'Delete' || k === 'Backspace') && o.remove) o.remove(i);
+      else return;
+      e.preventDefault(); e.stopPropagation(); say();
+    });
+    return { ring: ring };
+  }
+
   /* Motore di animazione condiviso: avvia/pausa, passo, completa, ricomincia.
    * o.step() → false a esperimento concluso; o.render(full); o.reset(); o.done(); o.progress() ∈ [0,1] */
   function runner(o) {
@@ -6070,9 +6234,12 @@ SA.ui = (function () {
       return r.lastStepAt && now_() - r.lastStepAt < 80 ? SA.flow.duration(1) : 0;
     };
     r.playBtn = button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { r.set(!r.running); } });
+    /* 2.4 · alcuni laboratori mostrano subito il primo campione: il pulsante dice comunque «Avvia» finché
+     * l'esperimento non è andato oltre quel primo passo */
+    function begun() { var c = o.count ? o.count() : null; return c && isFinite(c[0]) ? c[0] > 1 : o.progress() > 0; }
     function label() {
       r.playBtn.innerHTML = ''; r.playBtn.appendChild(icon(r.running ? 'pause' : 'play'));
-      r.playBtn.appendChild(document.createTextNode(r.running ? ' Pausa' : o.done() ? ' Riavvia' : o.progress() > 0 ? ' Riprendi' : ' Avvia'));
+      r.playBtn.appendChild(document.createTextNode(r.running ? ' Pausa' : o.done() ? ' Riavvia' : begun() ? ' Riprendi' : ' Avvia'));
       r.playBtn.setAttribute('aria-pressed', String(r.running));
       showProgress();
     }
@@ -6234,7 +6401,7 @@ SA.ui = (function () {
   }
 
   return { el: el, icon: icon, runner: runner, speedRate: speedRate, speedBatch: speedBatch, speedSlider: speedSlider,
-    speedControl: speedControl, speedIndex: speedIndex, speedFromIndex: fromIndex, autoPer: autoPer, stepsPerSecond: stepsPerSecond, perFrame: perFrame, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
+    speedControl: speedControl, speedIndex: speedIndex, speedFromIndex: fromIndex, autoPer: autoPer, stepsPerSecond: stepsPerSecond, perFrame: perFrame, keyPoints: keyPoints, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
     exportPNG: exportPNG, csv: csv, openDrawer: openDrawer, closeDrawer: closeDrawer, badge: badge, step: step, highlightR: highlightR,
     releaseRunner: function () { if (SA.ui.activeRunner && SA.ui.activeRunner.destroy) SA.ui.activeRunner.destroy(); SA.ui.activeRunner = null; } };
 })();
@@ -10636,7 +10803,7 @@ Object.assign(SA.englishRComments, {
   var original = null;
   var strings = {
     'Vai al contenuto':'Skip to main content',
-    'Laboratori di probabilità e inferenza':'Probability and statistical inference labs',
+    'Probabilità, inferenza, modelli, machine learning e spazio':'Probability, inference, models, machine learning and space',
     'Chiudi indice':'Close laboratory index',
     'Chiudi indice dei laboratori':'Close laboratory index',
     'Apri indice dei laboratori':'Open laboratory index',
@@ -12166,7 +12333,7 @@ SA.mobileTransport = (function () {
         mode==='spatial' ? spatial&&spatial.querySelector('.spatial-studio-panel') : null;
       if(!target)return;
       observed=target;
-      observer=new MutationObserver(schedule);
+      observer=new MutationObserver(soft);
       observer.observe(target,{childList:true,subtree:true,characterData:true,attributes:true,
         attributeFilter:['disabled','aria-pressed','data-busy','class']});
     }
@@ -12243,6 +12410,15 @@ SA.mobileTransport = (function () {
     function schedule() {
       if(disposed || frame)return;
       frame=requestAnimationFrame(update);
+    }
+    // 2.4 · durante una simulazione i contatori cambiano a ogni fotogramma: la barra si aggiorna al più 5 volte al
+    // secondo, perché ogni aggiornamento legge la geometria della pagina e costringe il browser a ricalcolarla.
+    var softAt=0,softT=null;
+    function soft(){
+      if(disposed||softT)return;
+      var wait=200-(Date.now()-softAt);
+      if(wait<=0){softAt=Date.now();schedule();return;}
+      softT=setTimeout(function(){softT=null;softAt=Date.now();schedule();},wait);
     }
     function resize(){schedule();}
     window.addEventListener('scroll',schedule,{passive:true});
@@ -12349,18 +12525,32 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var search = el('input.ux-sidebar-search', { type: 'search',
       'aria-label': SA.i18n.isEnglish() ? 'Find a laboratory' : 'Cerca un laboratorio',
       placeholder: SA.i18n.isEnglish() ? 'Search 31 laboratories…' : 'Cerca tra 31 laboratori…' });
+    /* 2.4 · la ricerca guarda anche nei testi (obiettivi, teoria, esercizi, bibliografia): prima i titoli, poi i
+     * laboratori che trattano il termine, segnalati come «nei testi». Confronto a inizio parola, senza accenti. */
+    var fold = function (v) { return String(v).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var index = {}, textOf = function (id) {
+      if (index[id]) return index[id];
+      var out = [], walk = function (v) { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); }); };
+      walk(SA.content && SA.content[id]); walk(SA.pedagogy && SA.pedagogy[id]); walk(SA.english && SA.english.labs && SA.english.labs[id]);
+      return (index[id] = fold(out.join(' ').replace(/<[^>]*>/g, ' ')));
+    };
+    var none = el('p.search-none', { role: 'status', hidden: true });
     search.addEventListener('input', function () {
-      var query = search.value.trim().toLocaleLowerCase();
+      var query = fold(search.value.trim()), rx = query ? new RegExp('(^|[^a-z0-9])' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : null, total = 0;
       nav.querySelectorAll('ul.nav-list').forEach(function (list) {
         var shown = 0;
         list.querySelectorAll('li').forEach(function (item) {
-          var match = !query || item.textContent.toLocaleLowerCase().includes(query);
-          item.hidden = !match; if (match) shown++;
+          var a = item.querySelector('a'), title = !rx || rx.test(fold(a.children[0].textContent + ' ' + a.children[1].textContent)), body = !title && query.length > 1 && rx.test(textOf(a.dataset.id));
+          var tag = a.querySelector('.search-hit'); if (tag) tag.remove();
+          if (body) a.children[1].appendChild(el('small.search-hit', SA.i18n.isEnglish() ? 'in the text' : 'nei testi'));
+          item.hidden = !(title || body); if (title || body) { shown++; total++; }
         });
         list.hidden = !shown;
         if (list.previousElementSibling && list.previousElementSibling.classList.contains('nav-part'))
           list.previousElementSibling.hidden = !shown;
       });
+      none.hidden = !query || total > 0;
+      none.textContent = none.hidden ? '' : SA.i18n.isEnglish() ? 'No laboratory covers this term.' : 'Nessun laboratorio tratta questo termine.';
     });
     var themeBtn = SA.ui.button(SA.i18n.tr('Tema'), { icon: 'moon', cls: 'btn-ghost', onclick: toggleTheme, aria: SA.i18n.tr('Cambia tema chiaro/scuro') });
     var en = SA.i18n.isEnglish();
@@ -12379,8 +12569,8 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     sidebar.append(
       SA.ui.button(SA.i18n.tr('Chiudi indice'), { icon: 'close', cls: 'btn-ghost sidebar-close', aria: SA.i18n.tr('Chiudi indice dei laboratori'), onclick: function () { closeMenu(true); } }),
       el('a.brand', { href: '#/', html: SA.art.logo(38) + '<span class="brand-mark">Stat<span>Atlas</span></span>' }),
-      el('p.brand-tag', SA.i18n.tr('Laboratori di probabilità e inferenza')),
-      search, nav, el('div.sidebar-foot', themeBtn, lang));
+      el('p.brand-tag', SA.i18n.tr('Probabilità, inferenza, modelli, machine learning e spazio')),
+      search, none, nav, el('div.sidebar-foot', themeBtn, lang));
     SA.i18n.localizeSurface(sidebar);
   }
 
@@ -12697,7 +12887,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var z = zoom; zoom = null;
     z.ph.parentNode.replaceChild(z.fig, z.ph); z.fig.classList.remove('fig-in-modal');
     z.btn.textContent = '⤢'; z.btn.setAttribute('aria-label', SA.i18n.tr('Ingrandisci il grafico')); z.btn.title = SA.i18n.tr('Ingrandisci il grafico');
-    z.overlay.remove(); document.documentElement.classList.remove('zoom-open');
+    z.overlay.remove(); document.documentElement.classList.remove('zoom-open'); SA.plot.resetWidths();
     var cur = SA.currentLab && SA.labs[SA.currentLab]; if (cur && cur.redraw) cur.redraw();
     z.btn.focus();
   }
@@ -12710,7 +12900,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     box.appendChild(close);
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeZoom(); });
     fig.parentNode.replaceChild(ph, fig); box.appendChild(fig); fig.classList.add('fig-in-modal');
-    document.body.appendChild(overlay); document.documentElement.classList.add('zoom-open');
+    document.body.appendChild(overlay); document.documentElement.classList.add('zoom-open'); SA.plot.resetWidths();
     btn.textContent = '✕'; btn.setAttribute('aria-label', SA.i18n.isEnglish() ? 'Close enlarged chart' : 'Chiudi l’ingrandimento'); btn.title = SA.i18n.tr('Chiudi (Esc)');
     zoom = { fig: fig, ph: ph, overlay: overlay, btn: btn };
     var cur = SA.currentLab && SA.labs[SA.currentLab]; if (cur && cur.redraw) cur.redraw();
@@ -12779,8 +12969,11 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       fig.insertBefore(tabs, figs[0]); fig.insertBefore(rail, figs[0]);
       figs.forEach(function (f, i) {
         rail.appendChild(f);
-        var h = f.querySelector('.fig-title h3'), name = h ? h.textContent.trim() : 'Grafico ' + (i + 1);
-        tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, name.length > 28 ? name.slice(0, 27) + '…' : name));
+        var h = f.querySelector('.fig-title h3'), name = h && h.textContent.trim() || (SA.i18n.isEnglish() ? 'Chart ' : 'Grafico ') + (i + 1), short = function (n) { return n.length > 28 ? n.slice(0, 27) + '…' : n; };
+        var tab = el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, short(name));
+        tabs.appendChild(tab);
+        // alcuni titoli si compilano o cambiano dopo il montaggio (LAB 13): la scheda segue il titolo
+        if (h && window.MutationObserver) new MutationObserver(function () { var n = h.textContent.trim(); if (n) tab.textContent = short(n); }).observe(h, { childList: true, characterData: true, subtree: true });
       });
       rail.addEventListener('scroll', function () {
         var i = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth * 0.94));
@@ -12789,7 +12982,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     });
   }
   function enhanceLab(page, id) {
-    zoomable(page); arrangeFigures(page); if (SA.math) SA.math.typeset(page);
+    zoomable(page); arrangeFigures(page); focusableTables(page); if (SA.math) SA.math.typeset(page);
     var c = SA.content && SA.content[id], head = page.querySelector('.lab-head'), englishMode=SA.i18n.isEnglish();
     if (head) {
       var text = head.firstElementChild, btn = head.querySelector(':scope > .btn');
@@ -12840,6 +13033,17 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       tbl.parentNode.insertBefore(el('div.table-guide', el('strong', englishMode ? 'How to read the table. ' : 'Come leggere la tabella. '), englishMode ? SA.english.labs[id].essential : c.tabella), tbl);
       tbl.parentNode.insertBefore(el('p.table-scroll-hint', 'Scorri orizzontalmente la tabella per vedere tutte le colonne.'), tbl);
     }
+  }
+
+  /* 2.4 · le tabelle che scorrono in orizzontale si raggiungono e si scorrono anche da tastiera */
+  function focusableTables(page) {
+    page.querySelectorAll('.tbl-wrap').forEach(function (w) {
+      var sync = function () {
+        if (w.scrollWidth > w.clientWidth + 1) { w.setAttribute('tabindex', '0'); w.setAttribute('role', 'region'); w.setAttribute('aria-label', SA.i18n.isEnglish() ? 'Table, scrolls horizontally' : 'Tabella, scorre in orizzontale'); }
+        else { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
+      };
+      sync(); if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(w); if (w.firstElementChild) ro.observe(w.firstElementChild); }
+    });
   }
 
   function route() {
@@ -12912,6 +13116,12 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     menuBtn.addEventListener('click', toggleMenu);
     menuBackdrop = el('div.nav-backdrop', { 'aria-hidden': 'true', onclick: function () { closeMenu(true); } });
     menuBackdrop.hidden = true; document.body.appendChild(menuBackdrop);
+    // 2.4 · cambio di larghezza (rotazione del telefono): si rileggono le misure e si ridisegnano i grafici
+    var lastW = window.innerWidth, rzT = null;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rzT);
+      rzT = setTimeout(function () { SA.plot.resetWidths(); if (current && current.redraw) { current.redraw(); if (SA.ui.activeRunner) SA.ui.activeRunner.refresh(); } }, 160);
+    });
     window.addEventListener('resize', function () { if (!compactLayout()) sidebar.classList.remove('open'); updateMenuAccessibility(); });
     document.addEventListener('keydown', mobileMenuKeydown);
     updateMenuAccessibility();
@@ -13600,7 +13810,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
           el('label.field', el('span', 'Osservazioni N'), nSel), el('label.field', el('span', 'Seed'), seedIn)),
         run.controls('Una osservazione'));
-      figPdf = el('div'); figCdf = el('div'); legendPdf = el('div.legend'); legendCdf = el('div.legend'); lawCard = el('div.panel');
+      figPdf = el('div'); figCdf = el('div'); legendPdf = el('div.legend'); legendCdf = el('div.legend'); lawCard = el('div.panel.law-card');
       s3.body.appendChild(el('div.lab-grid', controls, el('div.figure', lawCard,
         el('div.fig', el('div.fig-title', el('h3', 'Densità e frequenze'), legendPdf),
           bar3d = el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 4px' }), figPdf),
@@ -13621,7 +13831,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         el('p', el('button.btn.btn-ghost', { type: 'button', onclick: function () { openT('adv'); } }, SA.ui.icon('book'), ' Inversione, Glivenko–Cantelli e DKW (livello avanzato)')));
 
       var s6 = SA.ui.step('6', 'Mappa delle relazioni', 'Come le leggi si generano l’una dall’altra');
-      mapBox = el('div.fig'); relList = el('div.prose');
+      mapBox = el('div.fig.law-map'); relList = el('div.prose');
       s6.body.append(el('p.muted', 'Clicca una legge per esplorarla. Linea continua: relazione esatta; tratteggio: approssimazione. Passa sopra o tocca una freccia per leggere la relazione.'),
         mapBox, relList);
 
@@ -13681,13 +13891,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   /* ---------- grafici ---------- */
   var figA, figB, legA, legB, view3 = { az: -0.6, el: 0.55 };
   function drawScatter() {
-    var m = M(), P = SA.plot, W = 720, H = 430, ml = 52, mr = 110, mt = 96, mb = 44, yl = m.ylim;
+    var m = M(), P = SA.plot, W = 720, H = 430, ml = 52, mr = 110, mt = 96, mb = 44, yl = m.ylim, cs = P.size(figA, W, H), HT = 70, WR = 80;
+    if (cs) { W = cs.W; H = Math.round(0.98 * W); ml = 34; mr = 58; mt = 66; mb = 40; HT = 42; WR = 46; }
     figA.innerHTML = '';
     var t = SA.theme(), root = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Nuvola di punti con istogrammi marginali', 'font-family': t.sans, 'font-size': 12, xmlns: 'http://www.w3.org/2000/svg' }, figA);
     var x = P.scale(-LIM, LIM, ml, W - mr), y = P.scale(yl[0], yl[1], H - mb, mt), g = P.svg('g', null, root);
     // assi
     P.svg('rect', { x: ml, y: mt, width: W - mr - ml, height: H - mb - mt, fill: 'none', stroke: t.rule }, g);
-    P.ticks(-LIM, LIM, 8).forEach(function (v) { P.text(g, x(v), H - mb + 17, String(v).replace('-', '−'), { 'text-anchor': 'middle', fill: t.ink_3 }); });
+    P.ticks(-LIM, LIM, cs ? 5 : 8).forEach(function (v) { P.text(g, x(v), H - mb + 17, String(v).replace('-', '−'), { 'text-anchor': 'middle', fill: t.ink_3 }); });
     P.ticks(yl[0], yl[1], 6).forEach(function (v) { P.text(g, ml - 8, y(v) + 4, String(v).replace('-', '−'), { 'text-anchor': 'end', fill: t.ink_3 }); });
     P.text(g, (ml + W - mr) / 2, H - 8, 'x', { 'text-anchor': 'middle', fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
     P.text(g, ml + 6, mt + 14, 'y', { fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
@@ -13706,7 +13917,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.svg('path', { d: P.path(pts), fill: 'none', stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' }, g);
     // istogrammi marginali (sopra: X, a destra: Y) con densità N(0,1) o teorica
     var cx = S.cx, cy = S.cy, bx = 2 * LIM / NB, by = (yl[1] - yl[0]) / NB;
-    var hTop = 70, sTop = hTop / 0.5, wR = 80, sR = wR / (S.model === 'norm' ? 0.5 : 0.6);
+    var hTop = HT, sTop = hTop / 0.5, wR = WR, sR = wR / (S.model === 'norm' ? 0.5 : 0.6);
     for (i = 0; i < NB; i++) {
       if (S.k) {
         var hx = Math.min(hTop, sTop * cx[i] / (S.k * bx)), hy = Math.min(wR, sR * cy[i] / (S.k * by));
@@ -13719,7 +13930,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var my = []; for (i = 0; i <= 120; i++) { var vv = yl[0] + (yl[1] - yl[0]) * i / 120; my.push([W - mr + 8 + Math.min(wR, sR * margY(vv)), y(vv)]); }
     P.svg('path', { d: P.path(my), fill: 'none', stroke: t.c_theory, 'stroke-width': 1.6 }, g);
     P.text(g, ml, 14, 'marginale di X', { fill: t.ink_3, 'font-size': 11 });
-    P.text(g, W - mr + 8, H - mb + 17, 'marginale di Y', { fill: t.ink_3, 'font-size': 11 });
+    P.text(g, cs ? W - 2 : W - mr + 8, cs ? H - 8 : H - mb + 17, 'marginale di Y', { 'text-anchor': cs ? 'end' : 'start', fill: t.ink_3, 'font-size': 11 });
   }
   var margCache = {};
   function margY(v) { // densità marginale di Y: esatta per la normale, integrata numericamente per il modello quadratico
@@ -13992,8 +14203,9 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
    * ultimi 1500 punti conserva esattamente la semantica precedente del lab. */
   var mcCanvas = null, mcLayer = null, mcMissLayer = null, mcLayerKey = '', mcDrawn = 0, mcFrom = 0, mcData = null, mcObserver = null;
   function drawMcSquare() {
-    var F = fun(), th = SA.theme(), w = 720, h = 330, L = 230, R = 210, T = 16, B = 42;
-    if (!mcCanvas || mcCanvas.parentNode !== figA || figA.firstChild !== mcCanvas) {
+    var F = fun(), th = SA.theme(), w = 720, h = 330, L = 230, R = 210, T = 16, B = 42, cs = SA.plot.size(figA, w, h);
+    if (cs) { w = cs.W; h = Math.min(320, w); L = 38; R = 14; T = 12; } // 2.4 · telefoni: quadrato a tutta larghezza
+    if (!mcCanvas || +mcCanvas.dataset.exportWidth !== w || mcCanvas.parentNode !== figA || figA.firstChild !== mcCanvas) {
       mcCanvas = SA.flow.canvas(figA, w, h, 'Punti nel quadrato unitario');
       mcCanvas.dataset.exportWidth = w; mcCanvas.dataset.exportHeight = h;
       mcLayer = document.createElement('canvas'); mcMissLayer = document.createElement('canvas'); mcLayerKey = ''; mcDrawn = 0; mcFrom = 0; mcData = null;
@@ -14031,7 +14243,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     ticks.forEach(function (v) { pos = Y(v); ctx.beginPath(); ctx.setLineDash(v === 0 ? [] : [2, 4]); ctx.moveTo(L, pos); ctx.lineTo(L + pw, pos); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), L - 8, pos); });
     ctx.setLineDash([]); ctx.strokeStyle = th.rule_2; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(L + pw, Y(0)); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    SA.plot.ticks(0, 1, 8).forEach(function (v) { pos = X(v); ctx.beginPath(); ctx.moveTo(pos, Y(0)); ctx.lineTo(pos, Y(0) + 5); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), pos, Y(0) + 7); });
+    SA.plot.ticks(0, 1, cs ? 5 : 8).forEach(function (v) { pos = X(v); ctx.beginPath(); ctx.moveTo(pos, Y(0)); ctx.lineTo(pos, Y(0) + 5); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), pos, Y(0) + 7); });
     ctx.fillStyle = th.ink_2; ctx.font = 'italic 13px ' + (th.serif || 'serif'); ctx.fillText('u', L + pw / 2, h - 19);
     ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'left'; ctx.fillStyle = th.ink_3; ctx.fillText('v', L + 6, T);
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
@@ -14368,7 +14580,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       pts.push([f.x(S.k), clipY(S.path[j][S.k - 1])]);
       Pl.svg('path', { d: Pl.path(pts), fill: 'none', stroke: t[COLORS[j]], 'stroke-width': 1.8, 'stroke-dasharray': DASH[j], 'stroke-linejoin': 'round' }, g);
     }
-    if (!S.k) { var m = Pl.svg('text', { x: 360, y: 140, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g); m.textContent = 'Premi ▶: a ogni passo ogni traiettoria riceve una nuova osservazione'; }
+    if (!S.k) { Pl.text(g, f.W / 2, f.m.t + 34, 'Premi ▶: a ogni passo ogni traiettoria riceve una nuova osservazione', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); }
   }
   /* ---------- 2.4 · rappresentazioni per chi non è del mestiere (modalità grandi numeri) ---------- */
   function drawFar() {
@@ -14388,7 +14600,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       Pl.svg('path', { d: Pl.path(pts) + 'L' + f.x(S.k).toFixed(1) + ',' + f.y(0).toFixed(1) + 'L' + f.x(1).toFixed(1) + ',' + f.y(0).toFixed(1) + 'Z', fill: t.c2, 'fill-opacity': 0.12, stroke: 'none' }, g);
       Pl.svg('path', { d: Pl.path(pts), fill: 'none', stroke: t.c2, 'stroke-width': 2 }, g);
       Pl.svg('circle', { cx: f.x(S.k), cy: f.y(S.far[S.k - 1]), r: 4, fill: t.c2 }, g);
-      Pl.text(g, Math.min(f.x(S.k) + 8, 600), Math.max(f.m.t + 12, f.y(S.far[S.k - 1]) - 8), Math.round(100 * S.far[S.k - 1]) + '%', { fill: t.c2, 'font-size': 12.5, 'font-weight': 700 });
+      Pl.text(g, Math.min(f.x(S.k) + 8, f.W - 120), Math.max(f.m.t + 12, f.y(S.far[S.k - 1]) - 8), Math.round(100 * S.far[S.k - 1]) + '%', { fill: t.c2, 'font-size': 12.5, 'font-weight': 700 });
     }
   }
   function drawFan() {
@@ -14450,7 +14662,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       }
       Pl.svg('path', { d: hp, fill: t.c2, 'fill-opacity': 0.13, stroke: t.c2, 'stroke-width': 1.2, 'stroke-opacity': 0.75 }, g);
     }
-    if (!S.sample) { var m = Pl.svg('text', { x: 360, y: 64, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g); m.textContent = 'Ogni passo genera un intero campione di n osservazioni'; return; }
+    if (!S.sample) { Pl.text(g, f.W / 2, 64, 'Ogni passo genera un intero campione di n osservazioni', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var x = S.sample.x, out = 0, show = Math.min(x.length, 400);
     for (i = 0; i < show; i++) {
       if (x[i] < r[0] || x[i] > r[1]) { out++; continue; }
@@ -14907,7 +15119,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     if (d.disc) lo = -0.6;
     var f = P.frame(figA, { W: 720, H: 260, x: [+lo.toPrecision(3), +hi.toPrecision(3)], y: [0, d.disc ? 0.4 : +(1.3 * maxDens(Ld, d.p, lo, hi)).toPrecision(2)], xlabel: 'x', ylabel: d.disc ? 'frequenza relativa' : 'densità', label: 'Dati e modello stimato' });
     var t = f.t, g = f.g, i;
-    if (!c) { P.text(g, 360, 120, 'Servono almeno 10 osservazioni: premi ▶', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!c) { P.text(g, f.W / 2, 120, 'Servono almeno 10 osservazioni: premi ▶', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var x = c.sorted, n = x.length;
     if (d.disc) {
       for (var v = 0; v <= hi; v++) {
@@ -15230,8 +15442,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var lab = P.svg('text', { x: f.x(THETA) + 4, y: bandTop + 4, fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, g);
     lab.textContent = 'θ';
     if (!S.last) {
-      var msg = P.svg('text', { x: W / 2, y: 60, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g);
-      msg.textContent = 'Premi ▶ o “passo” per estrarre il primo campione';
+      P.text(g, f.W / 2, 60, 'Premi ▶ o “passo” per estrarre il primo campione', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
       return;
     }
     var x = S.last.x, left = 0, right = 0;
@@ -15284,11 +15495,9 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       return EST[e].label.toLowerCase() + ' ' + S.out[e] + ' (' + SA.fmt(100 * S.out[e] / S.k, 1) + '%)';
     });
     if (notes.length) {
-      var tx = P.svg('text', { x: f.W - f.m.r, y: f.m.t + 12, 'text-anchor': 'end', fill: t.accent, 'font-size': 11.5, 'font-weight': 600 }, g);
-      tx.textContent = 'Fuori scala: ' + notes.join(' · ');
+      P.text(g, f.W - f.m.r, f.m.t + (f.W < 480 ? 27 : 12), 'Fuori scala: ' + notes.join(' · '), { 'text-anchor': 'end', fill: t.accent, 'font-size': 11.5, 'font-weight': 600 });
     }
-    var cnt = P.svg('text', { x: f.m.l + 8, y: f.m.t + 12, fill: t.ink_3, 'font-size': 11.5 }, g);
-    cnt.textContent = S.k + ' campioni su ' + S.M;
+    P.text(g, f.m.l + 8, f.m.t + 12, S.k + ' campioni su ' + S.M, { fill: t.ink_3, 'font-size': 11.5 });
   }
 
   function buildLegend() {
@@ -15880,7 +16089,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   var figA, figB, legA, legB;
   function drawLik() {
     var m = M(), P = SA.plot, x = S.last;
-    if (!x) { var f0 = P.frame(figA, { W: 720, H: 290, x: [S.hlo, S.hhi], y: [-6, 0.4], xlabel: m.par, label: 'Log-verosimiglianza' }); P.text(f0.g, 360, 130, 'Premi ▶ o “passo” per osservare il primo campione', { 'text-anchor': 'middle', fill: f0.t.ink_3, 'font-size': 13 }); return; }
+    if (!x) { var f0 = P.frame(figA, { W: 720, H: 290, x: [S.hlo, S.hhi], y: [-6, 0.4], xlabel: m.par, label: 'Log-verosimiglianza' }); P.text(f0.g, f0.W / 2, 130, 'Premi ▶ o “passo” per osservare il primo campione', { 'text-anchor': 'middle', fill: f0.t.ink_3, 'font-size': 13 }); return; }
     var th = m.mle(x), sd = m.irregular ? S.theta / S.n * 3 : 1 / Math.sqrt(Math.max(1e-9, S.n * m.I(S.theta)));
     var lo = m.irregular ? Math.max(1e-6, th * 0.85) : th - 4 * sd, hi = m.irregular ? th * 1.5 : th + 4 * sd;
     if (m.pos) lo = Math.max(lo, 1e-3); if (m.unit) { lo = Math.max(lo, 0.005); hi = Math.min(hi, 0.995); }
@@ -15893,7 +16102,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.curve(f, function (v) { var l = m.ll(v, x) - l0; return isFinite(l) ? Math.max(l, -6) : NaN; }, f.x.domain[0], f.x.domain[1], { stroke: t.c1, 'stroke-width': 2.4 }, S.n >= 10000 ? 80 : 400);
     if (m.irregular) P.svg('line', { x1: f.x(th), x2: f.x(th), y1: f.y(0), y2: f.y(-6), stroke: t.c1, 'stroke-width': 2 }, g);
     P.svg('line', { x1: f.x(S.theta), x2: f.x(S.theta), y1: f.m.t, y2: f.y(-6), stroke: t.ink, 'stroke-dasharray': '3 3' }, g);
-    P.text(g, f.x(S.theta) + 4, f.m.t + 12, m.par + ' vero', { fill: t.ink_2, 'font-size': 11.5 });
+    P.text(g, f.x(S.theta) + (th > S.theta ? -4 : 4), f.m.t + 12, m.par + ' vero', { 'text-anchor': th > S.theta ? 'end' : 'start', fill: t.ink_2, 'font-size': 11.5 });
     P.marker(g, 'circle', f.x(th), f.y(0), 11, t.c1, t.card);
     P.text(g, f.x(th) + 8, f.y(0) + 16, 'θ̂ = ' + SA.fmt(th, 3), { fill: t.c1, 'font-size': 12, 'font-weight': 600 });
   }
@@ -16222,7 +16431,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       if (!ok) P.marker(g, 'diamond', cl((S.lo[i] + S.hi[i]) / 2), y, 9, t.c2).setAttribute('data-flow', 'cim' + i);
       if (S.hi[i] - S.lo[i] < 1e-12) P.svg('circle', { cx: cl(S.lo[i]), cy: y, r: 3, fill: t.c2 }, g);
     }
-    if (!S.k) P.text(g, 360, 150, 'Premi ▶: ogni passo è un nuovo campione e un nuovo intervallo', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
+    if (!S.k) P.text(g, f.W / 2, 150, 'Premi ▶: ogni passo è un nuovo campione e un nuovo intervallo', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
   }
   function drawCoverage() {
     var P = SA.plot, L = S.level, ex = exactCoverage(), B = S.B, ylo = Math.min(L - 0.12, ex - 0.04), yhi = Math.min(1, Math.max(L + 0.06, ex + 0.03));
@@ -16486,8 +16695,9 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       P.svg('line', { x1: f.x(v), x2: f.x(v), y1: f.m.t, y2: yb, stroke: t.ink, 'stroke-width': 1.2 }, g);
       P.text(g, f.x(v) + 4, f.m.t + 10, (v < 0 ? '−' : '') + 'z* = ' + SA.fmt(Math.abs(v), 3), { fill: t.ink_2, 'font-size': 11.5 });
     });
-    P.text(g, f.x(0), f.y(0.41), 'H₀: μ = μ₀', { 'text-anchor': 'middle', fill: t.c2, 'font-size': 12, 'font-weight': 600 });
-    P.text(g, f.x(m), f.y(0.41) - (Math.abs(m) < 1.2 ? 16 : 0), 'H₁: μ = μ₀ + ' + SA.fmt(S.delta, 2) + 'σ', { 'text-anchor': 'middle', fill: t.c1, 'font-size': 12, 'font-weight': 600 });
+    var near = Math.abs(f.x(m) - f.x(0)) < 125, cp = f.W < 480 && near, side = m < 0 ? -1 : 1; // telefoni: etichette ai due lati dei picchi
+    P.text(g, f.x(0) + (cp ? 12 * side : 0), f.y(0.41), 'H₀: μ = μ₀', { 'text-anchor': cp ? (side > 0 ? 'end' : 'start') : 'middle', fill: t.c2, 'font-size': 12, 'font-weight': 600 });
+    P.text(g, f.x(m) - (cp ? 12 * side : 0), f.y(0.41) + (cp && Math.abs(f.x(m) - f.x(0)) < 30 ? 15 : near && !cp ? -16 : 0), 'H₁: μ = μ₀ + ' + SA.fmt(S.delta, 2) + 'σ', { 'text-anchor': cp ? (side > 0 ? 'start' : 'end') : 'middle', fill: t.c1, 'font-size': 12, 'font-weight': 600 });
   }
   function drawPower() {
     var P = SA.plot, f = P.frame(figB, { W: 720, H: 250, x: [0, 1.5], y: [0, 1], xlabel: 'effetto δ = (μ − μ₀)/σ', ylabel: 'potenza', label: 'Curva di potenza' });
@@ -16800,6 +17010,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       S.pts.splice(+c.getAttribute('data-i'), 1); S.manual = true; refresh();
     });
   }
+  function bindKeys() {
+    var clamp = function (q) { return [Math.max(-0.5, Math.min(10.5, q[0])), q[1]]; };
+    SA.ui.keyPoints(figA, { label: 'Punti del grafico, modificabili da tastiera', labelEn: 'Chart points, editable from the keyboard', step: [0.1, 0.2],
+      count: function () { return S.pts.length; }, get: function (i) { return S.pts[i]; }, at: function (i) { return [frameA.x(S.pts[i][0]), frameA.y(S.pts[i][1])]; },
+      set: function (i, q) { run.stop(); S.pts[i] = clamp(q); S.manual = true; refresh(); },
+      add: function () { run.stop(); S.pts.push([S.x0, ols(S.pts).b0 + ols(S.pts).b1 * S.x0]); S.manual = true; refresh(); },
+      remove: function (i) { if (S.pts.length <= 3) return; run.stop(); S.pts.splice(i, 1); S.manual = true; refresh(); } });
+  }
   function drawInfluence() {
     var P = SA.plot, f = ols(S.pts), hmax = Math.max(0.5, Math.max.apply(null, f.diag.map(function (d) { return d.h; })) * 1.1);
     var rmax = Math.max(3, Math.max.apply(null, f.diag.map(function (d) { return isFinite(d.r) ? Math.abs(d.r) : 0; })) * 1.1);
@@ -16862,7 +17080,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     }
     ctx.restore();
     ctx.fillStyle = th.ink_3; ctx.font = '11.5px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + 6);
+    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + (c.w < 480 ? A.ph - 18 : 6));
   }
   function drawScene() { if (tween() < 1) drawMain(); drawEllipses(); }
   function legends() {
@@ -16983,7 +17201,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   var run, codeBox, ctrlBox;
   function refresh(light) { S.yr = drag != null ? S.yr : null; drawMain(); drawInfluence(); if (!light) { updateTable(); } }
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); drawIntercepts(); if (scene) scene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { S.yr = null; var lv = SA.plot.live; lv(figA, full, drawMain); lv(figB, full, drawInfluence); lv(figC, full, drawSlopes); lv(figD, full, drawIntercepts); if (scene) scene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -17054,7 +17272,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       cvE = SA.flow.canvas(figE, 720, 440, 'Coppie di stime di intercetta e pendenza con le ellissi di equiprobabilità'); layerE = SA.flow.layer();
       if (scene) scene.stop(); scene = SA.flow.scene(drawScene);
       if (window.ResizeObserver) { resizeObserver = new ResizeObserver(function () { if (scene) scene.invalidate(); }); resizeObserver.observe(figE); }
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (resizeObserver) resizeObserver.disconnect(); resizeObserver = null; if (scene) scene.stop(); scene = null; },
@@ -17149,7 +17367,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var F = P.frame(figA, { W: 720, H: 320, x: [0, 10], y: [+yl[0].toFixed(0), +yl[1].toFixed(0)], xlabel: 'x', ylabel: 'y', label: 'Campione corrente e rette stimate' });
     var t = F.t, g = F.g;
     P.curve(F, function (x) { return B0 + B1 * x; }, 0, 10, { stroke: t.ink_3, 'stroke-dasharray': '2 3', 'stroke-width': 1.2 });
-    if (!S.last) { P.text(g, 360, 140, 'Premi ▶: ogni passo genera un nuovo campione e tre stime', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!S.last) { P.text(g, F.W / 2, 140, 'Premi ▶: ogni passo genera un nuovo campione e tre stime', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var y = S.last.y, out = 0;
     for (var i = 0; i < S.n; i++) {
       if (y[i] < yl[0] || y[i] > yl[1]) { out++; P.svg('path', { d: 'M' + F.x(S.x[i]) + ',' + (y[i] > yl[1] ? F.m.t + 2 : F.y(yl[0]) - 2) + 'l-4,' + (y[i] > yl[1] ? 7 : -7) + 'h8z', fill: t.accent }, g); continue; }
@@ -17265,7 +17483,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawData(); drawSlopes(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawData); lv(figB, full, drawSlopes); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     ctrlBox.append(
@@ -17417,7 +17635,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     });
     ctx.strokeStyle = t.ink; ctx.lineWidth = 1.5; var x0 = a.X(S.b0), y0 = a.Y(S.b1); ctx.beginPath(); ctx.moveTo(x0 - 6, y0); ctx.lineTo(x0 + 6, y0); ctx.moveTo(x0, y0 - 6); ctx.lineTo(x0, y0 + 6); ctx.stroke(); ctx.restore();
     ctx.fillStyle = t.ink_3; ctx.font = '11px ' + (t.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('Stime finite: ' + S.ok + ' · entro il 95%: ' + (S.ok ? SA.fmt(100 * S.in95 / S.ok, 1) + '%' : '—') + (S.outJoint ? ' · fuori scala: ' + S.outJoint : ''), a.L + a.pw - 4, a.T + 4);
+    ctx.fillText('Stime finite: ' + S.ok + ' · entro il 95%: ' + (S.ok ? SA.fmt(100 * S.in95 / S.ok, 1) + '%' : '—') + (S.outJoint ? ' · fuori scala: ' + S.outJoint : ''), a.L + a.pw - 4, a.T + (c.w < 480 ? a.ph - 16 : 4));
   }
   function drawData() {
     var P = SA.plot, logit = S.fam === 'logit', ymax = logit ? 1.1 : Math.max(4, F().mu(S.b0 + 2 * Math.abs(S.b1)) * 1.6);
@@ -17425,7 +17643,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var f = P.frame(figA, { W: 720, H: 300, x: [-2.2, 2.2], y: [logit ? -0.1 : 0, +ymax.toPrecision(2)], xlabel: 'x', ylabel: F().ylab, label: 'Campione corrente e curva stimata' });
     var t = f.t, g = f.g;
     P.curve(f, function (x) { return F().mu(S.b0 + S.b1 * x); }, -2.2, 2.2, { stroke: t.ink_3, 'stroke-dasharray': '2 3', 'stroke-width': 1.4 });
-    if (!S.last) { P.text(g, 360, 130, 'Premi ▶: ogni passo è un nuovo campione e un nuovo adattamento', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!S.last) { P.text(g, f.W / 2, 130, 'Premi ▶: ogni passo è un nuovo campione e un nuovo adattamento', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     for (var i = 0; i < S.n; i++) {
       var jit = logit ? ((i * 0.618034) % 1 - 0.5) * 0.06 : 0;
       P.svg('circle', { cx: f.x(S.x[i]), cy: f.y(S.last.y[i] + jit), r: 3.4, fill: t.ink, 'fill-opacity': 0.5 }, g);
@@ -17546,7 +17764,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawData(); drawEst(); drawIntercept(); if (jointScene) jointScene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawData); lv(figB, full, drawEst); lv(figIntercept, full, drawIntercept); if (jointScene) jointScene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sl = function (lab, key, mn, mx) { return SA.ui.slider(lab, { min: mn, max: mx, step: 0.1, value: S[key], format: function (v) { return SA.fmt(v, 1); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -18101,6 +18319,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     figA.addEventListener('dblclick', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-i]'); if (!c || S.pts.length <= 4) return; S.pts.splice(+c.getAttribute('data-i'), 1); S.manual = true; refresh(); });
   }
 
+  function bindKeys() {
+    SA.ui.keyPoints(figA, { label: 'Punti del grafico, modificabili da tastiera', labelEn: 'Chart points, editable from the keyboard', step: [0.1, 0.2],
+      count: function () { return S.pts.length; }, get: function (i) { return S.pts[i]; }, at: function (i) { return [frameA.x(S.pts[i][0]), frameA.y(S.pts[i][1])]; },
+      set: function (i, q) { run.stop(); S.pts[i] = [Math.max(0, Math.min(10, q[0])), q[1]]; S.manual = true; refresh(); },
+      add: function () { run.stop(); S.pts.push([5, S.pts.reduce(function (a, p) { return a + p[1]; }, 0) / S.pts.length]); S.manual = true; refresh(); },
+      remove: function (i) { if (S.pts.length <= 4) return; run.stop(); S.pts.splice(i, 1); S.manual = true; refresh(); } });
+  }
+
   /* ---------- tabella ---------- */
   var tblBody, kpiBox, fbBox, interpBox, predBox;
   function updateTable() {
@@ -18236,7 +18462,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       var s6 = SA.ui.step('6', 'Riproduci in R', 'quantreg::rq()'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab14_quantilica.R');
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1, tidyverse e quantreg.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
@@ -18542,6 +18768,12 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (!q) return; S.bh = q; drawGeo(); }));
     figA.addEventListener('pointerup', function () { if (!drag) return; drag = false; updateTable(); codeBox.refresh(); });
   }
+  function bindKeys() {
+    var c = function (v) { return Math.max(-2.4, Math.min(2.4, v)); };
+    SA.ui.keyPoints(figA, { label: 'Stima dei minimi quadrati, spostabile da tastiera', labelEn: 'Least squares estimate, movable from the keyboard', step: [0.1, 0.1], enabled: function () { return S.view === 'geo'; },
+      count: function () { return 1; }, get: function () { return S.bh; }, at: function () { return [frameA.x(S.bh[0]), frameA.y(S.bh[1])]; },
+      set: function (i, q) { S.bh = [c(q[0]), c(q[1])]; drawGeo(); updateTable(); codeBox.refresh(); } });
+  }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var seg = el('div.seg', { role: 'group', 'aria-label': 'Vista' });
@@ -18597,7 +18829,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1, tidyverse e, per il confronto, glmnet.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
       if (S.view === 'path') initPath();
-      buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind();
+      buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
@@ -18970,9 +19202,14 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   }
   function drawCompare() {
     var P = SA.plot, k = Math.max(1, S.k), v = [['Retta', S.ise.lin / k, 'c1'], ['Segmentata', S.ise.seg / k, 'accent'], ['Spline cubica (7 parametri)', S.ise.spl / k, 'c3']], mx = Math.max.apply(null, v.map(function (q) { return q[1]; })) * 1.15 || 1;
-    figD.innerHTML = ''; var t = SA.theme(), svg = P.svg('svg', { viewBox: '0 0 720 150', role: 'img', 'aria-label': 'Errore di stima della funzione media', 'font-family': t.sans, 'font-size': 13 }, figD);
+    var cs = P.size(figD, 720, 150), W = cs ? cs.W : 720; figD.innerHTML = ''; var t = SA.theme(), svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + (cs ? 156 : 150), role: 'img', 'aria-label': 'Errore di stima della funzione media', 'font-family': t.sans, 'font-size': 13 }, figD);
     v.forEach(function (q, i) {
       var y = 18 + i * 42, w = 470 * q[1] / mx;
+      if (cs) { // telefoni: etichetta sopra la barra
+        y = 4 + i * 50; w = (W - 70) * q[1] / mx; P.text(svg, 4, y + 12, q[0], { fill: t.ink_2 });
+        P.svg('rect', { x: 4, y: y + 18, width: Math.max(1, w), height: 20, rx: 4, fill: t[q[2]], 'fill-opacity': 0.75 }, svg);
+        P.text(svg, 10 + w, y + 33, SA.fmt(q[1], 4), { fill: t.ink, 'font-weight': 600 }); return;
+      }
       P.text(svg, 196, y + 18, q[0], { 'text-anchor': 'end', fill: t.ink_2 });
       P.svg('rect', { x: 206, y: y, width: Math.max(1, w), height: 26, rx: 4, fill: t[q[2]], 'fill-opacity': 0.75 }, svg);
       P.text(svg, 212 + w, y + 18, SA.fmt(q[1], 4), { fill: t.ink, 'font-weight': 600 });
@@ -19490,24 +19727,21 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     FA = P.frame(figA, { W: 720, H: 520, x: R[0], y: R[1], xlabel: 'x₁', ylabel: 'x₂' + (S.scale !== 1 ? ' (scala × ' + S.scale + ')' : ''), label: 'Regioni di classificazione kNN, frontiera di Bayes e punto interrogato' });
     var t = FA.t, g = FA.g, i, j;
     if (!a.grid || a.grid.k !== S.kShow) { // regioni kNN su una griglia NG × NG
-      var cells = new Uint8Array(NG * NG);
-      for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-        var p = [R[0][0] + (R[0][1] - R[0][0]) * (i + 0.5) / NG, R[1][0] + (R[1][1] - R[1][0]) * (j + 0.5) / NG];
-        var nb = SA.ml.nearest(a.Ztr, toZ(p), S.kShow).idx, s = 0; for (var h = 0; h < nb.length; h++) s += a.tr.y[nb[h]];
-        cells[i * NG + j] = s > S.kShow / 2 ? 1 : 0;
-      }
+      var px = [], py = []; // centri delle celle, già nella scala usata dalle distanze
+      for (i = 0; i < NG; i++) { px.push(R[0][0] + (R[0][1] - R[0][0]) * (i + 0.5) / NG); py.push(R[1][0] + (R[1][1] - R[1][0]) * (i + 0.5) / NG); }
+      var cells = SA.ml.voteGrid(a.Ztr, a.tr.y, px.map(function (v) { return toZ([v, 0])[0]; }), py.map(function (v) { return toZ([0, v])[1]; }), S.kShow);
       a.grid = { k: S.kShow, cells: cells };
     }
-    var cw = (FA.x(R[0][1]) - FA.x(R[0][0])) / NG, ch = (FA.y(R[1][0]) - FA.y(R[1][1])) / NG, d0 = '', d1 = '';
-    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) { var rc = 'M' + (FA.x(R[0][0]) + i * cw).toFixed(1) + ',' + (FA.y(R[1][0]) - (j + 1) * ch).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (ch + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z'; if (a.grid.cells[i * NG + j]) d1 += rc; else d0 += rc; }
-    P.svg('path', { d: d0, fill: t.c1, 'fill-opacity': 0.13 }, g); P.svg('path', { d: d1, fill: t.c2, 'fill-opacity': 0.13 }, g);
+    var cw = (FA.x(R[0][1]) - FA.x(R[0][0])) / NG, ch = (FA.y(R[1][0]) - FA.y(R[1][1])) / NG;
+    var cp = P.cellPaths(NG, function (a1, b1) { return a.grid.cells[a1 * NG + b1]; }, FA.x(R[0][0]), FA.y(R[1][0]), cw, ch);
+    P.svg('path', { d: cp[0] || '', fill: t.c1, 'fill-opacity': 0.13 }, g); P.svg('path', { d: cp[1] || '', fill: t.c2, 'fill-opacity': 0.13 }, g);
     // frontiera di Bayes
     var bl = { stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' };
     P.svg('line', Object.assign({ x1: FA.x(0), x2: FA.x(0), y1: FA.y(R[1][0]), y2: FA.y(R[1][1]) }, bl), g);
     if (S.sc === 'xor') P.svg('line', Object.assign({ x1: FA.x(R[0][0]), x2: FA.x(R[0][1]), y1: FA.y(0), y2: FA.y(0) }, bl), g);
     var X = a.tr.X, y = a.tr.y, cl = function (v, r) { return Math.max(r[0], Math.min(r[1], v)); };
     P.dots(g, X.filter(function (x, k) { return !y[k]; }).map(function (x) { return [FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1]))]; }), 3.2, t.c1, 0.8);
-    X.forEach(function (x, k) { if (y[k]) P.marker(g, 'tri', FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1])), 8, t.c2); });
+    P.tris(g, X.filter(function (x, k) { return y[k]; }).map(function (x) { return [FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1]))]; }), 8, t.c2);
     // punto interrogato e suoi vicini
     var qv = queryVote(), qx = FA.x(S.q[0]), qy = FA.y(S.q[1]);
     Array.prototype.forEach.call(qv.idx, function (k) { P.svg('line', { x1: qx, y1: qy, x2: FA.x(cl(X[k][0], R[0])), y2: FA.y(cl(X[k][1], R[1])), stroke: y[k] ? t.c2 : t.c1, 'stroke-width': 1.2, 'stroke-opacity': 0.7 }, g); });
@@ -19528,19 +19762,19 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.marker(g, 'circle', F.x(ks[a.best]), F.y(cp(a.eLoo[a.best])), 11, t.c3);
   }
   function drawConf() {
-    var P = SA.plot, t = SA.theme(), c = confusion(), tot = NT, svg;
-    figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 720 210', role: 'img', 'aria-label': 'Matrice di confusione sul test', 'font-family': t.sans, 'font-size': 13 }, figC);
+    var P = SA.plot, t = SA.theme(), c = confusion(), tot = NT, svg, cs = P.size(figC, 720, 210), W = cs ? cs.W : 720;
+    figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + (cs ? 372 : 210), role: 'img', 'aria-label': 'Matrice di confusione sul test', 'font-family': t.sans, 'font-size': 13 }, figC);
     var lab = [['vera 0, prevista 0', 0, 0, t.c3], ['vera 0, prevista 1', 1, 0, t.c2], ['vera 1, prevista 0', 0, 1, t.c2], ['vera 1, prevista 1', 1, 1, t.c3]];
-    P.text(svg, 150, 18, 'prevista 0', { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, 270, 18, 'prevista 1', { 'text-anchor': 'middle', fill: t.ink_2 });
-    P.text(svg, 80, 70, 'vera 0', { 'text-anchor': 'end', fill: t.ink_2 }); P.text(svg, 80, 160, 'vera 1', { 'text-anchor': 'end', fill: t.ink_2 });
+    P.text(svg, cs ? 126 : 150, 18, 'prevista 0', { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, cs ? 246 : 270, 18, 'prevista 1', { 'text-anchor': 'middle', fill: t.ink_2 });
+    P.text(svg, cs ? 60 : 80, 70, 'vera 0', { 'text-anchor': 'end', fill: t.ink_2 }); P.text(svg, cs ? 60 : 80, 160, 'vera 1', { 'text-anchor': 'end', fill: t.ink_2 });
     lab.forEach(function (q, i) {
-      var x = 92 + q[1] * 120, y = 28 + q[2] * 90;
+      var x = (cs ? 69 : 92) + q[1] * 120, y = 28 + q[2] * 90;
       P.svg('rect', { x: x, y: y, width: 114, height: 84, rx: 6, fill: q[3], 'fill-opacity': 0.12 + 0.6 * c.m[i] / (tot / 2) }, svg);
       P.text(svg, x + 57, y + 50, String(c.m[i]), { 'text-anchor': 'middle', fill: t.ink, 'font-size': 22, 'font-weight': 700 });
     });
     var rows = [['accuratezza', c.acc, c.accCI], ['sensibilità (classe 1)', c.sens, c.sensCI], ['specificità (classe 0)', c.spec, c.specCI]];
     rows.forEach(function (q, i) {
-      var y = 46 + i * 54, x0 = 380, w = 300;
+      var y = (cs ? 236 : 46) + i * 54 - (cs ? 6 * i : 0), x0 = cs ? 6 : 380, w = cs ? W - 12 : 300;
       P.text(svg, x0, y, q[0] + ': ' + SA.fmt(q[1], 3) + '  [' + SA.fmt(q[2][0], 3) + '; ' + SA.fmt(q[2][1], 3) + ']', { fill: t.ink, 'font-size': 12.5 });
       P.svg('rect', { x: x0, y: y + 8, width: w, height: 10, rx: 3, fill: t.rule }, svg);
       P.svg('rect', { x: x0 + w * q[2][0], y: y + 8, width: Math.max(2, w * (q[2][1] - q[2][0])), height: 10, rx: 3, fill: t.accent, 'fill-opacity': 0.35 }, svg);
@@ -19660,12 +19894,17 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   var run, codeBox, ctrlBox, drag = false;
   function restart() { var k0 = S.kmax; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.kmax !== k0) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawMap(); drawCurves(); drawConf(); drawChoice(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawMap); lv(figB, full, drawCurves); lv(figC, full, drawConf); lv(figD, full, drawChoice); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()), R = ranges(); return [Math.max(R[0][0], Math.min(R[0][1], FA.x.invert(p.x))), Math.max(R[1][0], Math.min(R[1][1], FA.y.invert(p.y)))]; };
     figA.addEventListener('pointerdown', function (ev) { var q = toData(ev); if (!q) return; run.stop(); drag = true; S.q = q; if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); drawMap(); });
     figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (q) { S.q = q; drawMap(); } }));
     figA.addEventListener('pointerup', function () { if (drag) { drag = false; updateTable(); } });
+  }
+  function bindKeys() {
+    SA.ui.keyPoints(figA, { label: 'Punto interrogato, spostabile da tastiera', labelEn: 'Query point, movable from the keyboard', step: [0.1, 0.1],
+      count: function () { return 1; }, get: function () { return S.q; }, at: function () { return [FA.x(S.q[0]), FA.y(S.q[1])]; },
+      set: function (i, q) { var R = ranges(); run.stop(); S.q = [Math.max(R[0][0], Math.min(R[0][1], q[0])), Math.max(R[1][0], Math.min(R[1][1], q[1]))]; drawMap(); updateTable(); } });
   }
   function buildControls() {
     var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
@@ -19714,7 +19953,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       var s6 = SA.ui.step('6', 'Riproduci in R', 'Stessi dati, stesso algoritmo'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab19_knn.R');
       s6.body.append(el('p.prose', 'Riproducibilità: stessi dati di training e di test (R0) e stesso algoritmo dei vicini (R2); class::knn è un confronto di metodo (R3). Richiede R ≥ 3.6 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); bindDrag(); render(true); run.refresh();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); bindDrag(); bindKeys(); render(true); run.refresh();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },
@@ -19789,32 +20028,34 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   /* cells: quota di voti per la classe 1 in ogni cella (0…1); tinta più intensa = voto più netto; bordo = frontiera 0,5 */
   function drawPart(box, cells, title, small) {
     var P = SA.plot, F = P.frame(box, { W: 360, H: 360, m: { t: small ? 30 : 30, r: small ? 6 : 10, b: small ? 6 : 38, l: small ? 6 : 40 }, x: [-2, 2], y: [-2, 2], xlabel: small ? '' : 'x₁', ylabel: small ? '' : 'x₂', label: title });
-    var t = F.t, g = F.g, cw = (F.x(2) - F.x(-2)) / NG, d0 = [], d1 = [], edge = '', i, j, k;
+    var t = F.t, g = F.g, cw = (F.x(2) - F.x(-2)) / NG, edge = '', i, j, k;
     if (small) box.querySelectorAll('svg text').forEach(function (n) { n.remove(); }); // fotogrammi: niente tacche, solo la forma
-    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-      var v = cells[i * NG + j], lev = Math.min(4, Math.floor(Math.abs(v - 0.5) * 10)), x0 = F.x(-2) + i * cw, y0 = F.y(-2) - (j + 1) * cw;
-      var r = 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (cw + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
-      (v > 0.5 ? d1 : d0)[lev] = ((v > 0.5 ? d1 : d0)[lev] || '') + r;
-      var c1 = v > 0.5; // tratti della frontiera tra celle di classe diversa
+    // tinta: classe (segno) e intensità 0…4 del voto; le celle uguali contigue formano un solo rettangolo
+    var cp = P.cellPaths(NG, function (a, b) { var v = cells[a * NG + b], lev = Math.min(4, Math.floor(Math.abs(v - 0.5) * 10)); return v > 0.5 ? 5 + lev : lev; }, F.x(-2), F.y(-2), cw, cw);
+    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) { // tratti della frontiera tra celle di classe diversa
+      var c1 = cells[i * NG + j] > 0.5, x0 = F.x(-2) + i * cw, y0 = F.y(-2) - (j + 1) * cw;
       if (i < NG - 1 && (cells[(i + 1) * NG + j] > 0.5) !== c1) edge += 'M' + (x0 + cw).toFixed(1) + ',' + y0.toFixed(1) + 'v' + cw.toFixed(1);
       if (j < NG - 1 && (cells[i * NG + j + 1] > 0.5) !== c1) edge += 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'h' + cw.toFixed(1);
     }
-    for (k = 0; k < 5; k++) { if (d0[k]) P.svg('path', { d: d0[k], fill: t.c1, 'fill-opacity': 0.06 + 0.07 * k }, g); if (d1[k]) P.svg('path', { d: d1[k], fill: t.c2, 'fill-opacity': 0.06 + 0.07 * k }, g); }
+    for (k = 0; k < 5; k++) { if (cp[k]) P.svg('path', { d: cp[k], fill: t.c1, 'fill-opacity': 0.06 + 0.07 * k }, g); if (cp[5 + k]) P.svg('path', { d: cp[5 + k], fill: t.c2, 'fill-opacity': 0.06 + 0.07 * k }, g); }
     if (S.sc === 'circle') P.svg('circle', { cx: F.x(0), cy: F.y(0), r: F.x(Math.sqrt(R2)) - F.x(0), fill: 'none', stroke: t.c_theory, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }, g);
     else P.svg('line', { x1: F.x(-2), y1: F.y(2), x2: F.x(2), y2: F.y(-2), stroke: t.c_theory, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }, g);
     if (!small) { var X = S.tr.X, y = S.tr.y;
       P.dots(g, X.filter(function (x, q) { return !y[q]; }).map(function (x) { return [F.x(x[0]), F.y(x[1])]; }), 2.2, t.c1, 0.65);
       P.dots(g, X.filter(function (x, q) { return y[q]; }).map(function (x) { return [F.x(x[0]), F.y(x[1])]; }), 2.2, t.c2, 0.65); }
     P.svg('path', { d: edge, fill: 'none', stroke: t.ink, 'stroke-width': small ? 1.6 : 2 }, g);
-    P.text(g, F.m.l + 2, 20, title, { fill: t.ink, 'font-size': small ? 15 : 13.5, 'font-weight': 700 });
+    P.text(g, F.m.l + (small ? 2 : 24), 20, title, { fill: t.ink, 'font-size': small ? 15 : 13.5, 'font-weight': 700 });
   }
-  function drawParts() {
-    drawPart(pA[0], S.cartGrid, 'Un albero (fisso)');
-    drawPart(pA[1], share(S.M[0]), 'Bagging · ' + S.M[0].trees.length + ' alberi');
-    drawPart(pA[2], share(S.M[1]), 'Foresta casuale · ' + S.M[1].trees.length + ' alberi');
+  function drawParts(full) {
+    var lv = SA.plot.live;
+    if (full !== false || S._cart !== S.cartGrid) { S._cart = S.cartGrid; drawPart(pA[0], S.cartGrid, 'Un albero (fisso)'); } // non cambia durante la corsa
+    lv(pA[1], full !== false, function () { drawPart(pA[1], share(S.M[0]), 'Bagging · ' + S.M[0].trees.length + ' alberi'); });
+    lv(pA[2], full !== false, function () { drawPart(pA[2], share(S.M[1]), 'Foresta casuale · ' + S.M[1].trees.length + ' alberi'); });
   }
-  function drawSnaps() {
-    figS.innerHTML = ''; var key = S.show === 'bag' ? 'bag' : 'rf';
+  function drawSnaps(full) {
+    var key = S.show === 'bag' ? 'bag' : 'rf', sig = key + '|' + S.SNAP.join() + '|' + S.snaps.map(function (q) { return q.b; }).join();
+    if (full === false && figS._sig === sig && figS._S === S) return; // i fotogrammi cambiano solo quando se ne aggiunge uno
+    figS._sig = sig; figS._S = S; figS.innerHTML = '';
     S.SNAP.forEach(function (b) {
       var sn = S.snaps.filter(function (q) { return q.b === b; })[0], box = el('div');
       figS.appendChild(box);
@@ -19949,7 +20190,8 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   var run, codeBox, ctrlBox;
   function restart() { var p0 = S.p; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== p0) buildControls(); render(true); run.refresh(); }
   function render(full) {
-    drawParts(); drawErr(); drawSnaps(); drawRoot();
+    var lv = SA.plot.live;
+    drawParts(!!full); lv(figC, full, drawErr); drawSnaps(!!full); lv(figD, full, drawRoot);
     if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
@@ -20111,15 +20353,17 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   }
   function drawStages() {
     var P = SA.plot, t = SA.theme(), b = bestStep();
-    var svg = P.svg('svg', { viewBox: '0 0 700 106', role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' });
+    var cs = P.size(figStages, 700, 106), W = cs ? cs.W : 700;
+    var svg = P.svg('svg', { viewBox: cs ? '0 0 ' + W + ' 206' : '0 0 700 106', 'font-family': t.sans, role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' });
     var steps = [0, Math.floor(S.k / 3), Math.floor(2 * S.k / 3), S.k].filter(function (n, i, arr) { return arr.indexOf(n) === i; });
     steps.forEach(function (n, i) {
-      var cx = 68 + i * 160, a = gridRaw(n), vals = a.map(function (f) { return SA.boost.response(f, S.family); });
+      var par = svg, cx = 68 + i * 160, a = gridRaw(n), vals = a.map(function (f) { return SA.boost.response(f, S.family); });
       var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), yy = function (v) { return 78 - 47 * (v + 2.9) / 5.8; };
       if (S.family === 'binary') yy = function (v) { return 79 - 45 * v; };
-      P.svg('rect', { x: cx - 45, y: 15, width: 128, height: 76, rx: 7, fill: t.card, stroke: n === b ? t.c2 : t.rule_2 }, svg);
-      P.svg('path', { d: P.path(vals.map(function (v, q) { return [cx - 42 + q * 124 / (NG - 1), yy(v)]; })), stroke: t.accent, 'stroke-width': 1.8, fill: 'none' }, svg);
-      P.text(svg, cx - 38, 9, 'B = ' + n, { fill: t.ink_2, 'font-size': 11, 'font-weight': 600 });
+      if (cs) { cx = 48; par = P.svg('g', { transform: 'translate(' + (i % 2 ? W / 2 + 6 : 6) + ',' + (i > 1 ? 102 : 0) + ')' }, svg); } // telefoni: due per riga
+      P.svg('rect', { x: cx - 45, y: 15, width: 128, height: 76, rx: 7, fill: t.card, stroke: n === b ? t.c2 : t.rule_2 }, par);
+      P.svg('path', { d: P.path(vals.map(function (v, q) { return [cx - 42 + q * 124 / (NG - 1), yy(v)]; })), stroke: t.accent, 'stroke-width': 1.8, fill: 'none' }, par);
+      P.text(par, cx - 38, 9, 'B = ' + n, { fill: t.ink_2, 'font-size': 11, 'font-weight': 600 });
     });
     if (figStages.replaceChildren) figStages.replaceChildren(svg);
     else { figStages.innerHTML = ''; figStages.appendChild(svg); }
@@ -20243,7 +20487,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   }
   function restart() { run.stop(); S = newState(S); buildControls(); buildPrediction(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    drawFit(); drawLoss(); drawGrad(); drawStages();
+    var lv = SA.plot.live; lv(figFit, full, drawFit); lv(figLoss, full, drawLoss); lv(figGrad, full, drawGrad); lv(figStages, full, drawStages);
     if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {
@@ -20360,40 +20604,44 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   function drawSurface() {
     var P = SA.plot, R = S.data === 'moons' ? 1.9 : 1.5, net = S.net;
     FA = P.frame(figA, { W: 520, H: 480, x: [-R, R], y: [-R, R], xlabel: 'x₁', ylabel: 'x₂', label: 'Probabilità stimata e frontiera della rete' });
-    var t = FA.t, g = FA.g, cw = (FA.x(R) - FA.x(-R)) / NG, i, j, d1 = [], d0 = [];
+    var t = FA.t, g = FA.g, cw = (FA.x(R) - FA.x(-R)) / NG, i, j, k, lv = new Uint8Array(NG * NG);
     for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-      var x = [-R + 2 * R * (i + 0.5) / NG, -R + 2 * R * (j + 0.5) / NG], p = S.diverged ? 0.5 : SA.nn.forward(net, x).p, k = Math.min(4, Math.floor(Math.abs(p - 0.5) * 10));
-      var r = 'M' + (FA.x(-R) + i * cw).toFixed(1) + ',' + (FA.y(-R) - (j + 1) * cw).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (cw + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
-      (p > 0.5 ? d1 : d0)[k] = ((p > 0.5 ? d1 : d0)[k] || '') + r;
+      var p = S.diverged ? 0.5 : SA.nn.forward(net, [-R + 2 * R * (i + 0.5) / NG, -R + 2 * R * (j + 0.5) / NG]).p; k = Math.min(4, Math.floor(Math.abs(p - 0.5) * 10));
+      lv[i * NG + j] = p > 0.5 ? 5 + k : k;
     }
-    for (k = 0; k < 5; k++) { if (d0[k]) P.svg('path', { d: d0[k], fill: t.c1, 'fill-opacity': 0.05 + 0.06 * k }, g); if (d1[k]) P.svg('path', { d: d1[k], fill: t.c2, 'fill-opacity': 0.05 + 0.06 * k }, g); }
+    var cp = P.cellPaths(NG, function (a, b) { return lv[a * NG + b]; }, FA.x(-R), FA.y(-R), cw, cw);
+    for (k = 0; k < 5; k++) { if (cp[k]) P.svg('path', { d: cp[k], fill: t.c1, 'fill-opacity': 0.05 + 0.06 * k }, g); if (cp[5 + k]) P.svg('path', { d: cp[5 + k], fill: t.c2, 'fill-opacity': 0.05 + 0.06 * k }, g); }
     var cl = function (v) { return Math.max(-R, Math.min(R, v)); };
-    S.tr.X.forEach(function (x, q) { P.marker(g, S.tr.y[q] ? 'tri' : 'circle', FA.x(cl(x[0])), FA.y(cl(x[1])), 7, S.tr.y[q] ? t.c2 : t.c1); });
+    var at = function (x) { return [FA.x(cl(x[0])), FA.y(cl(x[1]))]; };
+    P.dots(g, S.tr.X.filter(function (x, q) { return !S.tr.y[q]; }).map(at), 3.85, t.c1); P.tris(g, S.tr.X.filter(function (x, q) { return S.tr.y[q]; }).map(at), 7, t.c2);
     S.va.X.forEach(function (x, q) { P.svg('circle', { cx: FA.x(cl(x[0])), cy: FA.y(cl(x[1])), r: 3.6, fill: 'none', stroke: S.va.y[q] ? t.c2 : t.c1, 'stroke-width': 1.6 }, g); });
     var sx = S.tr.X[S.sel]; if (sx) P.svg('circle', { cx: FA.x(cl(sx[0])), cy: FA.y(cl(sx[1])), r: 8, fill: 'none', stroke: t.ink, 'stroke-width': 2.4 }, g);
     P.text(g, FA.m.l + 6, FA.m.t + 13, S.diverged ? 'Divergenza: pesi non finiti (learning rate troppo alto)' : 'epoca ' + S.e + ' di ' + S.E, { fill: S.diverged ? t.c2 : t.ink, 'font-size': 12, 'font-weight': 600 });
   }
   function drawNet() {
-    var P = SA.plot, t = SA.theme(), net = S.net, H = net.H, W = 520, Hh = 330, svg, x = S.tr.X[S.sel] || [0, 0], yy = S.tr.y[S.sel];
+    var P = SA.plot, t = SA.theme(), net = S.net, H = net.H, W = 520, Hh = 330, svg, x = S.tr.X[S.sel] || [0, 0], yy = S.tr.y[S.sel], cs = P.size(figB, W, Hh), XI = 70, XH = 250, XO = 430;
+    if (cs) { W = cs.W; Hh = 350; XI = 30; XH = Math.round(0.46 * W); XO = W - 40; }
     figB.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': 'Schema della rete con pesi e passaggio in avanti', 'font-family': t.sans, 'font-size': 11 }, figB);
     if (S.diverged) { P.text(svg, 20, 40, 'Pesi non finiti: riduci il learning rate.', { fill: t.c2, 'font-size': 14 }); return; }
     var f = SA.nn.forward(net, x), dz = f.p - yy, mxw = 0.01, h;
     for (h = 0; h < H; h++) mxw = Math.max(mxw, Math.abs(net.W1[h][0]), Math.abs(net.W1[h][1]), Math.abs(net.W2[h]));
-    var xin = [[70, 110], [70, 220]], yh = function (q) { return 40 + (Hh - 80) * (q + 0.5) / H; }, out = [430, Hh / 2];
+    var xin = [[XI, 110], [XI, 220]], yh = function (q) { return (cs ? 24 : 40) + (Hh - (cs ? 84 : 80)) * (q + 0.5) / H; }, out = [XO, Hh / 2];
     var edge = function (x1, y1, x2, y2, w) { P.svg('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: w >= 0 ? t.c2 : t.c1, 'stroke-width': 0.6 + 5 * Math.abs(w) / mxw, 'stroke-opacity': 0.75 }, svg); };
-    for (h = 0; h < H; h++) { edge(xin[0][0], xin[0][1], 250, yh(h), net.W1[h][0]); edge(xin[1][0], xin[1][1], 250, yh(h), net.W1[h][1]); edge(250, yh(h), out[0], out[1], net.W2[h]); }
+    for (h = 0; h < H; h++) { edge(xin[0][0], xin[0][1], XH, yh(h), net.W1[h][0]); edge(xin[1][0], xin[1][1], XH, yh(h), net.W1[h][1]); edge(XH, yh(h), out[0], out[1], net.W2[h]); }
     [['x₁', x[0]], ['x₂', x[1]]].forEach(function (q, i) { P.svg('circle', { cx: xin[i][0], cy: xin[i][1], r: 20, fill: t.card, stroke: t.ink_2, 'stroke-width': 1.5 }, svg); P.text(svg, xin[i][0], xin[i][1] - 26, q[0], { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, xin[i][0], xin[i][1] + 4, SA.fmt(q[1], 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 700 }); });
     for (h = 0; h < H; h++) {
       var v = f.h[h], dh = dz * net.W2[h] * (net.act === 'tanh' ? 1 - v * v : (f.a[h] > 0 ? 1 : 0));
-      P.svg('circle', { cx: 250, cy: yh(h), r: 17, fill: v >= 0 ? t.c2 : t.c1, 'fill-opacity': 0.12 + 0.6 * Math.min(1, Math.abs(v)), stroke: t.ink_2 }, svg);
-      P.text(svg, 250, yh(h) + 4, SA.fmt(v, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 600 });
-      P.text(svg, 274, yh(h) - 6, 'δ = ' + SA.fmt(dh, 3), { fill: t.accent, 'font-size': 10 });
+      P.svg('circle', { cx: XH, cy: yh(h), r: 17, fill: v >= 0 ? t.c2 : t.c1, 'fill-opacity': 0.12 + 0.6 * Math.min(1, Math.abs(v)), stroke: t.ink_2 }, svg);
+      P.text(svg, XH, yh(h) + 4, SA.fmt(v, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 600 });
+      P.text(svg, XH + 22, yh(h) - 6, 'δ = ' + SA.fmt(dh, 3), { fill: t.accent, 'font-size': 10 });
     }
     P.svg('circle', { cx: out[0], cy: out[1], r: 24, fill: t.c2, 'fill-opacity': 0.12 + 0.7 * f.p, stroke: t.ink_2, 'stroke-width': 1.5 }, svg);
     P.text(svg, out[0], out[1] + 4, 'p = ' + SA.fmt(f.p, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 700 });
-    P.text(svg, out[0], out[1] + 42, 'y = ' + yy + ' · δ = p − y = ' + SA.fmt(dz, 3), { 'text-anchor': 'middle', fill: t.accent, 'font-size': 11 });
-    P.text(svg, 250, 18, 'strato nascosto (' + net.act + ')', { 'text-anchor': 'middle', fill: t.ink_3 });
-    P.text(svg, 10, Hh - 10, 'spessore = |peso| · arancio/blu = segno · δ = errore propagato all’indietro per questa osservazione', { fill: t.ink_3, 'font-size': 10 });
+    P.text(svg, cs ? W - 4 : out[0], out[1] + 42, (cs ? 'δ = p − y = ' : 'y = ' + yy + ' · δ = p − y = ') + SA.fmt(dz, 3), { 'text-anchor': cs ? 'end' : 'middle', fill: t.accent, 'font-size': 11 });
+    P.text(svg, XH, 18, 'strato nascosto (' + net.act + ')', { 'text-anchor': 'middle', fill: t.ink_3 });
+    var cap = 'spessore = |peso| · arancio/blu = segno · δ = errore propagato all’indietro per questa osservazione';
+    if (SA.i18n && SA.i18n.isEnglish()) cap = SA.i18n.display(cap); // si traduce intera, poi si va a capo
+    P.wrap(cap, W - 20, 11).forEach(function (q, i, all) { P.text(svg, 10, Hh - 6 - 14 * (all.length - 1 - i), q, { fill: t.ink_3, 'font-size': cs ? 11 : 10 }); });
   }
   function drawLoss() {
     var P = SA.plot, h = S.hist, top = 0; h.tr.concat(h.va).forEach(function (v) { if (isFinite(v)) top = Math.max(top, v); }); top = +(Math.min(5, 1.1 * top) || 1).toPrecision(2);
@@ -20509,7 +20757,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   var run, codeBox, ctrlBox;
   function restart() { if (multiTask) { multiTask.cancel(); multiTask = null; } run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); if (multiBtn) { multiBtn.disabled = false; multiBtn.textContent = 'Ripeti con ' + SEEDS + ' inizializzazioni'; } }
-  function render(full) { drawSurface(); drawLoss(); drawNet(); drawMulti(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawSurface); lv(figC, full, drawLoss); lv(figB, full, drawNet); lv(figD, full, drawMulti); if (full || run.due('tbl', 200)) updateTable(); }
   function bindClick() {
     figA.addEventListener('pointerdown', function (ev) {
       var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return;
@@ -20814,7 +21062,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   var run, codeBox, ctrlBox;
   var builtP = 0;
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== builtP) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawCloud(); drawMC(); drawScree(); drawBiplot(); drawRecon(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawCloud); lv(figE, full, drawMC); lv(figB, full, drawScree); lv(figC, full, drawBiplot); lv(figD, full, drawRecon); if (full || run.due('tbl', 200)) updateTable(); }
   function redrawK() { legends(); drawCloud(); drawScree(); drawRecon(); updateTable(); codeBox.refresh(); }
   function buildControls() {
     ctrlBox.innerHTML = ''; builtP = S.p;
@@ -20962,7 +21210,8 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     if (b) { P.svg('line', { x1: F.x(1), x2: F.x(len), y1: F.y(b.final), y2: F.y(b.final), stroke: t.c3, 'stroke-dasharray': '6 3' }, g); P.text(g, F.x(len) - 4, F.y(b.final) - 5, 'minimo trovato ' + SA.fmt(b.final, 2), { 'text-anchor': 'end', fill: t.c3, 'font-size': 11 }); }
   }
   function drawDendro() {
-    var P = SA.plot, t = SA.theme(), h = S.h, n = h.n, order = SA.cluster.leafOrder(h), pos = new Float64Array(2 * n - 1), hy = new Float64Array(2 * n - 1), W = 520, H = 300, m = { l: 48, r: 12, t: 16, b: 26 }, svg, i;
+    var P = SA.plot, t = SA.theme(), h = S.h, n = h.n, order = SA.cluster.leafOrder(h), pos = new Float64Array(2 * n - 1), hy = new Float64Array(2 * n - 1), W = 520, H = 300, m = { l: 48, r: 12, t: 16, b: 26 }, svg, i, cs = P.size(figC, W, H);
+    if (cs) { W = cs.W; H = cs.H; m.l = 38; }
     order.forEach(function (lf, k) { pos[lf] = k; });
     var top = h.heights[n - 2] * 1.05, X = function (v) { return m.l + (W - m.l - m.r) * (v + 0.5) / n; }, Y = function (v) { return H - m.b - (H - m.t - m.b) * v / top; };
     figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Dendrogramma', 'font-family': t.sans, 'font-size': 11 }, figC);
@@ -20980,7 +21229,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.svg('line', { x1: m.l, x2: W - m.r, y1: Y(cut), y2: Y(cut), stroke: t.accent, 'stroke-width': 1.8, 'stroke-dasharray': '6 3' }, svg);
     P.text(svg, W - m.r, Y(cut) - 5, 'taglio in K = ' + S.K, { 'text-anchor': 'end', fill: t.accent });
     [0, 0.5, 1].forEach(function (f) { P.text(svg, m.l - 6, Y(f * top) + 4, SA.fmt(f * top, 1), { 'text-anchor': 'end', fill: t.ink_3 }); });
-    P.text(svg, 12, m.t + 4, 'altezza', { fill: t.ink_3 });
+    P.text(svg, m.l + 6, m.t + 4, 'altezza', { fill: t.ink_3 });
   }
   function drawH() {
     var P = SA.plot, R = range(), F = P.frame(figD, { W: 520, H: 480, x: [-R, R], y: [-R, R], xlabel: S.std ? 'z₁' : 'x₁', ylabel: S.std ? 'z₂' : 'x₂', label: 'Gruppi del clustering gerarchico' });
@@ -20988,7 +21237,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   }
   function legends() {
     var t = SA.theme(), sw = SA.plot.legendSwatch; legA.innerHTML = '';
-    legA.append(el('span', sw(t.ink_2, null, 'circle'), sw(t.ink_2, null, 'tri'), sw(t.ink_2, null, 'diamond'), ' forma = popolazione generatrice'), el('span.muted', 'colore = gruppo assegnato'), el('span', sw(t.ink, null), '✕ centri e traiettorie'), S.init === 'manual' ? el('span.muted', 'trascina i cerchi: centri iniziali') : null);
+    legA.append(el('span', sw(t.ink_2, null, 'circle'), sw(t.ink_2, null, 'tri'), sw(t.ink_2, null, 'diamond'), ' forma = popolazione generatrice'), el('span.muted', 'colore = gruppo assegnato'), el('span', sw(t.ink, null), '✕ centri e traiettorie'), S.init === 'manual' ? el('span.muted', 'trascina i cerchi: centri iniziali') : '');
   }
 
   /* ---------- tabella ---------- */
@@ -21074,7 +21323,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   var run, codeBox, ctrlBox, drag = null, builtK = 0;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); if (S.K !== builtK) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawKM(); drawW(); drawDendro(); drawH(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawKM); lv(figB, full, drawW); lv(figC, full, drawDendro); lv(figD, full, drawH); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [FA.x.invert(p.x), FA.y.invert(p.y)]; };
     figA.addEventListener('pointerdown', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-c]'); if (!c || S.init !== 'manual') return; run.stop(); drag = +c.getAttribute('data-c'); if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); });
@@ -21620,7 +21869,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     P.svg('line', { x1: F.x(I), x2: F.x(I), y1: F.m.t, y2: F.y(0), stroke: th.accent, 'stroke-width': 3 }, g);
     P.text(g, F.x(I) + (I > (lo + hi) / 2 ? -6 : 6), F.m.t + 14, t('osservato ', 'observed ') + fmt(I, 3), { 'text-anchor': I > (lo + hi) / 2 ? 'end' : 'start', fill: th.accent, 'font-size': 12, 'font-weight': 700 });
     if (S.level === 'approfondisci') { P.svg('line', { x1: F.x(S.mm.E), x2: F.x(S.mm.E), y1: F.m.t + 20, y2: F.y(0), stroke: th.c_theory, 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }, g); P.text(g, F.x(S.mm.E) + 5, F.m.t + 32, 'E[I] = −1/(n−1)', { fill: th.c_theory, 'font-size': 11 }); }
-    if (!k) P.text(g, F.x((lo + hi) / 2), F.y(1), t('Premi «Mescola gli stessi valori» per costruire la distribuzione', 'Press “Shuffle the same values” to build the distribution'), { 'text-anchor': 'middle', fill: th.ink_3, 'font-size': 12.5 });
+    if (!k) P.text(g, F.W / 2, F.y(1) + 6, t('Premi «Mescola gli stessi valori» per costruire la distribuzione', 'Press “Shuffle the same values” to build the distribution'), { 'text-anchor': 'middle', fill: th.ink_3, 'font-size': 12.5 });
   }
   function renderTable() {
     var b = SA.ui.badge, pn = pNorm(), p = pMC(), n = S.x.length, rows = [];

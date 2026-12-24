@@ -149,7 +149,7 @@ SA.mobileTransport = (function () {
         mode==='spatial' ? spatial&&spatial.querySelector('.spatial-studio-panel') : null;
       if(!target)return;
       observed=target;
-      observer=new MutationObserver(schedule);
+      observer=new MutationObserver(soft);
       observer.observe(target,{childList:true,subtree:true,characterData:true,attributes:true,
         attributeFilter:['disabled','aria-pressed','data-busy','class']});
     }
@@ -226,6 +226,15 @@ SA.mobileTransport = (function () {
     function schedule() {
       if(disposed || frame)return;
       frame=requestAnimationFrame(update);
+    }
+    // 2.4 · durante una simulazione i contatori cambiano a ogni fotogramma: la barra si aggiorna al più 5 volte al
+    // secondo, perché ogni aggiornamento legge la geometria della pagina e costringe il browser a ricalcolarla.
+    var softAt=0,softT=null;
+    function soft(){
+      if(disposed||softT)return;
+      var wait=200-(Date.now()-softAt);
+      if(wait<=0){softAt=Date.now();schedule();return;}
+      softT=setTimeout(function(){softT=null;softAt=Date.now();schedule();},wait);
     }
     function resize(){schedule();}
     window.addEventListener('scroll',schedule,{passive:true});

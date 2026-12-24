@@ -40,13 +40,14 @@
   /* ---------- grafici ---------- */
   var figA, figB, legA, legB, view3 = { az: -0.6, el: 0.55 };
   function drawScatter() {
-    var m = M(), P = SA.plot, W = 720, H = 430, ml = 52, mr = 110, mt = 96, mb = 44, yl = m.ylim;
+    var m = M(), P = SA.plot, W = 720, H = 430, ml = 52, mr = 110, mt = 96, mb = 44, yl = m.ylim, cs = P.size(figA, W, H), HT = 70, WR = 80;
+    if (cs) { W = cs.W; H = Math.round(0.98 * W); ml = 34; mr = 58; mt = 66; mb = 40; HT = 42; WR = 46; }
     figA.innerHTML = '';
     var t = SA.theme(), root = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Nuvola di punti con istogrammi marginali', 'font-family': t.sans, 'font-size': 12, xmlns: 'http://www.w3.org/2000/svg' }, figA);
     var x = P.scale(-LIM, LIM, ml, W - mr), y = P.scale(yl[0], yl[1], H - mb, mt), g = P.svg('g', null, root);
     // assi
     P.svg('rect', { x: ml, y: mt, width: W - mr - ml, height: H - mb - mt, fill: 'none', stroke: t.rule }, g);
-    P.ticks(-LIM, LIM, 8).forEach(function (v) { P.text(g, x(v), H - mb + 17, String(v).replace('-', '−'), { 'text-anchor': 'middle', fill: t.ink_3 }); });
+    P.ticks(-LIM, LIM, cs ? 5 : 8).forEach(function (v) { P.text(g, x(v), H - mb + 17, String(v).replace('-', '−'), { 'text-anchor': 'middle', fill: t.ink_3 }); });
     P.ticks(yl[0], yl[1], 6).forEach(function (v) { P.text(g, ml - 8, y(v) + 4, String(v).replace('-', '−'), { 'text-anchor': 'end', fill: t.ink_3 }); });
     P.text(g, (ml + W - mr) / 2, H - 8, 'x', { 'text-anchor': 'middle', fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
     P.text(g, ml + 6, mt + 14, 'y', { fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 });
@@ -65,7 +66,7 @@
     P.svg('path', { d: P.path(pts), fill: 'none', stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' }, g);
     // istogrammi marginali (sopra: X, a destra: Y) con densità N(0,1) o teorica
     var cx = S.cx, cy = S.cy, bx = 2 * LIM / NB, by = (yl[1] - yl[0]) / NB;
-    var hTop = 70, sTop = hTop / 0.5, wR = 80, sR = wR / (S.model === 'norm' ? 0.5 : 0.6);
+    var hTop = HT, sTop = hTop / 0.5, wR = WR, sR = wR / (S.model === 'norm' ? 0.5 : 0.6);
     for (i = 0; i < NB; i++) {
       if (S.k) {
         var hx = Math.min(hTop, sTop * cx[i] / (S.k * bx)), hy = Math.min(wR, sR * cy[i] / (S.k * by));
@@ -78,7 +79,7 @@
     var my = []; for (i = 0; i <= 120; i++) { var vv = yl[0] + (yl[1] - yl[0]) * i / 120; my.push([W - mr + 8 + Math.min(wR, sR * margY(vv)), y(vv)]); }
     P.svg('path', { d: P.path(my), fill: 'none', stroke: t.c_theory, 'stroke-width': 1.6 }, g);
     P.text(g, ml, 14, 'marginale di X', { fill: t.ink_3, 'font-size': 11 });
-    P.text(g, W - mr + 8, H - mb + 17, 'marginale di Y', { fill: t.ink_3, 'font-size': 11 });
+    P.text(g, cs ? W - 2 : W - mr + 8, cs ? H - 8 : H - mb + 17, 'marginale di Y', { 'text-anchor': cs ? 'end' : 'start', fill: t.ink_3, 'font-size': 11 });
   }
   var margCache = {};
   function margY(v) { // densità marginale di Y: esatta per la normale, integrata numericamente per il modello quadratico

@@ -127,7 +127,7 @@
       if (!ok) P.marker(g, 'diamond', cl((S.lo[i] + S.hi[i]) / 2), y, 9, t.c2).setAttribute('data-flow', 'cim' + i);
       if (S.hi[i] - S.lo[i] < 1e-12) P.svg('circle', { cx: cl(S.lo[i]), cy: y, r: 3, fill: t.c2 }, g);
     }
-    if (!S.k) P.text(g, 360, 150, 'Premi ▶: ogni passo è un nuovo campione e un nuovo intervallo', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
+    if (!S.k) P.text(g, f.W / 2, 150, 'Premi ▶: ogni passo è un nuovo campione e un nuovo intervallo', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
   }
   function drawCoverage() {
     var P = SA.plot, L = S.level, ex = exactCoverage(), B = S.B, ylo = Math.min(L - 0.12, ex - 0.04), yhi = Math.min(1, Math.max(L + 0.06, ex + 0.03));

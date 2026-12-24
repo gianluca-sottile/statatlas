@@ -17,12 +17,12 @@
 .geo-links .geo-link-origin { fill: var(--accent); stroke: var(--card); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .geo-label circle { fill: var(--ink); }
 .geo-label text { font: 600 13px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
-.geo-tools { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
+.geo-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; } /* 2.4 · in riga: in colonna coprivano Messina */
 .geo-tool { min-width: 44px; min-height: 44px; font-size: 18px; background: var(--card); }
 .geo-scale { position: absolute; left: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; font: 600 .78rem var(--sans); color: var(--ink-2); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 4px 8px; border-radius: 6px; }
 .geo-scale-bar { display: inline-block; height: 6px; border: 1.5px solid var(--ink-2); border-top: 0; }
 .geo-provenance { position: absolute; left: 12px; top: 10px; max-width: min(62%, 420px); font: 700 .78rem var(--sans); letter-spacing: .02em; color: var(--ink); background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--rule); border-left: 4px solid var(--st-approx, var(--accent)); padding: 6px 10px; border-radius: 6px; }
-.geo-inset { position: absolute; right: 64px; bottom: 10px; width: 88px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule); border-radius: 6px; padding: 4px; }
+.geo-inset { position: absolute; right: 8px; bottom: 10px; width: 88px; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--rule); border-radius: 6px; padding: 4px; }
 .geo-inset svg { width: 100%; height: auto; display: block; }
 .geo-inset-off { fill: var(--rule); stroke: var(--card); stroke-width: .4; }
 .geo-inset-on { fill: var(--accent); }
@@ -130,7 +130,8 @@
 @media (max-width: 640px) {
   .mo-levels { display: flex; width: 100%; }
   .mo-levels button { flex: 1; text-align: center; padding: 10px 6px; font-size: .85rem; }
-  .geo-tools { top: 6px; right: 6px; gap: 4px; }
+  /* 2.4 · sotto la mappa: sopra coprivano Messina e la costa orientale */
+  .geo-tools { position: static; top: auto; right: auto; display: flex; justify-content: flex-end; gap: 6px; padding: 6px; background: var(--card); border-top: 1px solid var(--rule); }
   .geo-tool { min-width: 40px; min-height: 40px; }
   .geo-provenance { font-size: .68rem; max-width: 70%; padding: 4px 7px; }
   .geo-inset { display: none; }

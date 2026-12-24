@@ -45,3 +45,21 @@
 }
 /* tutti gli altri grafici (passi 3–4, laboratori spaziali): stessa altezza massima */
 .step .fig svg { max-height: 440px; margin-left: auto; margin-right: auto; }
+
+/* 2.4 · ricerca, tastiera, mappa delle leggi su telefono */
+.sidebar .teacher-nav { display: block; }
+.search-hit { display: block; font-size: .72rem; font-weight: 500; color: var(--ink-3); }
+.search-none { font-size: .84rem; color: var(--ink-2); margin: 10px 2px 0; }
+.key-points:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.key-hint { display: none; margin: 6px 0 0; font-size: .8rem; color: var(--ink-2); }
+.key-points:focus-visible + .key-hint { display: block; }
+.tbl-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) {
+  /* la barra delle azioni scorre con la pagina: fissa copriva quasi 120 px di grafico */
+  .ux-workbench .ux-actions { position: static; }
+  /* LAB 01: prima il grafico, poi la scheda della legge */
+  .figure > .law-card { order: 1; }
+  .law-map { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .law-map > svg { width: 860px !important; max-width: none; max-height: none !important; }
+  .law-map > .feedback { position: sticky; left: 0; }
+}

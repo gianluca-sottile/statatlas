@@ -43,6 +43,59 @@ SA.plot = (function () {
   }
   function fmtTick(v) { return String(v).replace('.', ',').replace('-', '−'); }
 
+  /* ---------- 2.4 · misure per schermi stretti ----------
+   * Fino alla 2.3 un grafico da 720 unità veniva rimpicciolito in blocco: su telefono i testi scendevano a 5–6 px.
+   * Se il contenitore è stretto (240–480 px) l'area di disegno prende le misure REALI del contenitore: un'unità = un
+   * pixel, quindi testi, punti e linee conservano la loro dimensione e cambiano solo le scale. La larghezza si legge
+   * una volta (evita ricalcoli di layout a ogni fotogramma) e si azzera al ridimensionamento o con l'ingrandimento. */
+  var WID = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function boxWidth(c) {
+    var w = WID && WID.get(c); if (w) return w;
+    w = c.clientWidth || 0;
+    if (!w) { var vw = window.innerWidth || 0; return vw && vw <= 520 ? vw - 66 : 0; } // contenitore non ancora in pagina
+    if (WID) WID.set(c, w); return w;
+  }
+  function resetWidths() { if (WID) WID = new WeakMap(); }
+  function size(c, W, H) {
+    var w = Math.floor(boxWidth(c)); if (w < 240 || w >= 480 || W <= w * 1.15) return null;
+    return { W: w, H: Math.round(H <= 180 ? H : W / H > 1.3 ? Math.min(0.95 * w, Math.max(200, 0.78 * H)) : H * w / W) };
+  }
+  /* stima della larghezza di un testo senza misurarlo nel DOM */
+  function textW(s, fs, bold) { return String(s).length * fs * (bold ? 0.57 : 0.53); }
+  function wrap(s, max, fs, bold) {
+    s = String(s); if (textW(s, fs, bold) <= max) return [s];
+    var out = [], line = '';
+    s.split(' ').forEach(function (w) { var q = line ? line + ' ' + w : w; if (line && textW(q, fs, bold) > max) { out.push(line); line = w; } else line = q; });
+    out.push(line); return out;
+  }
+  /* 2.4 · grafici fuori dallo schermo: durante una simulazione non si ridisegnano; al rientro si aggiornano subito.
+   * A simulazione ferma (full) si disegna sempre, quindi lo stato finale è completo ovunque. */
+  var SEEN = typeof WeakMap !== 'undefined' ? new WeakMap() : null, IO = null;
+  function live(c, full, fn) {
+    if (!SEEN || !window.IntersectionObserver || !c) { fn(); return; }
+    if (!IO) IO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var s = SEEN.get(e.target); if (!s) return; s.on = e.isIntersecting; if (s.on && s.stale && e.target.isConnected) { s.stale = false; s.fn(); } });
+    }, { rootMargin: '60px' });
+    var s = SEEN.get(c); if (!s) { s = { on: true, stale: false }; SEEN.set(c, s); IO.observe(c); }
+    s.fn = fn;
+    if (full || s.on) { s.stale = false; fn(); } else s.stale = true;
+  }
+  /* 2.4 · celle di una griglia n × n raggruppate per valore: le celle uguali e consecutive in colonna diventano un solo
+   * rettangolo (tracciati molto più corti, stessa figura) */
+  function cellPaths(n, key, x0, yb, cw, ch) {
+    var out = {};
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; ) {
+      var k = key(i, j), a = j; while (j < n && key(i, j) === k) j++;
+      out[k] = (out[k] || '') + 'M' + (x0 + i * cw).toFixed(1) + ',' + (yb - j * ch).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + ((j - a) * ch).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
+    }
+    return out;
+  }
+  /* molti triangoli in un solo tracciato (stessa forma di marker 'tri') */
+  function tris(parent, points, s, fill) {
+    var d = ''; points.forEach(function (p) { d += 'M' + p[0].toFixed(1) + ',' + (p[1] - s * 0.7).toFixed(1) + 'l' + (s * 0.68).toFixed(1) + ',' + (s * 1.2).toFixed(1) + 'h' + (-s * 1.36).toFixed(1) + 'z'; });
+    return svg('path', { d: d, fill: fill }, parent);
+  }
+
   /* Crea un'area di disegno con assi. Restituisce {root, g, x, y, W, H, m, t} */
   /* massimo dell'asse verticale che scivola durante una simulazione in corso (come yMax in Simul2000);
    * a simulazione ferma l'asse è sempre quello esatto */
@@ -58,6 +111,10 @@ SA.plot = (function () {
   function frame(container, o) {
     if (o.ySmooth && o.y) o = Object.assign({}, o, { y: [o.y[0], smoothY(container, o.y[1])] });
     var t = SA.theme(), W = o.W || 720, H = o.H || 300, m = o.m || { t: 16, r: 16, b: 42, l: 48 };
+    var cs = size(container, W, H), nx = o.xTicks || 8, xlab = !o.xlabel ? '' : SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.xlabel) : o.xlabel;
+    if (cs) { W = cs.W; H = cs.H; if (!o.m) m = { t: 16, r: 12, b: 42, l: 42 }; nx = Math.min(nx, o.xTicks ? 6 : 5); }
+    var xl2 = xlab ? wrap(xlab, W - 12, 12.5) : [];
+    if (xl2.length > 1) { m = { t: m.t, r: m.r, b: m.b + 15 * (xl2.length - 1), l: m.l }; if (cs) H += 15 * (xl2.length - 1); }
     // Macrofase A: il nuovo svg sostituisce il vecchio in un'unica operazione (niente contenitore vuoto
     // tra un frame e l'altro, quindi niente salti di layout o di scorrimento).
     var old = container.childNodes.length === 1 && container.firstChild.nodeName.toLowerCase() === 'svg' ? container.firstChild : null;
@@ -65,13 +122,13 @@ SA.plot = (function () {
      * lingua non cambiano, si conserva l'svg con griglia, tacche e testi e si ridisegnano solo i dati. Durante una
      * simulazione si evita così di ricreare a ogni fotogramma decine di nodi di testo e linee identici. */
     var en = !!(SA.i18n && SA.i18n.isEnglish());
-    var sig = [W, H, m.t, m.r, m.b, m.l, o.x[0], o.x[1], o.y ? o.y[0] : '', o.y ? o.y[1] : '', o.xTicks || 8, o.yTicks,
+    var sig = [W, H, m.t, m.r, m.b, m.l, o.x[0], o.x[1], o.y ? o.y[0] : '', o.y ? o.y[1] : '', nx, o.yTicks,
       o.xlabel || '', o.ylabel || '', o.label || '', en].join('|');
     if (old && old._sig === sig && old._theme === t && SA.plot.reuseAxes !== false) {
       if (old.querySelector('[data-flow]')) flowKeys(old, old); // le posizioni di partenza si leggono prima di svuotare
       for (var c = old.lastChild; c; ) { var prev = c.previousSibling; if (!c._axis) old.removeChild(c); c = prev; }
       old._histIdx = 0;
-      var gx = svg('g', null, old);
+      var gx = svg('g', null, old); gx._fr = { W: W, l: m.l, r: m.r };
       return { root: old, g: gx, x: scale(o.x[0], o.x[1], m.l, W - m.r), y: o.y ? scale(o.y[0], o.y[1], H - m.b, m.t) : null, W: W, H: H, m: m, t: t };
     }
     if (!old) container.innerHTML = '';
@@ -91,22 +148,25 @@ SA.plot = (function () {
       tx.textContent = fmtTick(v);
     });
     svg('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: t.rule_2 }, ax);
-    ticks(o.x[0], o.x[1], o.xTicks || 8).forEach(function (v) {
+    ticks(o.x[0], o.x[1], nx).forEach(function (v) {
       svg('line', { x1: x(v), x2: x(v), y1: H - m.b, y2: H - m.b + 5, stroke: t.rule_2 }, ax);
-      var tx = svg('text', { x: x(v), y: H - m.b + 19, 'text-anchor': 'middle', fill: t.ink_3, stroke: 'none' }, ax);
-      tx.textContent = fmtTick(v);
+      var lb = fmtTick(v), hw = lb.length * 8.4 / 2 + 1; // l'ultima etichetta non esce dal riquadro
+      var tx = svg('text', { x: Math.max(hw, Math.min(W - hw, x(v))), y: H - m.b + 19, 'text-anchor': 'middle', fill: t.ink_3, stroke: 'none' }, ax);
+      tx.textContent = lb;
     });
     if (o.xlabel) {
-      var xl = svg('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', fill: t.ink_2,
-        'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, root);
-      xl.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.xlabel) : o.xlabel;
+      xl2.forEach(function (ln, k) {
+        var xl = svg('text', { x: xl2.length > 1 ? W / 2 : (m.l + W - m.r) / 2, y: H - 6 - 15 * (xl2.length - 1 - k), 'text-anchor': 'middle', fill: t.ink_2,
+          'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, root);
+        xl.textContent = ln;
+      });
     }
     if (o.ylabel) {
       var yl = svg('text', { x: m.l + 6, y: Math.max(10, m.t - 4), fill: t.ink_3, 'font-size': 11 }, root);
       yl.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(o.ylabel) : o.ylabel;
     }
     for (var ch = root.firstChild; ch; ch = ch.nextSibling) ch._axis = true; // assi ed etichette: strato fisso
-    var g = svg('g', null, root);
+    var g = svg('g', null, root); g._fr = { W: W, l: m.l, r: m.r };
     return { root: root, g: g, x: x, y: y, W: W, H: H, m: m, t: t };
   }
 
@@ -251,8 +311,21 @@ SA.plot = (function () {
   }
   function text(parent, x, y, txt, attrs) {
     var a = { x: x, y: y }; for (var k in attrs) a[k] = attrs[k];
-    var e = svg('text', a, parent); e.textContent = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : txt; return e;
+    var s = SA.i18n && SA.i18n.isEnglish() ? SA.i18n.display(String(txt)) : String(txt), fr = parent && parent._fr, lines = [s];
+    if (fr) { // dentro un'area di disegno: alone di contrasto, a capo se troppo lungo, mai fuori dal riquadro
+      var fs = +a['font-size'] || 13, bold = +a['font-weight'] >= 600, an = a['text-anchor'] || 'start';
+      if (a.stroke == null) { a.stroke = SA.theme().card; a['stroke-width'] = 3; a['stroke-linejoin'] = 'round'; a['paint-order'] = 'stroke'; }
+      lines = wrap(s, fr.W - fr.l - 10, fs, bold);
+      var w = Math.max.apply(null, lines.map(function (q) { return textW(q, fs, bold); }));
+      var left = an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x, dx = left + w > fr.W - 3 ? fr.W - 3 - left - w : 0;
+      if (left + dx < 3) dx = 3 - left;
+      a.x = x + dx;
+    }
+    var e = svg('text', a, parent);
+    if (lines.length < 2) e.textContent = s;
+    else lines.forEach(function (q, i) { var ts = svg('tspan', { x: a.x, dy: i ? '1.2em' : 0 }, e); ts.textContent = q + (i < lines.length - 1 ? ' ' : ''); });
+    return e;
   }
 
-  return { animating: function () { return LIVE.length + KLIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
+  return { size: size, resetWidths: resetWidths, wrap: wrap, textW: textW, live: live, cellPaths: cellPaths, tris: tris, animating: function () { return LIVE.length + KLIVE.length; }, hist: hist, curve: curve, text: text, dots: dots, svg: svg, scale: scale, ticks: ticks, frame: frame, marker: marker, path: path, legendSwatch: legendSwatch };
 })();

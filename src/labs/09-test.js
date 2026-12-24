@@ -60,8 +60,9 @@
       P.svg('line', { x1: f.x(v), x2: f.x(v), y1: f.m.t, y2: yb, stroke: t.ink, 'stroke-width': 1.2 }, g);
       P.text(g, f.x(v) + 4, f.m.t + 10, (v < 0 ? '−' : '') + 'z* = ' + SA.fmt(Math.abs(v), 3), { fill: t.ink_2, 'font-size': 11.5 });
     });
-    P.text(g, f.x(0), f.y(0.41), 'H₀: μ = μ₀', { 'text-anchor': 'middle', fill: t.c2, 'font-size': 12, 'font-weight': 600 });
-    P.text(g, f.x(m), f.y(0.41) - (Math.abs(m) < 1.2 ? 16 : 0), 'H₁: μ = μ₀ + ' + SA.fmt(S.delta, 2) + 'σ', { 'text-anchor': 'middle', fill: t.c1, 'font-size': 12, 'font-weight': 600 });
+    var near = Math.abs(f.x(m) - f.x(0)) < 125, cp = f.W < 480 && near, side = m < 0 ? -1 : 1; // telefoni: etichette ai due lati dei picchi
+    P.text(g, f.x(0) + (cp ? 12 * side : 0), f.y(0.41), 'H₀: μ = μ₀', { 'text-anchor': cp ? (side > 0 ? 'end' : 'start') : 'middle', fill: t.c2, 'font-size': 12, 'font-weight': 600 });
+    P.text(g, f.x(m) - (cp ? 12 * side : 0), f.y(0.41) + (cp && Math.abs(f.x(m) - f.x(0)) < 30 ? 15 : near && !cp ? -16 : 0), 'H₁: μ = μ₀ + ' + SA.fmt(S.delta, 2) + 'σ', { 'text-anchor': cp ? (side > 0 ? 'start' : 'end') : 'middle', fill: t.c1, 'font-size': 12, 'font-weight': 600 });
   }
   function drawPower() {
     var P = SA.plot, f = P.frame(figB, { W: 720, H: 250, x: [0, 1.5], y: [0, 1], xlabel: 'effetto δ = (μ − μ₀)/σ', ylabel: 'potenza', label: 'Curva di potenza' });

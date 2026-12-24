@@ -103,6 +103,6 @@ if [ -z "$(git status --porcelain)" ]; then
 fi
 printf '5/5 Creo un unico commit e pubblico su main...\n'
 git add -A
-git commit -m 'StatAtlas 2.3: velocità Simul2000, fluidità dei grafici, LAB 04/10/25, smartphone e collaudo aggiornato'
+git commit -m 'StatAtlas 2.4: grafici a misura di telefono, fluidità, correzioni LAB 04/08, ricerca nei testi e tastiera'
 git push origin main
 printf 'PUBBLICAZIONE COMPLETATA. Ora verifica GitHub Actions e la checklist conclusiva.\n'

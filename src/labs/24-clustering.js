@@ -89,7 +89,8 @@
     if (b) { P.svg('line', { x1: F.x(1), x2: F.x(len), y1: F.y(b.final), y2: F.y(b.final), stroke: t.c3, 'stroke-dasharray': '6 3' }, g); P.text(g, F.x(len) - 4, F.y(b.final) - 5, 'minimo trovato ' + SA.fmt(b.final, 2), { 'text-anchor': 'end', fill: t.c3, 'font-size': 11 }); }
   }
   function drawDendro() {
-    var P = SA.plot, t = SA.theme(), h = S.h, n = h.n, order = SA.cluster.leafOrder(h), pos = new Float64Array(2 * n - 1), hy = new Float64Array(2 * n - 1), W = 520, H = 300, m = { l: 48, r: 12, t: 16, b: 26 }, svg, i;
+    var P = SA.plot, t = SA.theme(), h = S.h, n = h.n, order = SA.cluster.leafOrder(h), pos = new Float64Array(2 * n - 1), hy = new Float64Array(2 * n - 1), W = 520, H = 300, m = { l: 48, r: 12, t: 16, b: 26 }, svg, i, cs = P.size(figC, W, H);
+    if (cs) { W = cs.W; H = cs.H; m.l = 38; }
     order.forEach(function (lf, k) { pos[lf] = k; });
     var top = h.heights[n - 2] * 1.05, X = function (v) { return m.l + (W - m.l - m.r) * (v + 0.5) / n; }, Y = function (v) { return H - m.b - (H - m.t - m.b) * v / top; };
     figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Dendrogramma', 'font-family': t.sans, 'font-size': 11 }, figC);
@@ -107,7 +108,7 @@
     P.svg('line', { x1: m.l, x2: W - m.r, y1: Y(cut), y2: Y(cut), stroke: t.accent, 'stroke-width': 1.8, 'stroke-dasharray': '6 3' }, svg);
     P.text(svg, W - m.r, Y(cut) - 5, 'taglio in K = ' + S.K, { 'text-anchor': 'end', fill: t.accent });
     [0, 0.5, 1].forEach(function (f) { P.text(svg, m.l - 6, Y(f * top) + 4, SA.fmt(f * top, 1), { 'text-anchor': 'end', fill: t.ink_3 }); });
-    P.text(svg, 12, m.t + 4, 'altezza', { fill: t.ink_3 });
+    P.text(svg, m.l + 6, m.t + 4, 'altezza', { fill: t.ink_3 });
   }
   function drawH() {
     var P = SA.plot, R = range(), F = P.frame(figD, { W: 520, H: 480, x: [-R, R], y: [-R, R], xlabel: S.std ? 'z₁' : 'x₁', ylabel: S.std ? 'z₂' : 'x₂', label: 'Gruppi del clustering gerarchico' });
@@ -115,7 +116,7 @@
   }
   function legends() {
     var t = SA.theme(), sw = SA.plot.legendSwatch; legA.innerHTML = '';
-    legA.append(el('span', sw(t.ink_2, null, 'circle'), sw(t.ink_2, null, 'tri'), sw(t.ink_2, null, 'diamond'), ' forma = popolazione generatrice'), el('span.muted', 'colore = gruppo assegnato'), el('span', sw(t.ink, null), '✕ centri e traiettorie'), S.init === 'manual' ? el('span.muted', 'trascina i cerchi: centri iniziali') : null);
+    legA.append(el('span', sw(t.ink_2, null, 'circle'), sw(t.ink_2, null, 'tri'), sw(t.ink_2, null, 'diamond'), ' forma = popolazione generatrice'), el('span.muted', 'colore = gruppo assegnato'), el('span', sw(t.ink, null), '✕ centri e traiettorie'), S.init === 'manual' ? el('span.muted', 'trascina i cerchi: centri iniziali') : '');
   }
 
   /* ---------- tabella ---------- */
@@ -201,7 +202,7 @@
 
   var run, codeBox, ctrlBox, drag = null, builtK = 0;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); if (S.K !== builtK) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawKM(); drawW(); drawDendro(); drawH(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawKM); lv(figB, full, drawW); lv(figC, full, drawDendro); lv(figD, full, drawH); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [FA.x.invert(p.x), FA.y.invert(p.y)]; };
     figA.addEventListener('pointerdown', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-c]'); if (!c || S.init !== 'manual') return; run.stop(); drag = +c.getAttribute('data-c'); if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); });

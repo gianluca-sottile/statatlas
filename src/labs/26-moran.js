@@ -199,7 +199,7 @@
     P.svg('line', { x1: F.x(I), x2: F.x(I), y1: F.m.t, y2: F.y(0), stroke: th.accent, 'stroke-width': 3 }, g);
     P.text(g, F.x(I) + (I > (lo + hi) / 2 ? -6 : 6), F.m.t + 14, t('osservato ', 'observed ') + fmt(I, 3), { 'text-anchor': I > (lo + hi) / 2 ? 'end' : 'start', fill: th.accent, 'font-size': 12, 'font-weight': 700 });
     if (S.level === 'approfondisci') { P.svg('line', { x1: F.x(S.mm.E), x2: F.x(S.mm.E), y1: F.m.t + 20, y2: F.y(0), stroke: th.c_theory, 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }, g); P.text(g, F.x(S.mm.E) + 5, F.m.t + 32, 'E[I] = −1/(n−1)', { fill: th.c_theory, 'font-size': 11 }); }
-    if (!k) P.text(g, F.x((lo + hi) / 2), F.y(1), t('Premi «Mescola gli stessi valori» per costruire la distribuzione', 'Press “Shuffle the same values” to build the distribution'), { 'text-anchor': 'middle', fill: th.ink_3, 'font-size': 12.5 });
+    if (!k) P.text(g, F.W / 2, F.y(1) + 6, t('Premi «Mescola gli stessi valori» per costruire la distribuzione', 'Press “Shuffle the same values” to build the distribution'), { 'text-anchor': 'middle', fill: th.ink_3, 'font-size': 12.5 });
   }
   function renderTable() {
     var b = SA.ui.badge, pn = pNorm(), p = pMC(), n = S.x.length, rows = [];

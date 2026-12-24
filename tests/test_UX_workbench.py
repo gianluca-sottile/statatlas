@@ -28,7 +28,10 @@ def check(width, shot=False):
         if width<=1180:page.locator('#menuBtn').click()
         search=page.locator('.ux-sidebar-search')
         search.fill('kriging')
-        assert page.locator('.sidebar .nav-list li:not([hidden])').count()==1
+        # 2.4: la ricerca comprende i testi; i laboratori trovati solo nei testi hanno l'etichetta .search-hit
+        assert page.locator('.sidebar .nav-list li:not([hidden]):not(:has(.search-hit))').count()==1
+        search.fill('bootstrap');assert page.locator('.sidebar .search-hit').count()>=3,'Text search finds no body matches'
+        search.fill('kriging')
         assert page.locator('.sidebar a[data-id="kriging"]').count()==1
         search.fill('')
         assert page.locator('.sidebar .nav-list li:not([hidden])').count()==31

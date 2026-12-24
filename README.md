@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versione" src="https://img.shields.io/badge/versione-2.3-9A3412">
+  <img alt="Versione" src="https://img.shields.io/badge/versione-2.4-9A3412">
   <img alt="Lingue" src="https://img.shields.io/badge/lingue-IT%20%2B%20EN-1C1B19">
   <img alt="Offline" src="https://img.shields.io/badge/runtime-offline-1F6F43">
   <img alt="Licenze" src="https://img.shields.io/badge/licenze-MIT%20%2B%20CC%20BY%204.0-6B3E8A">

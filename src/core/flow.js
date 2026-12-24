@@ -17,6 +17,7 @@ SA.flow = (function () {
   var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   /* canvas che riempie la larghezza del contenitore con proporzioni W:H */
   function canvas(container, W, H, label) {
+    var cs = SA.plot && SA.plot.size ? SA.plot.size(container, W, H) : null; if (cs) { W = cs.W; H = cs.H; } // 2.4 · telefoni
     var cv = document.createElement('canvas');
     cv.setAttribute('role', 'img'); if (label) cv.setAttribute('aria-label', label);
     cv.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:' + W + ' / ' + H + ';touch-action:pan-y';
@@ -41,7 +42,7 @@ SA.flow = (function () {
     opt = opt || {}; var th = SA.theme(), L = opt.L || 52, R = 12, T = 10, B = opt.B || 34, pw = w - L - R, ph = h - T - B;
     var X = function (x) { return L + (x - xr[0]) / (xr[1] - xr[0]) * pw; }, Y = function (y) { return T + (1 - (y - yr[0]) / (yr[1] - yr[0])) * ph; };
     ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.lineWidth = 1; ctx.strokeStyle = th.rule; ctx.fillStyle = th.ink_3;
-    var sx = niceStep(xr[1] - xr[0], opt.nx || 7), sy = niceStep(yr[1] - yr[0], opt.ny || 6), dx = decs(sx), dy = decs(sy), v;
+    var sx = niceStep(xr[1] - xr[0], w < 480 ? Math.min(5, opt.nx || 5) : opt.nx || 7), sy = niceStep(yr[1] - yr[0], opt.ny || 6), dx = decs(sx), dy = decs(sy), v;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (v = Math.ceil(xr[0] / sx - 1e-9) * sx; v <= xr[1] + 1e-9; v += sx) { var px = Math.round(X(v)) + 0.5; ctx.beginPath(); ctx.moveTo(px, T); ctx.lineTo(px, T + ph); ctx.stroke(); ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, dx), px, T + ph + 5); }
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';

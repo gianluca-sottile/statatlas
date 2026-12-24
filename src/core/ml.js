@@ -13,6 +13,29 @@ SA.ml = (function () {
     }
     return { idx: ii.subarray(0, c), d2: dd.subarray(0, c) };
   }
+  /* 2.4 · voto di maggioranza dei k vicini su una griglia gx × gy (due variabili): stessa regola di nearest(), parità
+   * comprese (vince l'indice più basso), con vettori piatti e memoria riusata. Restituisce 0/1 per cella (i·|gy| + j). */
+  function voteGrid(X, y, gx, gy, K) {
+    var n = X.length, a = new Float64Array(n), b = new Float64Array(n), dx = new Float64Array(n), dd = new Float64Array(K), ii = new Int32Array(K);
+    var out = new Uint8Array(gx.length * gy.length), i, j, u, d, t, c, r, s;
+    for (u = 0; u < n; u++) { a[u] = X[u][0]; b[u] = X[u][1]; }
+    for (i = 0; i < gx.length; i++) {
+      for (u = 0; u < n; u++) { t = a[u] - gx[i]; dx[u] = t * t; }
+      for (j = 0; j < gy.length; j++) {
+        c = 0;
+        for (u = 0; u < n; u++) {
+          if (c === K && dx[u] >= dd[K - 1]) continue;
+          t = b[u] - gy[j]; d = dx[u] + t * t;
+          if (c < K) r = c++; else if (d < dd[K - 1]) r = K - 1; else continue;
+          while (r > 0 && dd[r - 1] > d) { dd[r] = dd[r - 1]; ii[r] = ii[r - 1]; r--; }
+          dd[r] = d; ii[r] = u;
+        }
+        for (s = 0, r = 0; r < c; r++) s += y[ii[r]];
+        out[i * gy.length + j] = s > K / 2 ? 1 : 0;
+      }
+    }
+    return out;
+  }
   /* classe prevista (0/1) per ciascun k di kVals (dispari) a partire dai vicini ordinati */
   function votePath(idx, y, kVals) {
     var out = new Uint8Array(kVals.length), s = 0, j = 0;
@@ -71,5 +94,5 @@ SA.ml = (function () {
     return nodes;
   }
   function treePredict(nodes, x) { var k = 0; while (!nodes[k].leaf) k = x[nodes[k].j] < nodes[k].thr ? nodes[k].l : nodes[k].r; return nodes[k].cls; }
-  return { nearest: nearest, votePath: votePath, scaler: scaler, wilson: wilson, tree: tree, treePredict: treePredict };
+  return { voteGrid: voteGrid, nearest: nearest, votePath: votePath, scaler: scaler, wilson: wilson, tree: tree, treePredict: treePredict };
 })();

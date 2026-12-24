@@ -383,6 +383,46 @@ SA.ui = (function () {
     };
   }
 
+  /* 2.4 · alternativa da tastiera al trascinamento (WCAG 2.1.1). Il grafico riceve il focus una sola volta;
+   * o = { label, count(), get(i), set(i, [x, y]), step: [dx, dy], end(), add(), remove(i), name(i, p) }.
+   * Frecce: sposta (Maiusc = passo × 5) · Pag su/giù: cambia punto · Invio: aggiunge · Canc: elimina. */
+  function keyPoints(box, o) {
+    var i = 0, en = function () { return !!(SA.i18n && SA.i18n.isEnglish()); }, live = el('p.sr-only', { 'aria-live': 'polite' });
+    var hint = el('p.key-hint', { id: 'kh-' + Math.random().toString(36).slice(2, 8) });
+    var many = o.count() > 1 || o.add, dead = function () { return o.enabled && !o.enabled(); };
+    hint.textContent = en()
+      ? 'Keyboard: arrows move' + (many ? ' · Page Up/Down change point' : '') + (o.add ? ' · Enter adds · Delete removes' : '')
+      : 'Tastiera: frecce per spostare' + (many ? ' · Pag su/giù per cambiare punto' : '') + (o.add ? ' · Invio aggiunge · Canc elimina' : '');
+    box.setAttribute('tabindex', '0'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', en() ? o.labelEn || o.label : o.label); box.setAttribute('aria-describedby', hint.id);
+    box.classList.add('key-points'); box.parentNode.insertBefore(hint, box.nextSibling); hint.appendChild(live);
+    function say() {
+      var n = o.count(); i = Math.max(0, Math.min(n - 1, i)); var p = o.get(i);
+      live.textContent = (en() ? 'Point ' : 'Punto ') + (i + 1) + (en() ? ' of ' : ' di ') + n + ': ' + SA.fmt(p[0], 2) + '; ' + SA.fmt(p[1], 2);
+      ring(); setTimeout(ring, 60); setTimeout(ring, 700); // anche dopo la scivolata dei punti
+    }
+    function ring() {
+      box.querySelectorAll('.key-ring').forEach(function (e) { e.remove(); });
+      if (document.activeElement !== box || dead()) return;
+      var s = o.at(i), svg = box.querySelector('svg'); if (!s || !svg) return;
+      // _axis: resta quando il grafico ridisegna solo i dati
+      SA.plot.svg('circle', { class: 'key-ring', cx: s[0], cy: s[1], r: 15, fill: 'none', stroke: SA.theme().ink, 'stroke-width': 2.5, 'stroke-dasharray': '4 3', 'pointer-events': 'none' }, svg)._axis = true;
+    }
+    box.addEventListener('focus', function () { if (box.matches && !box.matches(':focus-visible')) return; if (!dead()) say(); });
+    box.addEventListener('blur', ring);
+    box.addEventListener('keydown', function (e) {
+      if (dead() || e.target !== box || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key, m = e.shiftKey ? 5 : 1, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k];
+      if (d) { var p = o.get(i); o.set(i, [p[0] + d[0] * m * o.step[0], p[1] + d[1] * m * o.step[1]]); }
+      else if (k === 'PageDown' && many) i = (i + 1) % o.count();
+      else if (k === 'PageUp' && many) i = (i + o.count() - 1) % o.count();
+      else if (k === 'Enter' && o.add) { o.add(); i = o.count() - 1; }
+      else if ((k === 'Delete' || k === 'Backspace') && o.remove) o.remove(i);
+      else return;
+      e.preventDefault(); e.stopPropagation(); say();
+    });
+    return { ring: ring };
+  }
+
   /* Motore di animazione condiviso: avvia/pausa, passo, completa, ricomincia.
    * o.step() → false a esperimento concluso; o.render(full); o.reset(); o.done(); o.progress() ∈ [0,1] */
   function runner(o) {
@@ -421,9 +461,12 @@ SA.ui = (function () {
       return r.lastStepAt && now_() - r.lastStepAt < 80 ? SA.flow.duration(1) : 0;
     };
     r.playBtn = button(' Avvia', { icon: 'play', cls: 'btn-primary', onclick: function () { r.set(!r.running); } });
+    /* 2.4 · alcuni laboratori mostrano subito il primo campione: il pulsante dice comunque «Avvia» finché
+     * l'esperimento non è andato oltre quel primo passo */
+    function begun() { var c = o.count ? o.count() : null; return c && isFinite(c[0]) ? c[0] > 1 : o.progress() > 0; }
     function label() {
       r.playBtn.innerHTML = ''; r.playBtn.appendChild(icon(r.running ? 'pause' : 'play'));
-      r.playBtn.appendChild(document.createTextNode(r.running ? ' Pausa' : o.done() ? ' Riavvia' : o.progress() > 0 ? ' Riprendi' : ' Avvia'));
+      r.playBtn.appendChild(document.createTextNode(r.running ? ' Pausa' : o.done() ? ' Riavvia' : begun() ? ' Riprendi' : ' Avvia'));
       r.playBtn.setAttribute('aria-pressed', String(r.running));
       showProgress();
     }
@@ -585,7 +628,7 @@ SA.ui = (function () {
   }
 
   return { el: el, icon: icon, runner: runner, speedRate: speedRate, speedBatch: speedBatch, speedSlider: speedSlider,
-    speedControl: speedControl, speedIndex: speedIndex, speedFromIndex: fromIndex, autoPer: autoPer, stepsPerSecond: stepsPerSecond, perFrame: perFrame, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
+    speedControl: speedControl, speedIndex: speedIndex, speedFromIndex: fromIndex, autoPer: autoPer, stepsPerSecond: stepsPerSecond, perFrame: perFrame, keyPoints: keyPoints, slider: slider, chunked: chunked, button: button, toast: toast, download: download, copy: copy, codeBlock: codeBlock,
     exportPNG: exportPNG, csv: csv, openDrawer: openDrawer, closeDrawer: closeDrawer, badge: badge, step: step, highlightR: highlightR,
     releaseRunner: function () { if (SA.ui.activeRunner && SA.ui.activeRunner.destroy) SA.ui.activeRunner.destroy(); SA.ui.activeRunner = null; } };
 })();

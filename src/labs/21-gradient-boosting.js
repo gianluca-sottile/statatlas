@@ -100,15 +100,17 @@
   }
   function drawStages() {
     var P = SA.plot, t = SA.theme(), b = bestStep();
-    var svg = P.svg('svg', { viewBox: '0 0 700 106', role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' });
+    var cs = P.size(figStages, 700, 106), W = cs ? cs.W : 700;
+    var svg = P.svg('svg', { viewBox: cs ? '0 0 ' + W + ' 206' : '0 0 700 106', 'font-family': t.sans, role: 'img', 'aria-label': 'Sequenza degli alberi e aggiornamento del modello' });
     var steps = [0, Math.floor(S.k / 3), Math.floor(2 * S.k / 3), S.k].filter(function (n, i, arr) { return arr.indexOf(n) === i; });
     steps.forEach(function (n, i) {
-      var cx = 68 + i * 160, a = gridRaw(n), vals = a.map(function (f) { return SA.boost.response(f, S.family); });
+      var par = svg, cx = 68 + i * 160, a = gridRaw(n), vals = a.map(function (f) { return SA.boost.response(f, S.family); });
       var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), yy = function (v) { return 78 - 47 * (v + 2.9) / 5.8; };
       if (S.family === 'binary') yy = function (v) { return 79 - 45 * v; };
-      P.svg('rect', { x: cx - 45, y: 15, width: 128, height: 76, rx: 7, fill: t.card, stroke: n === b ? t.c2 : t.rule_2 }, svg);
-      P.svg('path', { d: P.path(vals.map(function (v, q) { return [cx - 42 + q * 124 / (NG - 1), yy(v)]; })), stroke: t.accent, 'stroke-width': 1.8, fill: 'none' }, svg);
-      P.text(svg, cx - 38, 9, 'B = ' + n, { fill: t.ink_2, 'font-size': 11, 'font-weight': 600 });
+      if (cs) { cx = 48; par = P.svg('g', { transform: 'translate(' + (i % 2 ? W / 2 + 6 : 6) + ',' + (i > 1 ? 102 : 0) + ')' }, svg); } // telefoni: due per riga
+      P.svg('rect', { x: cx - 45, y: 15, width: 128, height: 76, rx: 7, fill: t.card, stroke: n === b ? t.c2 : t.rule_2 }, par);
+      P.svg('path', { d: P.path(vals.map(function (v, q) { return [cx - 42 + q * 124 / (NG - 1), yy(v)]; })), stroke: t.accent, 'stroke-width': 1.8, fill: 'none' }, par);
+      P.text(par, cx - 38, 9, 'B = ' + n, { fill: t.ink_2, 'font-size': 11, 'font-weight': 600 });
     });
     if (figStages.replaceChildren) figStages.replaceChildren(svg);
     else { figStages.innerHTML = ''; figStages.appendChild(svg); }
@@ -232,7 +234,7 @@
   }
   function restart() { run.stop(); S = newState(S); buildControls(); buildPrediction(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
   function render(full) {
-    drawFit(); drawLoss(); drawGrad(); drawStages();
+    var lv = SA.plot.live; lv(figFit, full, drawFit); lv(figLoss, full, drawLoss); lv(figGrad, full, drawGrad); lv(figStages, full, drawStages);
     if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {

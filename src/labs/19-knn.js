@@ -90,24 +90,21 @@
     FA = P.frame(figA, { W: 720, H: 520, x: R[0], y: R[1], xlabel: 'x₁', ylabel: 'x₂' + (S.scale !== 1 ? ' (scala × ' + S.scale + ')' : ''), label: 'Regioni di classificazione kNN, frontiera di Bayes e punto interrogato' });
     var t = FA.t, g = FA.g, i, j;
     if (!a.grid || a.grid.k !== S.kShow) { // regioni kNN su una griglia NG × NG
-      var cells = new Uint8Array(NG * NG);
-      for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-        var p = [R[0][0] + (R[0][1] - R[0][0]) * (i + 0.5) / NG, R[1][0] + (R[1][1] - R[1][0]) * (j + 0.5) / NG];
-        var nb = SA.ml.nearest(a.Ztr, toZ(p), S.kShow).idx, s = 0; for (var h = 0; h < nb.length; h++) s += a.tr.y[nb[h]];
-        cells[i * NG + j] = s > S.kShow / 2 ? 1 : 0;
-      }
+      var px = [], py = []; // centri delle celle, già nella scala usata dalle distanze
+      for (i = 0; i < NG; i++) { px.push(R[0][0] + (R[0][1] - R[0][0]) * (i + 0.5) / NG); py.push(R[1][0] + (R[1][1] - R[1][0]) * (i + 0.5) / NG); }
+      var cells = SA.ml.voteGrid(a.Ztr, a.tr.y, px.map(function (v) { return toZ([v, 0])[0]; }), py.map(function (v) { return toZ([0, v])[1]; }), S.kShow);
       a.grid = { k: S.kShow, cells: cells };
     }
-    var cw = (FA.x(R[0][1]) - FA.x(R[0][0])) / NG, ch = (FA.y(R[1][0]) - FA.y(R[1][1])) / NG, d0 = '', d1 = '';
-    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) { var rc = 'M' + (FA.x(R[0][0]) + i * cw).toFixed(1) + ',' + (FA.y(R[1][0]) - (j + 1) * ch).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (ch + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z'; if (a.grid.cells[i * NG + j]) d1 += rc; else d0 += rc; }
-    P.svg('path', { d: d0, fill: t.c1, 'fill-opacity': 0.13 }, g); P.svg('path', { d: d1, fill: t.c2, 'fill-opacity': 0.13 }, g);
+    var cw = (FA.x(R[0][1]) - FA.x(R[0][0])) / NG, ch = (FA.y(R[1][0]) - FA.y(R[1][1])) / NG;
+    var cp = P.cellPaths(NG, function (a1, b1) { return a.grid.cells[a1 * NG + b1]; }, FA.x(R[0][0]), FA.y(R[1][0]), cw, ch);
+    P.svg('path', { d: cp[0] || '', fill: t.c1, 'fill-opacity': 0.13 }, g); P.svg('path', { d: cp[1] || '', fill: t.c2, 'fill-opacity': 0.13 }, g);
     // frontiera di Bayes
     var bl = { stroke: t.c_theory, 'stroke-width': 2, 'stroke-dasharray': '7 4' };
     P.svg('line', Object.assign({ x1: FA.x(0), x2: FA.x(0), y1: FA.y(R[1][0]), y2: FA.y(R[1][1]) }, bl), g);
     if (S.sc === 'xor') P.svg('line', Object.assign({ x1: FA.x(R[0][0]), x2: FA.x(R[0][1]), y1: FA.y(0), y2: FA.y(0) }, bl), g);
     var X = a.tr.X, y = a.tr.y, cl = function (v, r) { return Math.max(r[0], Math.min(r[1], v)); };
     P.dots(g, X.filter(function (x, k) { return !y[k]; }).map(function (x) { return [FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1]))]; }), 3.2, t.c1, 0.8);
-    X.forEach(function (x, k) { if (y[k]) P.marker(g, 'tri', FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1])), 8, t.c2); });
+    P.tris(g, X.filter(function (x, k) { return y[k]; }).map(function (x) { return [FA.x(cl(x[0], R[0])), FA.y(cl(x[1], R[1]))]; }), 8, t.c2);
     // punto interrogato e suoi vicini
     var qv = queryVote(), qx = FA.x(S.q[0]), qy = FA.y(S.q[1]);
     Array.prototype.forEach.call(qv.idx, function (k) { P.svg('line', { x1: qx, y1: qy, x2: FA.x(cl(X[k][0], R[0])), y2: FA.y(cl(X[k][1], R[1])), stroke: y[k] ? t.c2 : t.c1, 'stroke-width': 1.2, 'stroke-opacity': 0.7 }, g); });
@@ -128,19 +125,19 @@
     P.marker(g, 'circle', F.x(ks[a.best]), F.y(cp(a.eLoo[a.best])), 11, t.c3);
   }
   function drawConf() {
-    var P = SA.plot, t = SA.theme(), c = confusion(), tot = NT, svg;
-    figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 720 210', role: 'img', 'aria-label': 'Matrice di confusione sul test', 'font-family': t.sans, 'font-size': 13 }, figC);
+    var P = SA.plot, t = SA.theme(), c = confusion(), tot = NT, svg, cs = P.size(figC, 720, 210), W = cs ? cs.W : 720;
+    figC.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + (cs ? 372 : 210), role: 'img', 'aria-label': 'Matrice di confusione sul test', 'font-family': t.sans, 'font-size': 13 }, figC);
     var lab = [['vera 0, prevista 0', 0, 0, t.c3], ['vera 0, prevista 1', 1, 0, t.c2], ['vera 1, prevista 0', 0, 1, t.c2], ['vera 1, prevista 1', 1, 1, t.c3]];
-    P.text(svg, 150, 18, 'prevista 0', { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, 270, 18, 'prevista 1', { 'text-anchor': 'middle', fill: t.ink_2 });
-    P.text(svg, 80, 70, 'vera 0', { 'text-anchor': 'end', fill: t.ink_2 }); P.text(svg, 80, 160, 'vera 1', { 'text-anchor': 'end', fill: t.ink_2 });
+    P.text(svg, cs ? 126 : 150, 18, 'prevista 0', { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, cs ? 246 : 270, 18, 'prevista 1', { 'text-anchor': 'middle', fill: t.ink_2 });
+    P.text(svg, cs ? 60 : 80, 70, 'vera 0', { 'text-anchor': 'end', fill: t.ink_2 }); P.text(svg, cs ? 60 : 80, 160, 'vera 1', { 'text-anchor': 'end', fill: t.ink_2 });
     lab.forEach(function (q, i) {
-      var x = 92 + q[1] * 120, y = 28 + q[2] * 90;
+      var x = (cs ? 69 : 92) + q[1] * 120, y = 28 + q[2] * 90;
       P.svg('rect', { x: x, y: y, width: 114, height: 84, rx: 6, fill: q[3], 'fill-opacity': 0.12 + 0.6 * c.m[i] / (tot / 2) }, svg);
       P.text(svg, x + 57, y + 50, String(c.m[i]), { 'text-anchor': 'middle', fill: t.ink, 'font-size': 22, 'font-weight': 700 });
     });
     var rows = [['accuratezza', c.acc, c.accCI], ['sensibilità (classe 1)', c.sens, c.sensCI], ['specificità (classe 0)', c.spec, c.specCI]];
     rows.forEach(function (q, i) {
-      var y = 46 + i * 54, x0 = 380, w = 300;
+      var y = (cs ? 236 : 46) + i * 54 - (cs ? 6 * i : 0), x0 = cs ? 6 : 380, w = cs ? W - 12 : 300;
       P.text(svg, x0, y, q[0] + ': ' + SA.fmt(q[1], 3) + '  [' + SA.fmt(q[2][0], 3) + '; ' + SA.fmt(q[2][1], 3) + ']', { fill: t.ink, 'font-size': 12.5 });
       P.svg('rect', { x: x0, y: y + 8, width: w, height: 10, rx: 3, fill: t.rule }, svg);
       P.svg('rect', { x: x0 + w * q[2][0], y: y + 8, width: Math.max(2, w * (q[2][1] - q[2][0])), height: 10, rx: 3, fill: t.accent, 'fill-opacity': 0.35 }, svg);
@@ -260,12 +257,17 @@
 
   var run, codeBox, ctrlBox, drag = false;
   function restart() { var k0 = S.kmax; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.kmax !== k0) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawMap(); drawCurves(); drawConf(); drawChoice(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawMap); lv(figB, full, drawCurves); lv(figC, full, drawConf); lv(figD, full, drawChoice); if (full || run.due('tbl', 200)) updateTable(); }
   function bindDrag() {
     var toData = function (ev) { var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var p = pt.matrixTransform(svg.getScreenCTM().inverse()), R = ranges(); return [Math.max(R[0][0], Math.min(R[0][1], FA.x.invert(p.x))), Math.max(R[1][0], Math.min(R[1][1], FA.y.invert(p.y)))]; };
     figA.addEventListener('pointerdown', function (ev) { var q = toData(ev); if (!q) return; run.stop(); drag = true; S.q = q; if (figA.setPointerCapture) figA.setPointerCapture(ev.pointerId); drawMap(); });
     figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (q) { S.q = q; drawMap(); } }));
     figA.addEventListener('pointerup', function () { if (drag) { drag = false; updateTable(); } });
+  }
+  function bindKeys() {
+    SA.ui.keyPoints(figA, { label: 'Punto interrogato, spostabile da tastiera', labelEn: 'Query point, movable from the keyboard', step: [0.1, 0.1],
+      count: function () { return 1; }, get: function () { return S.q; }, at: function () { return [FA.x(S.q[0]), FA.y(S.q[1])]; },
+      set: function (i, q) { var R = ranges(); run.stop(); S.q = [Math.max(R[0][0], Math.min(R[0][1], q[0])), Math.max(R[1][0], Math.min(R[1][1], q[1]))]; drawMap(); updateTable(); } });
   }
   function buildControls() {
     var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
@@ -314,7 +316,7 @@
       var s6 = SA.ui.step('6', 'Riproduci in R', 'Stessi dati, stesso algoritmo'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab19_knn.R');
       s6.body.append(el('p.prose', 'Riproducibilità: stessi dati di training e di test (R0) e stesso algoritmo dei vicini (R2); class::knn è un confronto di metodo (R3). Richiede R ≥ 3.6 e tidyverse.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); bindDrag(); render(true); run.refresh();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); bindDrag(); bindKeys(); render(true); run.refresh();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },

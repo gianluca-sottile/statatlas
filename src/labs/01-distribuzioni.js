@@ -677,7 +677,7 @@
         el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
           el('label.field', el('span', 'Osservazioni N'), nSel), el('label.field', el('span', 'Seed'), seedIn)),
         run.controls('Una osservazione'));
-      figPdf = el('div'); figCdf = el('div'); legendPdf = el('div.legend'); legendCdf = el('div.legend'); lawCard = el('div.panel');
+      figPdf = el('div'); figCdf = el('div'); legendPdf = el('div.legend'); legendCdf = el('div.legend'); lawCard = el('div.panel.law-card');
       s3.body.appendChild(el('div.lab-grid', controls, el('div.figure', lawCard,
         el('div.fig', el('div.fig-title', el('h3', 'Densità e frequenze'), legendPdf),
           bar3d = el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 4px' }), figPdf),
@@ -698,7 +698,7 @@
         el('p', el('button.btn.btn-ghost', { type: 'button', onclick: function () { openT('adv'); } }, SA.ui.icon('book'), ' Inversione, Glivenko–Cantelli e DKW (livello avanzato)')));
 
       var s6 = SA.ui.step('6', 'Mappa delle relazioni', 'Come le leggi si generano l’una dall’altra');
-      mapBox = el('div.fig'); relList = el('div.prose');
+      mapBox = el('div.fig.law-map'); relList = el('div.prose');
       s6.body.append(el('p.muted', 'Clicca una legge per esplorarla. Linea continua: relazione esatta; tratteggio: approssimazione. Passa sopra o tocca una freccia per leggere la relazione.'),
         mapBox, relList);
 

@@ -234,7 +234,7 @@
   var run, codeBox, ctrlBox;
   var builtP = 0;
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== builtP) buildControls(); render(true); run.refresh(); }
-  function render(full) { drawCloud(); drawMC(); drawScree(); drawBiplot(); drawRecon(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawCloud); lv(figE, full, drawMC); lv(figB, full, drawScree); lv(figC, full, drawBiplot); lv(figD, full, drawRecon); if (full || run.due('tbl', 200)) updateTable(); }
   function redrawK() { legends(); drawCloud(); drawScree(); drawRecon(); updateTable(); codeBox.refresh(); }
   function buildControls() {
     ctrlBox.innerHTML = ''; builtP = S.p;

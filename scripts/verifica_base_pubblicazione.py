@@ -22,7 +22,7 @@ OBSOLETE = {
     'tests/test_spatial_export_equivalence.py',
 }
 bases = []
-for filename in ('base_originale_sha256.json', 'base_2_2_2_sha256.json'):
+for filename in ('base_originale_sha256.json', 'base_2_2_2_sha256.json', 'base_2_3_sha256.json'):
     path = source / 'scripts' / filename
     if path.exists():
         bases.append(json.loads(path.read_text(encoding='utf-8')))

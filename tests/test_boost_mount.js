@@ -17,7 +17,7 @@ for(const f of ['src/core/rng.js','src/core/boost.js'])vm.runInNewContext(fs.rea
 const SA=C.window.SA;
 SA.fmt=(v,d=3)=>Number(v).toFixed(d);
 SA.theme=()=>({c1:'#3675a1',c2:'#d18550',c3:'#8a65b5',c_theory:'#182736',accent:'#468284',ink:'#111',ink_2:'#333',rule_2:'#bbb',card:'#fff'});
-SA.plot={frame:(box,o)=>({g:new E('g'),m:{l:40,t:15},W:o.W,H:o.H,x:x=>40+(x-o.x[0])*620/(o.x[1]-o.x[0]),y:y=>o.H-42-(y-o.y[0])*(o.H-60)/(o.y[1]-o.y[0]),t:SA.theme()}),
+SA.plot={size:()=>null,live:(c,full,fn)=>fn(),frame:(box,o)=>({g:new E('g'),m:{l:40,t:15},W:o.W,H:o.H,x:x=>40+(x-o.x[0])*620/(o.x[1]-o.x[0]),y:y=>o.H-42-(y-o.y[0])*(o.H-60)/(o.y[1]-o.y[0]),t:SA.theme()}),
  svg:()=>new E('svg'),dots:()=>new E('path'),curve:()=>new E('path'),text:()=>new E('text'),path:pts=>pts.map(q=>q.join(',')).join(' '),legendSwatch:()=>new E('svg')};
 let runnerMock=null;
 SA.ui={el:(name,attrs,...kids)=>new E(name).append(...(attrs&&attrs.nodeType?[attrs,...kids]:kids)),

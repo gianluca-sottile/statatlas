@@ -9,7 +9,7 @@
   var original = null;
   var strings = {
     'Vai al contenuto':'Skip to main content',
-    'Laboratori di probabilità e inferenza':'Probability and statistical inference labs',
+    'Probabilità, inferenza, modelli, machine learning e spazio':'Probability, inference, models, machine learning and space',
     'Chiudi indice':'Close laboratory index',
     'Chiudi indice dei laboratori':'Close laboratory index',
     'Apri indice dei laboratori':'Open laboratory index',

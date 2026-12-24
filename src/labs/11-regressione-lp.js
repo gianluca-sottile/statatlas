@@ -84,7 +84,7 @@
     var F = P.frame(figA, { W: 720, H: 320, x: [0, 10], y: [+yl[0].toFixed(0), +yl[1].toFixed(0)], xlabel: 'x', ylabel: 'y', label: 'Campione corrente e rette stimate' });
     var t = F.t, g = F.g;
     P.curve(F, function (x) { return B0 + B1 * x; }, 0, 10, { stroke: t.ink_3, 'stroke-dasharray': '2 3', 'stroke-width': 1.2 });
-    if (!S.last) { P.text(g, 360, 140, 'Premi ▶: ogni passo genera un nuovo campione e tre stime', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!S.last) { P.text(g, F.W / 2, 140, 'Premi ▶: ogni passo genera un nuovo campione e tre stime', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var y = S.last.y, out = 0;
     for (var i = 0; i < S.n; i++) {
       if (y[i] < yl[0] || y[i] > yl[1]) { out++; P.svg('path', { d: 'M' + F.x(S.x[i]) + ',' + (y[i] > yl[1] ? F.m.t + 2 : F.y(yl[0]) - 2) + 'l-4,' + (y[i] > yl[1] ? 7 : -7) + 'h8z', fill: t.accent }, g); continue; }
@@ -200,7 +200,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawData(); drawSlopes(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawData); lv(figB, full, drawSlopes); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     ctrlBox.append(

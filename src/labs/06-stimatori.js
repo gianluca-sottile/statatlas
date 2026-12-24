@@ -103,8 +103,7 @@
     var lab = P.svg('text', { x: f.x(THETA) + 4, y: bandTop + 4, fill: t.ink_2, 'font-family': t.serif, 'font-style': 'italic', 'font-size': 13 }, g);
     lab.textContent = 'θ';
     if (!S.last) {
-      var msg = P.svg('text', { x: W / 2, y: 60, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g);
-      msg.textContent = 'Premi ▶ o “passo” per estrarre il primo campione';
+      P.text(g, f.W / 2, 60, 'Premi ▶ o “passo” per estrarre il primo campione', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 });
       return;
     }
     var x = S.last.x, left = 0, right = 0;
@@ -157,11 +156,9 @@
       return EST[e].label.toLowerCase() + ' ' + S.out[e] + ' (' + SA.fmt(100 * S.out[e] / S.k, 1) + '%)';
     });
     if (notes.length) {
-      var tx = P.svg('text', { x: f.W - f.m.r, y: f.m.t + 12, 'text-anchor': 'end', fill: t.accent, 'font-size': 11.5, 'font-weight': 600 }, g);
-      tx.textContent = 'Fuori scala: ' + notes.join(' · ');
+      P.text(g, f.W - f.m.r, f.m.t + (f.W < 480 ? 27 : 12), 'Fuori scala: ' + notes.join(' · '), { 'text-anchor': 'end', fill: t.accent, 'font-size': 11.5, 'font-weight': 600 });
     }
-    var cnt = P.svg('text', { x: f.m.l + 8, y: f.m.t + 12, fill: t.ink_3, 'font-size': 11.5 }, g);
-    cnt.textContent = S.k + ' campioni su ' + S.M;
+    P.text(g, f.m.l + 8, f.m.t + 12, S.k + ' campioni su ' + S.M, { fill: t.ink_3, 'font-size': 11.5 });
   }
 
   function buildLegend() {

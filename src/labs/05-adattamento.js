@@ -90,7 +90,7 @@
     if (d.disc) lo = -0.6;
     var f = P.frame(figA, { W: 720, H: 260, x: [+lo.toPrecision(3), +hi.toPrecision(3)], y: [0, d.disc ? 0.4 : +(1.3 * maxDens(Ld, d.p, lo, hi)).toPrecision(2)], xlabel: 'x', ylabel: d.disc ? 'frequenza relativa' : 'densità', label: 'Dati e modello stimato' });
     var t = f.t, g = f.g, i;
-    if (!c) { P.text(g, 360, 120, 'Servono almeno 10 osservazioni: premi ▶', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!c) { P.text(g, f.W / 2, 120, 'Servono almeno 10 osservazioni: premi ▶', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var x = c.sorted, n = x.length;
     if (d.disc) {
       for (var v = 0; v <= hi; v++) {

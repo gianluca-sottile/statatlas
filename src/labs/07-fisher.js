@@ -130,7 +130,7 @@
   var figA, figB, legA, legB;
   function drawLik() {
     var m = M(), P = SA.plot, x = S.last;
-    if (!x) { var f0 = P.frame(figA, { W: 720, H: 290, x: [S.hlo, S.hhi], y: [-6, 0.4], xlabel: m.par, label: 'Log-verosimiglianza' }); P.text(f0.g, 360, 130, 'Premi ▶ o “passo” per osservare il primo campione', { 'text-anchor': 'middle', fill: f0.t.ink_3, 'font-size': 13 }); return; }
+    if (!x) { var f0 = P.frame(figA, { W: 720, H: 290, x: [S.hlo, S.hhi], y: [-6, 0.4], xlabel: m.par, label: 'Log-verosimiglianza' }); P.text(f0.g, f0.W / 2, 130, 'Premi ▶ o “passo” per osservare il primo campione', { 'text-anchor': 'middle', fill: f0.t.ink_3, 'font-size': 13 }); return; }
     var th = m.mle(x), sd = m.irregular ? S.theta / S.n * 3 : 1 / Math.sqrt(Math.max(1e-9, S.n * m.I(S.theta)));
     var lo = m.irregular ? Math.max(1e-6, th * 0.85) : th - 4 * sd, hi = m.irregular ? th * 1.5 : th + 4 * sd;
     if (m.pos) lo = Math.max(lo, 1e-3); if (m.unit) { lo = Math.max(lo, 0.005); hi = Math.min(hi, 0.995); }
@@ -143,7 +143,7 @@
     P.curve(f, function (v) { var l = m.ll(v, x) - l0; return isFinite(l) ? Math.max(l, -6) : NaN; }, f.x.domain[0], f.x.domain[1], { stroke: t.c1, 'stroke-width': 2.4 }, S.n >= 10000 ? 80 : 400);
     if (m.irregular) P.svg('line', { x1: f.x(th), x2: f.x(th), y1: f.y(0), y2: f.y(-6), stroke: t.c1, 'stroke-width': 2 }, g);
     P.svg('line', { x1: f.x(S.theta), x2: f.x(S.theta), y1: f.m.t, y2: f.y(-6), stroke: t.ink, 'stroke-dasharray': '3 3' }, g);
-    P.text(g, f.x(S.theta) + 4, f.m.t + 12, m.par + ' vero', { fill: t.ink_2, 'font-size': 11.5 });
+    P.text(g, f.x(S.theta) + (th > S.theta ? -4 : 4), f.m.t + 12, m.par + ' vero', { 'text-anchor': th > S.theta ? 'end' : 'start', fill: t.ink_2, 'font-size': 11.5 });
     P.marker(g, 'circle', f.x(th), f.y(0), 11, t.c1, t.card);
     P.text(g, f.x(th) + 8, f.y(0) + 16, 'θ̂ = ' + SA.fmt(th, 3), { fill: t.c1, 'font-size': 12, 'font-weight': 600 });
   }

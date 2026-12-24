@@ -101,9 +101,14 @@
   }
   function drawCompare() {
     var P = SA.plot, k = Math.max(1, S.k), v = [['Retta', S.ise.lin / k, 'c1'], ['Segmentata', S.ise.seg / k, 'accent'], ['Spline cubica (7 parametri)', S.ise.spl / k, 'c3']], mx = Math.max.apply(null, v.map(function (q) { return q[1]; })) * 1.15 || 1;
-    figD.innerHTML = ''; var t = SA.theme(), svg = P.svg('svg', { viewBox: '0 0 720 150', role: 'img', 'aria-label': 'Errore di stima della funzione media', 'font-family': t.sans, 'font-size': 13 }, figD);
+    var cs = P.size(figD, 720, 150), W = cs ? cs.W : 720; figD.innerHTML = ''; var t = SA.theme(), svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + (cs ? 156 : 150), role: 'img', 'aria-label': 'Errore di stima della funzione media', 'font-family': t.sans, 'font-size': 13 }, figD);
     v.forEach(function (q, i) {
       var y = 18 + i * 42, w = 470 * q[1] / mx;
+      if (cs) { // telefoni: etichetta sopra la barra
+        y = 4 + i * 50; w = (W - 70) * q[1] / mx; P.text(svg, 4, y + 12, q[0], { fill: t.ink_2 });
+        P.svg('rect', { x: 4, y: y + 18, width: Math.max(1, w), height: 20, rx: 4, fill: t[q[2]], 'fill-opacity': 0.75 }, svg);
+        P.text(svg, 10 + w, y + 33, SA.fmt(q[1], 4), { fill: t.ink, 'font-weight': 600 }); return;
+      }
       P.text(svg, 196, y + 18, q[0], { 'text-anchor': 'end', fill: t.ink_2 });
       P.svg('rect', { x: 206, y: y, width: Math.max(1, w), height: 26, rx: 4, fill: t[q[2]], 'fill-opacity': 0.75 }, svg);
       P.text(svg, 212 + w, y + 18, SA.fmt(q[1], 4), { fill: t.ink, 'font-weight': 600 });

@@ -295,6 +295,12 @@
     figA.addEventListener('pointermove', SA.ui.perFrame(function (ev) { if (!drag) return; var q = toData(ev); if (!q) return; S.bh = q; drawGeo(); }));
     figA.addEventListener('pointerup', function () { if (!drag) return; drag = false; updateTable(); codeBox.refresh(); });
   }
+  function bindKeys() {
+    var c = function (v) { return Math.max(-2.4, Math.min(2.4, v)); };
+    SA.ui.keyPoints(figA, { label: 'Stima dei minimi quadrati, spostabile da tastiera', labelEn: 'Least squares estimate, movable from the keyboard', step: [0.1, 0.1], enabled: function () { return S.view === 'geo'; },
+      count: function () { return 1; }, get: function () { return S.bh; }, at: function () { return [frameA.x(S.bh[0]), frameA.y(S.bh[1])]; },
+      set: function (i, q) { S.bh = [c(q[0]), c(q[1])]; drawGeo(); updateTable(); codeBox.refresh(); } });
+  }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var seg = el('div.seg', { role: 'group', 'aria-label': 'Vista' });
@@ -350,7 +356,7 @@
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1, tidyverse e, per il confronto, glmnet.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
       if (S.view === 'path') initPath();
-      buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind();
+      buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },

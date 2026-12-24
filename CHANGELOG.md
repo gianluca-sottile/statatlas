@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.4 — 24 dicembre 2026
+
+**Contenuti scientifici**
+- **LAB 04:** corretto l'esercizio Bernoulli(0,35), n = 30: con la correzione di continuità P(x̄ > 0,5) ≈ 0,028 (binomiale esatta 0,030), non 0,06, che corrisponde a P(x̄ ≥ 0,5). Corretta la nota sul logaritmo iterato: per ogni n grande la probabilità che una traiettoria sia fuori dalla banda ±1,96σ/√n resta circa 0,05 e non diminuisce.
+- **LAB 08:** ordine dell'errore di copertura degli intervalli bootstrap distinto fra intervalli unilaterali e bilaterali.
+- Teoria avanzata: tolto il paragrafo «Verifica empirica mirata», identico in tutti i 31 laboratori a «Lettura dell'esperimento».
+
+**Telefono**
+- **Grafici a misura reale:** su schermi stretti l'area di disegno prende le dimensioni del contenitore invece di essere rimpicciolita. I testi passano da circa 6 px a 11–13 px nei 31 laboratori; etichette lunghe a capo, tacche ridotte, nessun testo fuori dal riquadro. Versioni dedicate per i disegni speciali (LAB 02, 03, 17, 19, 21, 22, 24, superfici 3D); la mappa delle leggi del LAB 01 scorre in orizzontale. I grafici si ridisegnano alla rotazione dello schermo.
+- **Mappe (LAB 26–31):** nomi dei comuni a dimensione costante; i pulsanti dello zoom stanno sotto la mappa (in riga in alto su computer) e non coprono più Messina; il riquadro Italia non copre più Ragusa.
+- La barra delle azioni scorre con la pagina; nel LAB 01 il grafico precede la scheda della legge.
+
+**Fluidità**
+- Durante una simulazione i grafici fuori dallo schermo non si ridisegnano e si aggiornano appena rientrano; a simulazione ferma tutti sono completi.
+- LAB 19, 20, 22: celle uguali contigue in un solo rettangolo, triangoli in un solo tracciato, voto kNN su griglia con vettori piatti (`SA.ml.voteGrid`, stesse classi di `nearest()`, parità comprese).
+- La barra dei comandi mobile legge la geometria della pagina al massimo 5 volte al secondo.
+
+**Uso e accessibilità**
+- Il pulsante iniziale dice «Avvia» anche nei laboratori che mostrano subito il primo campione.
+- La ricerca guarda anche nei testi dei laboratori (per esempio «bootstrap») e lo segnala.
+- **Tastiera:** punti dei LAB 10 e 14, stima dei minimi quadrati del LAB 15 e punto interrogato del LAB 19 si spostano con le frecce (Pag su/giù cambia punto, Invio aggiunge, Canc elimina).
+- Tabelle scorrevoli raggiungibili da tastiera; nome a tutte le schede dei grafici (LAB 13); alone di contrasto sui testi dentro i grafici; tolto un «null» dalla legenda del LAB 24.
+
 ## 2.3 — 1 dicembre 2026
 
 - **Velocità con il modello di Simul2000** (M. Chiodi, con autorizzazione): il cursore astratto 0–100 è sostituito da due comandi concreti, *aggiornamenti al secondo* (1–60) e *passi per aggiornamento*, con la durata stimata fino alla fine dell'esperimento. All'apertura i passi per aggiornamento sono proposti in modo che l'esperimento completo duri circa 25 s; i laboratori a campione singolo (10, 11, 12, 14, 17) mantengono un campione per volta. Il grafico si ridisegna una volta per aggiornamento, mentre gli istogrammi continuano a scivolare a ogni fotogramma, come in Simul2000. Al massimo 4 aggiornamenti per fotogramma, senza recupero dell'arretrato. La velocità non entra più negli esperimenti salvati (JSON/link), perché non è un parametro statistico.

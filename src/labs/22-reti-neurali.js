@@ -55,40 +55,44 @@
   function drawSurface() {
     var P = SA.plot, R = S.data === 'moons' ? 1.9 : 1.5, net = S.net;
     FA = P.frame(figA, { W: 520, H: 480, x: [-R, R], y: [-R, R], xlabel: 'x₁', ylabel: 'x₂', label: 'Probabilità stimata e frontiera della rete' });
-    var t = FA.t, g = FA.g, cw = (FA.x(R) - FA.x(-R)) / NG, i, j, d1 = [], d0 = [];
+    var t = FA.t, g = FA.g, cw = (FA.x(R) - FA.x(-R)) / NG, i, j, k, lv = new Uint8Array(NG * NG);
     for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-      var x = [-R + 2 * R * (i + 0.5) / NG, -R + 2 * R * (j + 0.5) / NG], p = S.diverged ? 0.5 : SA.nn.forward(net, x).p, k = Math.min(4, Math.floor(Math.abs(p - 0.5) * 10));
-      var r = 'M' + (FA.x(-R) + i * cw).toFixed(1) + ',' + (FA.y(-R) - (j + 1) * cw).toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (cw + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
-      (p > 0.5 ? d1 : d0)[k] = ((p > 0.5 ? d1 : d0)[k] || '') + r;
+      var p = S.diverged ? 0.5 : SA.nn.forward(net, [-R + 2 * R * (i + 0.5) / NG, -R + 2 * R * (j + 0.5) / NG]).p; k = Math.min(4, Math.floor(Math.abs(p - 0.5) * 10));
+      lv[i * NG + j] = p > 0.5 ? 5 + k : k;
     }
-    for (k = 0; k < 5; k++) { if (d0[k]) P.svg('path', { d: d0[k], fill: t.c1, 'fill-opacity': 0.05 + 0.06 * k }, g); if (d1[k]) P.svg('path', { d: d1[k], fill: t.c2, 'fill-opacity': 0.05 + 0.06 * k }, g); }
+    var cp = P.cellPaths(NG, function (a, b) { return lv[a * NG + b]; }, FA.x(-R), FA.y(-R), cw, cw);
+    for (k = 0; k < 5; k++) { if (cp[k]) P.svg('path', { d: cp[k], fill: t.c1, 'fill-opacity': 0.05 + 0.06 * k }, g); if (cp[5 + k]) P.svg('path', { d: cp[5 + k], fill: t.c2, 'fill-opacity': 0.05 + 0.06 * k }, g); }
     var cl = function (v) { return Math.max(-R, Math.min(R, v)); };
-    S.tr.X.forEach(function (x, q) { P.marker(g, S.tr.y[q] ? 'tri' : 'circle', FA.x(cl(x[0])), FA.y(cl(x[1])), 7, S.tr.y[q] ? t.c2 : t.c1); });
+    var at = function (x) { return [FA.x(cl(x[0])), FA.y(cl(x[1]))]; };
+    P.dots(g, S.tr.X.filter(function (x, q) { return !S.tr.y[q]; }).map(at), 3.85, t.c1); P.tris(g, S.tr.X.filter(function (x, q) { return S.tr.y[q]; }).map(at), 7, t.c2);
     S.va.X.forEach(function (x, q) { P.svg('circle', { cx: FA.x(cl(x[0])), cy: FA.y(cl(x[1])), r: 3.6, fill: 'none', stroke: S.va.y[q] ? t.c2 : t.c1, 'stroke-width': 1.6 }, g); });
     var sx = S.tr.X[S.sel]; if (sx) P.svg('circle', { cx: FA.x(cl(sx[0])), cy: FA.y(cl(sx[1])), r: 8, fill: 'none', stroke: t.ink, 'stroke-width': 2.4 }, g);
     P.text(g, FA.m.l + 6, FA.m.t + 13, S.diverged ? 'Divergenza: pesi non finiti (learning rate troppo alto)' : 'epoca ' + S.e + ' di ' + S.E, { fill: S.diverged ? t.c2 : t.ink, 'font-size': 12, 'font-weight': 600 });
   }
   function drawNet() {
-    var P = SA.plot, t = SA.theme(), net = S.net, H = net.H, W = 520, Hh = 330, svg, x = S.tr.X[S.sel] || [0, 0], yy = S.tr.y[S.sel];
+    var P = SA.plot, t = SA.theme(), net = S.net, H = net.H, W = 520, Hh = 330, svg, x = S.tr.X[S.sel] || [0, 0], yy = S.tr.y[S.sel], cs = P.size(figB, W, Hh), XI = 70, XH = 250, XO = 430;
+    if (cs) { W = cs.W; Hh = 350; XI = 30; XH = Math.round(0.46 * W); XO = W - 40; }
     figB.innerHTML = ''; svg = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': 'Schema della rete con pesi e passaggio in avanti', 'font-family': t.sans, 'font-size': 11 }, figB);
     if (S.diverged) { P.text(svg, 20, 40, 'Pesi non finiti: riduci il learning rate.', { fill: t.c2, 'font-size': 14 }); return; }
     var f = SA.nn.forward(net, x), dz = f.p - yy, mxw = 0.01, h;
     for (h = 0; h < H; h++) mxw = Math.max(mxw, Math.abs(net.W1[h][0]), Math.abs(net.W1[h][1]), Math.abs(net.W2[h]));
-    var xin = [[70, 110], [70, 220]], yh = function (q) { return 40 + (Hh - 80) * (q + 0.5) / H; }, out = [430, Hh / 2];
+    var xin = [[XI, 110], [XI, 220]], yh = function (q) { return (cs ? 24 : 40) + (Hh - (cs ? 84 : 80)) * (q + 0.5) / H; }, out = [XO, Hh / 2];
     var edge = function (x1, y1, x2, y2, w) { P.svg('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: w >= 0 ? t.c2 : t.c1, 'stroke-width': 0.6 + 5 * Math.abs(w) / mxw, 'stroke-opacity': 0.75 }, svg); };
-    for (h = 0; h < H; h++) { edge(xin[0][0], xin[0][1], 250, yh(h), net.W1[h][0]); edge(xin[1][0], xin[1][1], 250, yh(h), net.W1[h][1]); edge(250, yh(h), out[0], out[1], net.W2[h]); }
+    for (h = 0; h < H; h++) { edge(xin[0][0], xin[0][1], XH, yh(h), net.W1[h][0]); edge(xin[1][0], xin[1][1], XH, yh(h), net.W1[h][1]); edge(XH, yh(h), out[0], out[1], net.W2[h]); }
     [['x₁', x[0]], ['x₂', x[1]]].forEach(function (q, i) { P.svg('circle', { cx: xin[i][0], cy: xin[i][1], r: 20, fill: t.card, stroke: t.ink_2, 'stroke-width': 1.5 }, svg); P.text(svg, xin[i][0], xin[i][1] - 26, q[0], { 'text-anchor': 'middle', fill: t.ink_2 }); P.text(svg, xin[i][0], xin[i][1] + 4, SA.fmt(q[1], 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 700 }); });
     for (h = 0; h < H; h++) {
       var v = f.h[h], dh = dz * net.W2[h] * (net.act === 'tanh' ? 1 - v * v : (f.a[h] > 0 ? 1 : 0));
-      P.svg('circle', { cx: 250, cy: yh(h), r: 17, fill: v >= 0 ? t.c2 : t.c1, 'fill-opacity': 0.12 + 0.6 * Math.min(1, Math.abs(v)), stroke: t.ink_2 }, svg);
-      P.text(svg, 250, yh(h) + 4, SA.fmt(v, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 600 });
-      P.text(svg, 274, yh(h) - 6, 'δ = ' + SA.fmt(dh, 3), { fill: t.accent, 'font-size': 10 });
+      P.svg('circle', { cx: XH, cy: yh(h), r: 17, fill: v >= 0 ? t.c2 : t.c1, 'fill-opacity': 0.12 + 0.6 * Math.min(1, Math.abs(v)), stroke: t.ink_2 }, svg);
+      P.text(svg, XH, yh(h) + 4, SA.fmt(v, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 600 });
+      P.text(svg, XH + 22, yh(h) - 6, 'δ = ' + SA.fmt(dh, 3), { fill: t.accent, 'font-size': 10 });
     }
     P.svg('circle', { cx: out[0], cy: out[1], r: 24, fill: t.c2, 'fill-opacity': 0.12 + 0.7 * f.p, stroke: t.ink_2, 'stroke-width': 1.5 }, svg);
     P.text(svg, out[0], out[1] + 4, 'p = ' + SA.fmt(f.p, 2), { 'text-anchor': 'middle', fill: t.ink, 'font-weight': 700 });
-    P.text(svg, out[0], out[1] + 42, 'y = ' + yy + ' · δ = p − y = ' + SA.fmt(dz, 3), { 'text-anchor': 'middle', fill: t.accent, 'font-size': 11 });
-    P.text(svg, 250, 18, 'strato nascosto (' + net.act + ')', { 'text-anchor': 'middle', fill: t.ink_3 });
-    P.text(svg, 10, Hh - 10, 'spessore = |peso| · arancio/blu = segno · δ = errore propagato all’indietro per questa osservazione', { fill: t.ink_3, 'font-size': 10 });
+    P.text(svg, cs ? W - 4 : out[0], out[1] + 42, (cs ? 'δ = p − y = ' : 'y = ' + yy + ' · δ = p − y = ') + SA.fmt(dz, 3), { 'text-anchor': cs ? 'end' : 'middle', fill: t.accent, 'font-size': 11 });
+    P.text(svg, XH, 18, 'strato nascosto (' + net.act + ')', { 'text-anchor': 'middle', fill: t.ink_3 });
+    var cap = 'spessore = |peso| · arancio/blu = segno · δ = errore propagato all’indietro per questa osservazione';
+    if (SA.i18n && SA.i18n.isEnglish()) cap = SA.i18n.display(cap); // si traduce intera, poi si va a capo
+    P.wrap(cap, W - 20, 11).forEach(function (q, i, all) { P.text(svg, 10, Hh - 6 - 14 * (all.length - 1 - i), q, { fill: t.ink_3, 'font-size': cs ? 11 : 10 }); });
   }
   function drawLoss() {
     var P = SA.plot, h = S.hist, top = 0; h.tr.concat(h.va).forEach(function (v) { if (isFinite(v)) top = Math.max(top, v); }); top = +(Math.min(5, 1.1 * top) || 1).toPrecision(2);
@@ -204,7 +208,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { if (multiTask) { multiTask.cancel(); multiTask = null; } run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); if (multiBtn) { multiBtn.disabled = false; multiBtn.textContent = 'Ripeti con ' + SEEDS + ' inizializzazioni'; } }
-  function render(full) { drawSurface(); drawLoss(); drawNet(); drawMulti(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawSurface); lv(figC, full, drawLoss); lv(figB, full, drawNet); lv(figD, full, drawMulti); if (full || run.due('tbl', 200)) updateTable(); }
   function bindClick() {
     figA.addEventListener('pointerdown', function (ev) {
       var svg = figA.querySelector('svg'); if (!svg || !svg.getScreenCTM || !FA) return;

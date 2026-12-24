@@ -116,6 +116,14 @@
     figA.addEventListener('dblclick', function (ev) { var c = ev.target.closest && ev.target.closest('circle[data-i]'); if (!c || S.pts.length <= 4) return; S.pts.splice(+c.getAttribute('data-i'), 1); S.manual = true; refresh(); });
   }
 
+  function bindKeys() {
+    SA.ui.keyPoints(figA, { label: 'Punti del grafico, modificabili da tastiera', labelEn: 'Chart points, editable from the keyboard', step: [0.1, 0.2],
+      count: function () { return S.pts.length; }, get: function (i) { return S.pts[i]; }, at: function (i) { return [frameA.x(S.pts[i][0]), frameA.y(S.pts[i][1])]; },
+      set: function (i, q) { run.stop(); S.pts[i] = [Math.max(0, Math.min(10, q[0])), q[1]]; S.manual = true; refresh(); },
+      add: function () { run.stop(); S.pts.push([5, S.pts.reduce(function (a, p) { return a + p[1]; }, 0) / S.pts.length]); S.manual = true; refresh(); },
+      remove: function (i) { if (S.pts.length <= 4) return; run.stop(); S.pts.splice(i, 1); S.manual = true; refresh(); } });
+  }
+
   /* ---------- tabella ---------- */
   var tblBody, kpiBox, fbBox, interpBox, predBox;
   function updateTable() {
@@ -251,7 +259,7 @@
       var s6 = SA.ui.step('6', 'Riproduci in R', 'quantreg::rq()'); codeBox = SA.ui.codeBlock(codeR, 'statatlas_lab14_quantilica.R');
       s6.body.append(el('p.prose', 'Richiede R ≥ 4.1, tidyverse e quantreg.'), codeBox);
       page.append(s1, s2, s3, s4, s5, s6);
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bind(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); },

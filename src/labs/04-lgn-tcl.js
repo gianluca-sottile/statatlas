@@ -89,7 +89,7 @@
       pts.push([f.x(S.k), clipY(S.path[j][S.k - 1])]);
       Pl.svg('path', { d: Pl.path(pts), fill: 'none', stroke: t[COLORS[j]], 'stroke-width': 1.8, 'stroke-dasharray': DASH[j], 'stroke-linejoin': 'round' }, g);
     }
-    if (!S.k) { var m = Pl.svg('text', { x: 360, y: 140, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g); m.textContent = 'Premi ▶: a ogni passo ogni traiettoria riceve una nuova osservazione'; }
+    if (!S.k) { Pl.text(g, f.W / 2, f.m.t + 34, 'Premi ▶: a ogni passo ogni traiettoria riceve una nuova osservazione', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); }
   }
   /* ---------- 2.4 · rappresentazioni per chi non è del mestiere (modalità grandi numeri) ---------- */
   function drawFar() {
@@ -109,7 +109,7 @@
       Pl.svg('path', { d: Pl.path(pts) + 'L' + f.x(S.k).toFixed(1) + ',' + f.y(0).toFixed(1) + 'L' + f.x(1).toFixed(1) + ',' + f.y(0).toFixed(1) + 'Z', fill: t.c2, 'fill-opacity': 0.12, stroke: 'none' }, g);
       Pl.svg('path', { d: Pl.path(pts), fill: 'none', stroke: t.c2, 'stroke-width': 2 }, g);
       Pl.svg('circle', { cx: f.x(S.k), cy: f.y(S.far[S.k - 1]), r: 4, fill: t.c2 }, g);
-      Pl.text(g, Math.min(f.x(S.k) + 8, 600), Math.max(f.m.t + 12, f.y(S.far[S.k - 1]) - 8), Math.round(100 * S.far[S.k - 1]) + '%', { fill: t.c2, 'font-size': 12.5, 'font-weight': 700 });
+      Pl.text(g, Math.min(f.x(S.k) + 8, f.W - 120), Math.max(f.m.t + 12, f.y(S.far[S.k - 1]) - 8), Math.round(100 * S.far[S.k - 1]) + '%', { fill: t.c2, 'font-size': 12.5, 'font-weight': 700 });
     }
   }
   function drawFan() {
@@ -171,7 +171,7 @@
       }
       Pl.svg('path', { d: hp, fill: t.c2, 'fill-opacity': 0.13, stroke: t.c2, 'stroke-width': 1.2, 'stroke-opacity': 0.75 }, g);
     }
-    if (!S.sample) { var m = Pl.svg('text', { x: 360, y: 64, 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }, g); m.textContent = 'Ogni passo genera un intero campione di n osservazioni'; return; }
+    if (!S.sample) { Pl.text(g, f.W / 2, 64, 'Ogni passo genera un intero campione di n osservazioni', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     var x = S.sample.x, out = 0, show = Math.min(x.length, 400);
     for (i = 0; i < show; i++) {
       if (x[i] < r[0] || x[i] > r[1]) { out++; continue; }

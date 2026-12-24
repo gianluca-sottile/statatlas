@@ -49,13 +49,13 @@ SA.geoMap = (function () {
     var gSel = svg('g', { class: 'geo-sel', 'pointer-events': 'none' }, gAll);
     var selPath = svg('path', { class: 'geo-sel-outline', d: '' }, gSel);
     var hovPath = svg('path', { class: 'geo-hover-outline', d: '' }, gSel);
-    var gLabels = svg('g', { class: 'geo-labels', 'pointer-events': 'none' }, gAll);
+    var labs = [], gLabels = svg('g', { class: 'geo-labels', 'pointer-events': 'none' }, gAll);
     (opts.labels || []).forEach(function (L) {
       var u = ds.units[L.index]; if (!u) return;
       var o = shift[L.index] || [0, 0], g = svg('g', { class: 'geo-label' }, gLabels), x = tx(u.cx + o[0]), y = ty(u.cy + o[1]);
       svg('circle', { cx: x, cy: y, r: 3.2 }, g);
       // i nomi dei comuni sono nomi propri italiani: lang="it" per lettori di schermo e controlli linguistici
-      var tt = svg('text', { x: x + 6, y: y - 5, lang: 'it' }, g); tt.textContent = L.text || u.name;
+      var tt = svg('text', { x: x + 6, y: y - 5, lang: 'it' }, g); tt.textContent = L.text || u.name; labs.push([g.firstChild, tt, x, y]);
     });
     frame.appendChild(s);
     // scala, riquadro Italia, legenda e provenienza sono HTML/SVG sovrapposti: non si deformano con lo zoom
@@ -110,6 +110,13 @@ SA.geoMap = (function () {
     function updateScale() {
       var r = s.getBoundingClientRect(), pxPerUnit = r.width ? r.width / view.w : 0.72;
       var mPerPx = 1 / (sx * pxPerUnit), km = niceKm(mPerPx * 120 / 1000);
+      // 2.4 · nomi e punti hanno dimensione costante in pixel: prima su telefono i nomi scendevano sotto i 5 px
+      var px = 1 / pxPerUnit, fs = 11.5 * px;
+      labs.forEach(function (L) {
+        var w = L[1].textContent.length * fs * 0.6, end = L[2] + 6 * px + w > W - 4;
+        L[0].setAttribute('r', (2.6 * px).toFixed(2)); L[1].style.fontSize = fs.toFixed(2) + 'px'; L[1].style.strokeWidth = (3 * px).toFixed(2) + 'px';
+        L[1].setAttribute('text-anchor', end ? 'end' : 'start'); L[1].setAttribute('x', (L[2] + (end ? -5 : 5) * px).toFixed(2)); L[1].setAttribute('y', (L[3] - 4 * px).toFixed(2));
+      });
       scaleBar.style.width = (km * 1000 / mPerPx).toFixed(0) + 'px'; scaleTxt.textContent = km + ' km';
     }
     // ---------- interazione col puntatore ----------

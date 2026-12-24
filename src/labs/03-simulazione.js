@@ -90,8 +90,9 @@
    * ultimi 1500 punti conserva esattamente la semantica precedente del lab. */
   var mcCanvas = null, mcLayer = null, mcMissLayer = null, mcLayerKey = '', mcDrawn = 0, mcFrom = 0, mcData = null, mcObserver = null;
   function drawMcSquare() {
-    var F = fun(), th = SA.theme(), w = 720, h = 330, L = 230, R = 210, T = 16, B = 42;
-    if (!mcCanvas || mcCanvas.parentNode !== figA || figA.firstChild !== mcCanvas) {
+    var F = fun(), th = SA.theme(), w = 720, h = 330, L = 230, R = 210, T = 16, B = 42, cs = SA.plot.size(figA, w, h);
+    if (cs) { w = cs.W; h = Math.min(320, w); L = 38; R = 14; T = 12; } // 2.4 · telefoni: quadrato a tutta larghezza
+    if (!mcCanvas || +mcCanvas.dataset.exportWidth !== w || mcCanvas.parentNode !== figA || figA.firstChild !== mcCanvas) {
       mcCanvas = SA.flow.canvas(figA, w, h, 'Punti nel quadrato unitario');
       mcCanvas.dataset.exportWidth = w; mcCanvas.dataset.exportHeight = h;
       mcLayer = document.createElement('canvas'); mcMissLayer = document.createElement('canvas'); mcLayerKey = ''; mcDrawn = 0; mcFrom = 0; mcData = null;
@@ -129,7 +130,7 @@
     ticks.forEach(function (v) { pos = Y(v); ctx.beginPath(); ctx.setLineDash(v === 0 ? [] : [2, 4]); ctx.moveTo(L, pos); ctx.lineTo(L + pw, pos); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), L - 8, pos); });
     ctx.setLineDash([]); ctx.strokeStyle = th.rule_2; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(L + pw, Y(0)); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    SA.plot.ticks(0, 1, 8).forEach(function (v) { pos = X(v); ctx.beginPath(); ctx.moveTo(pos, Y(0)); ctx.lineTo(pos, Y(0) + 5); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), pos, Y(0) + 7); });
+    SA.plot.ticks(0, 1, cs ? 5 : 8).forEach(function (v) { pos = X(v); ctx.beginPath(); ctx.moveTo(pos, Y(0)); ctx.lineTo(pos, Y(0) + 5); ctx.stroke(); ctx.fillText(String(v).replace('.', ','), pos, Y(0) + 7); });
     ctx.fillStyle = th.ink_2; ctx.font = 'italic 13px ' + (th.serif || 'serif'); ctx.fillText('u', L + pw / 2, h - 19);
     ctx.font = '11px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'left'; ctx.fillStyle = th.ink_3; ctx.fillText('v', L + 6, T);
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();

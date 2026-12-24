@@ -64,32 +64,34 @@
   /* cells: quota di voti per la classe 1 in ogni cella (0…1); tinta più intensa = voto più netto; bordo = frontiera 0,5 */
   function drawPart(box, cells, title, small) {
     var P = SA.plot, F = P.frame(box, { W: 360, H: 360, m: { t: small ? 30 : 30, r: small ? 6 : 10, b: small ? 6 : 38, l: small ? 6 : 40 }, x: [-2, 2], y: [-2, 2], xlabel: small ? '' : 'x₁', ylabel: small ? '' : 'x₂', label: title });
-    var t = F.t, g = F.g, cw = (F.x(2) - F.x(-2)) / NG, d0 = [], d1 = [], edge = '', i, j, k;
+    var t = F.t, g = F.g, cw = (F.x(2) - F.x(-2)) / NG, edge = '', i, j, k;
     if (small) box.querySelectorAll('svg text').forEach(function (n) { n.remove(); }); // fotogrammi: niente tacche, solo la forma
-    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) {
-      var v = cells[i * NG + j], lev = Math.min(4, Math.floor(Math.abs(v - 0.5) * 10)), x0 = F.x(-2) + i * cw, y0 = F.y(-2) - (j + 1) * cw;
-      var r = 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'h' + (cw + 0.3).toFixed(1) + 'v' + (cw + 0.3).toFixed(1) + 'h' + (-cw - 0.3).toFixed(1) + 'z';
-      (v > 0.5 ? d1 : d0)[lev] = ((v > 0.5 ? d1 : d0)[lev] || '') + r;
-      var c1 = v > 0.5; // tratti della frontiera tra celle di classe diversa
+    // tinta: classe (segno) e intensità 0…4 del voto; le celle uguali contigue formano un solo rettangolo
+    var cp = P.cellPaths(NG, function (a, b) { var v = cells[a * NG + b], lev = Math.min(4, Math.floor(Math.abs(v - 0.5) * 10)); return v > 0.5 ? 5 + lev : lev; }, F.x(-2), F.y(-2), cw, cw);
+    for (i = 0; i < NG; i++) for (j = 0; j < NG; j++) { // tratti della frontiera tra celle di classe diversa
+      var c1 = cells[i * NG + j] > 0.5, x0 = F.x(-2) + i * cw, y0 = F.y(-2) - (j + 1) * cw;
       if (i < NG - 1 && (cells[(i + 1) * NG + j] > 0.5) !== c1) edge += 'M' + (x0 + cw).toFixed(1) + ',' + y0.toFixed(1) + 'v' + cw.toFixed(1);
       if (j < NG - 1 && (cells[i * NG + j + 1] > 0.5) !== c1) edge += 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'h' + cw.toFixed(1);
     }
-    for (k = 0; k < 5; k++) { if (d0[k]) P.svg('path', { d: d0[k], fill: t.c1, 'fill-opacity': 0.06 + 0.07 * k }, g); if (d1[k]) P.svg('path', { d: d1[k], fill: t.c2, 'fill-opacity': 0.06 + 0.07 * k }, g); }
+    for (k = 0; k < 5; k++) { if (cp[k]) P.svg('path', { d: cp[k], fill: t.c1, 'fill-opacity': 0.06 + 0.07 * k }, g); if (cp[5 + k]) P.svg('path', { d: cp[5 + k], fill: t.c2, 'fill-opacity': 0.06 + 0.07 * k }, g); }
     if (S.sc === 'circle') P.svg('circle', { cx: F.x(0), cy: F.y(0), r: F.x(Math.sqrt(R2)) - F.x(0), fill: 'none', stroke: t.c_theory, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }, g);
     else P.svg('line', { x1: F.x(-2), y1: F.y(2), x2: F.x(2), y2: F.y(-2), stroke: t.c_theory, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }, g);
     if (!small) { var X = S.tr.X, y = S.tr.y;
       P.dots(g, X.filter(function (x, q) { return !y[q]; }).map(function (x) { return [F.x(x[0]), F.y(x[1])]; }), 2.2, t.c1, 0.65);
       P.dots(g, X.filter(function (x, q) { return y[q]; }).map(function (x) { return [F.x(x[0]), F.y(x[1])]; }), 2.2, t.c2, 0.65); }
     P.svg('path', { d: edge, fill: 'none', stroke: t.ink, 'stroke-width': small ? 1.6 : 2 }, g);
-    P.text(g, F.m.l + 2, 20, title, { fill: t.ink, 'font-size': small ? 15 : 13.5, 'font-weight': 700 });
+    P.text(g, F.m.l + (small ? 2 : 24), 20, title, { fill: t.ink, 'font-size': small ? 15 : 13.5, 'font-weight': 700 });
   }
-  function drawParts() {
-    drawPart(pA[0], S.cartGrid, 'Un albero (fisso)');
-    drawPart(pA[1], share(S.M[0]), 'Bagging · ' + S.M[0].trees.length + ' alberi');
-    drawPart(pA[2], share(S.M[1]), 'Foresta casuale · ' + S.M[1].trees.length + ' alberi');
+  function drawParts(full) {
+    var lv = SA.plot.live;
+    if (full !== false || S._cart !== S.cartGrid) { S._cart = S.cartGrid; drawPart(pA[0], S.cartGrid, 'Un albero (fisso)'); } // non cambia durante la corsa
+    lv(pA[1], full !== false, function () { drawPart(pA[1], share(S.M[0]), 'Bagging · ' + S.M[0].trees.length + ' alberi'); });
+    lv(pA[2], full !== false, function () { drawPart(pA[2], share(S.M[1]), 'Foresta casuale · ' + S.M[1].trees.length + ' alberi'); });
   }
-  function drawSnaps() {
-    figS.innerHTML = ''; var key = S.show === 'bag' ? 'bag' : 'rf';
+  function drawSnaps(full) {
+    var key = S.show === 'bag' ? 'bag' : 'rf', sig = key + '|' + S.SNAP.join() + '|' + S.snaps.map(function (q) { return q.b; }).join();
+    if (full === false && figS._sig === sig && figS._S === S) return; // i fotogrammi cambiano solo quando se ne aggiunge uno
+    figS._sig = sig; figS._S = S; figS.innerHTML = '';
     S.SNAP.forEach(function (b) {
       var sn = S.snaps.filter(function (q) { return q.b === b; })[0], box = el('div');
       figS.appendChild(box);
@@ -224,7 +226,8 @@
   var run, codeBox, ctrlBox;
   function restart() { var p0 = S.p; run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); if (S.p !== p0) buildControls(); render(true); run.refresh(); }
   function render(full) {
-    drawParts(); drawErr(); drawSnaps(); drawRoot();
+    var lv = SA.plot.live;
+    drawParts(!!full); lv(figC, full, drawErr); drawSnaps(!!full); lv(figD, full, drawRoot);
     if (full || run.due('tbl', 200)) updateTable();
   }
   function buildControls() {

@@ -134,6 +134,14 @@
       S.pts.splice(+c.getAttribute('data-i'), 1); S.manual = true; refresh();
     });
   }
+  function bindKeys() {
+    var clamp = function (q) { return [Math.max(-0.5, Math.min(10.5, q[0])), q[1]]; };
+    SA.ui.keyPoints(figA, { label: 'Punti del grafico, modificabili da tastiera', labelEn: 'Chart points, editable from the keyboard', step: [0.1, 0.2],
+      count: function () { return S.pts.length; }, get: function (i) { return S.pts[i]; }, at: function (i) { return [frameA.x(S.pts[i][0]), frameA.y(S.pts[i][1])]; },
+      set: function (i, q) { run.stop(); S.pts[i] = clamp(q); S.manual = true; refresh(); },
+      add: function () { run.stop(); S.pts.push([S.x0, ols(S.pts).b0 + ols(S.pts).b1 * S.x0]); S.manual = true; refresh(); },
+      remove: function (i) { if (S.pts.length <= 3) return; run.stop(); S.pts.splice(i, 1); S.manual = true; refresh(); } });
+  }
   function drawInfluence() {
     var P = SA.plot, f = ols(S.pts), hmax = Math.max(0.5, Math.max.apply(null, f.diag.map(function (d) { return d.h; })) * 1.1);
     var rmax = Math.max(3, Math.max.apply(null, f.diag.map(function (d) { return isFinite(d.r) ? Math.abs(d.r) : 0; })) * 1.1);
@@ -196,7 +204,7 @@
     }
     ctx.restore();
     ctx.fillStyle = th.ink_3; ctx.font = '11.5px ' + (th.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + 6);
+    ctx.fillText(S.k + ' coppie · dentro l’ellisse al 95%: ' + (S.k ? SA.fmt(100 * S.in95 / S.k, 1) + '%' : '—'), A.L + A.pw - 6, A.T + (c.w < 480 ? A.ph - 18 : 6));
   }
   function drawScene() { if (tween() < 1) drawMain(); drawEllipses(); }
   function legends() {
@@ -317,7 +325,7 @@
   var run, codeBox, ctrlBox;
   function refresh(light) { S.yr = drag != null ? S.yr : null; drawMain(); drawInfluence(); if (!light) { updateTable(); } }
   function restart() { run.stop(); S = newState(S); step(); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); }
-  function render(full) { S.yr = null; drawMain(); drawInfluence(); drawSlopes(); drawIntercepts(); if (scene) scene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { S.yr = null; var lv = SA.plot.live; lv(figA, full, drawMain); lv(figB, full, drawInfluence); lv(figC, full, drawSlopes); lv(figD, full, drawIntercepts); if (scene) scene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     ctrlBox.innerHTML = '';
     var sl = function (lab, key, mn, mx, st, d) { return SA.ui.slider(lab, { min: mn, max: mx, step: st, value: S[key], format: function (v) { return SA.fmt(v, d); }, onchange: function (v) { S[key] = v; restart(); } }); };
@@ -388,7 +396,7 @@
       cvE = SA.flow.canvas(figE, 720, 440, 'Coppie di stime di intercetta e pendenza con le ellissi di equiprobabilità'); layerE = SA.flow.layer();
       if (scene) scene.stop(); scene = SA.flow.scene(drawScene);
       if (window.ResizeObserver) { resizeObserver = new ResizeObserver(function () { if (scene) scene.invalidate(); }); resizeObserver.observe(figE); }
-      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag();
+      step(); buildControls(); buildPrediction(); legends(); interpretation(); render(true); run.refresh(); bindDrag(); bindKeys();
       document.addEventListener('keydown', run.key);
     },
     unmount: function () { run.stop(); document.removeEventListener('keydown', run.key); if (resizeObserver) resizeObserver.disconnect(); resizeObserver = null; if (scene) scene.stop(); scene = null; },

@@ -16,8 +16,9 @@ SA.plot3d = (function () {
   /* o = { xs, ys, z(i, j), zmax, discrete, section: j (indice ys) | null,
    *       labels: {x, y, z}, view: {az, el} (oggetto condiviso, viene aggiornato), label } */
   function draw(container, o) {
-    var P = SA.plot, t = SA.theme(), W = 720, H = 400, nx = o.xs.length, ny = o.ys.length;
+    var P = SA.plot, t = SA.theme(), W = 720, H = 400, K3 = 205, nx = o.xs.length, ny = o.ys.length;
     var view = o.view || (o.view = { az: -0.75, el: 0.5 });
+    var cs = P.size(container, W, H); if (cs) { W = cs.W; H = Math.round(0.86 * W); K3 = 0.33 * W; }
     container.innerHTML = '';
     var root = P.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0, 'aria-label': (o.label || 'Superficie') + '. Trascina o usa le frecce per ruotare.',
       'font-family': t.sans, 'font-size': 12, xmlns: 'http://www.w3.org/2000/svg', style: 'cursor:grab;touch-action:none' }, container);
@@ -27,7 +28,7 @@ SA.plot3d = (function () {
       var u = 2 * (x - x0) / (x1 - x0) - 1, v = 2 * (y - y0) / (y1 - y0) - 1, w = 1.25 * Math.min(z, o.zmax) / o.zmax;
       var ca = Math.cos(view.az), sa = Math.sin(view.az), ce = Math.cos(view.el), se = Math.sin(view.el);
       var u2 = u * ca - v * sa, v2 = u * sa + v * ca;
-      return [W / 2 + 205 * u2, H * 0.6 - 205 * (w * ce + v2 * se) * 0.78, v2 * ce - w * se];
+      return [W / 2 + K3 * u2, H * 0.6 - K3 * (w * ce + v2 * se) * 0.78, v2 * ce - w * se];
     }
     function render() {
       g.innerHTML = '';
@@ -81,7 +82,7 @@ SA.plot3d = (function () {
         lt.textContent = o.sectionLabel || 'valore attuale';
       }
       // etichette degli assi
-      function lab(p, txt, anchor, col) { var e = P.svg('text', { x: p[0], y: p[1], 'text-anchor': anchor || 'middle', fill: col || t.ink_3, 'font-size': 11.5 }, g); e.textContent = txt; }
+      function lab(p, txt, anchor, col) { var w = P.textW(txt, 11.5), x = anchor === 'start' ? Math.min(p[0], W - 2 - w) : anchor === 'end' ? Math.max(p[0], w + 2) : p[0]; var e = P.svg('text', { x: x, y: p[1], 'text-anchor': anchor || 'middle', fill: col || t.ink_3, 'font-size': 11.5 }, g); e.textContent = txt; }
       var px0 = proj(x0, y0, 0), px1 = proj(x1, y0, 0), py1 = proj(x1, y1, 0);
       lab([px0[0], px0[1] + 16], fmt(x0)); lab([px1[0], px1[1] + 16], fmt(x1));
       lab([(px0[0] + px1[0]) / 2, (px0[1] + px1[1]) / 2 + 30], o.labels.x, 'middle', t.ink_2);

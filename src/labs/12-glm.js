@@ -98,7 +98,7 @@
     });
     ctx.strokeStyle = t.ink; ctx.lineWidth = 1.5; var x0 = a.X(S.b0), y0 = a.Y(S.b1); ctx.beginPath(); ctx.moveTo(x0 - 6, y0); ctx.lineTo(x0 + 6, y0); ctx.moveTo(x0, y0 - 6); ctx.lineTo(x0, y0 + 6); ctx.stroke(); ctx.restore();
     ctx.fillStyle = t.ink_3; ctx.font = '11px ' + (t.sans || 'sans-serif'); ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('Stime finite: ' + S.ok + ' · entro il 95%: ' + (S.ok ? SA.fmt(100 * S.in95 / S.ok, 1) + '%' : '—') + (S.outJoint ? ' · fuori scala: ' + S.outJoint : ''), a.L + a.pw - 4, a.T + 4);
+    ctx.fillText('Stime finite: ' + S.ok + ' · entro il 95%: ' + (S.ok ? SA.fmt(100 * S.in95 / S.ok, 1) + '%' : '—') + (S.outJoint ? ' · fuori scala: ' + S.outJoint : ''), a.L + a.pw - 4, a.T + (c.w < 480 ? a.ph - 16 : 4));
   }
   function drawData() {
     var P = SA.plot, logit = S.fam === 'logit', ymax = logit ? 1.1 : Math.max(4, F().mu(S.b0 + 2 * Math.abs(S.b1)) * 1.6);
@@ -106,7 +106,7 @@
     var f = P.frame(figA, { W: 720, H: 300, x: [-2.2, 2.2], y: [logit ? -0.1 : 0, +ymax.toPrecision(2)], xlabel: 'x', ylabel: F().ylab, label: 'Campione corrente e curva stimata' });
     var t = f.t, g = f.g;
     P.curve(f, function (x) { return F().mu(S.b0 + S.b1 * x); }, -2.2, 2.2, { stroke: t.ink_3, 'stroke-dasharray': '2 3', 'stroke-width': 1.4 });
-    if (!S.last) { P.text(g, 360, 130, 'Premi ▶: ogni passo è un nuovo campione e un nuovo adattamento', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
+    if (!S.last) { P.text(g, f.W / 2, 130, 'Premi ▶: ogni passo è un nuovo campione e un nuovo adattamento', { 'text-anchor': 'middle', fill: t.ink_3, 'font-size': 13 }); return; }
     for (var i = 0; i < S.n; i++) {
       var jit = logit ? ((i * 0.618034) % 1 - 0.5) * 0.06 : 0;
       P.svg('circle', { cx: f.x(S.x[i]), cy: f.y(S.last.y[i] + jit), r: 3.4, fill: t.ink, 'fill-opacity': 0.5 }, g);
@@ -227,7 +227,7 @@
 
   var run, codeBox, ctrlBox;
   function restart() { run.stop(); S = newState(S); legends(); interpretation(); codeBox.refresh(); render(true); run.refresh(); buildPrediction(); }
-  function render(full) { drawData(); drawEst(); drawIntercept(); if (jointScene) jointScene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
+  function render(full) { var lv = SA.plot.live; lv(figA, full, drawData); lv(figB, full, drawEst); lv(figIntercept, full, drawIntercept); if (jointScene) jointScene.invalidate(); if (full || run.due('tbl', 200)) updateTable(); }
   function buildControls() {
     var toggle = ctrlBox.querySelector(':scope > .controls-toggle'); ctrlBox.innerHTML = ''; if (toggle) ctrlBox.appendChild(toggle);
     var sl = function (lab, key, mn, mx) { return SA.ui.slider(lab, { min: mn, max: mx, step: 0.1, value: S[key], format: function (v) { return SA.fmt(v, 1); }, onchange: function (v) { S[key] = v; restart(); } }); };

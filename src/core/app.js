@@ -72,18 +72,32 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var search = el('input.ux-sidebar-search', { type: 'search',
       'aria-label': SA.i18n.isEnglish() ? 'Find a laboratory' : 'Cerca un laboratorio',
       placeholder: SA.i18n.isEnglish() ? 'Search 31 laboratories…' : 'Cerca tra 31 laboratori…' });
+    /* 2.4 · la ricerca guarda anche nei testi (obiettivi, teoria, esercizi, bibliografia): prima i titoli, poi i
+     * laboratori che trattano il termine, segnalati come «nei testi». Confronto a inizio parola, senza accenti. */
+    var fold = function (v) { return String(v).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var index = {}, textOf = function (id) {
+      if (index[id]) return index[id];
+      var out = [], walk = function (v) { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); }); };
+      walk(SA.content && SA.content[id]); walk(SA.pedagogy && SA.pedagogy[id]); walk(SA.english && SA.english.labs && SA.english.labs[id]);
+      return (index[id] = fold(out.join(' ').replace(/<[^>]*>/g, ' ')));
+    };
+    var none = el('p.search-none', { role: 'status', hidden: true });
     search.addEventListener('input', function () {
-      var query = search.value.trim().toLocaleLowerCase();
+      var query = fold(search.value.trim()), rx = query ? new RegExp('(^|[^a-z0-9])' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : null, total = 0;
       nav.querySelectorAll('ul.nav-list').forEach(function (list) {
         var shown = 0;
         list.querySelectorAll('li').forEach(function (item) {
-          var match = !query || item.textContent.toLocaleLowerCase().includes(query);
-          item.hidden = !match; if (match) shown++;
+          var a = item.querySelector('a'), title = !rx || rx.test(fold(a.children[0].textContent + ' ' + a.children[1].textContent)), body = !title && query.length > 1 && rx.test(textOf(a.dataset.id));
+          var tag = a.querySelector('.search-hit'); if (tag) tag.remove();
+          if (body) a.children[1].appendChild(el('small.search-hit', SA.i18n.isEnglish() ? 'in the text' : 'nei testi'));
+          item.hidden = !(title || body); if (title || body) { shown++; total++; }
         });
         list.hidden = !shown;
         if (list.previousElementSibling && list.previousElementSibling.classList.contains('nav-part'))
           list.previousElementSibling.hidden = !shown;
       });
+      none.hidden = !query || total > 0;
+      none.textContent = none.hidden ? '' : SA.i18n.isEnglish() ? 'No laboratory covers this term.' : 'Nessun laboratorio tratta questo termine.';
     });
     var themeBtn = SA.ui.button(SA.i18n.tr('Tema'), { icon: 'moon', cls: 'btn-ghost', onclick: toggleTheme, aria: SA.i18n.tr('Cambia tema chiaro/scuro') });
     var en = SA.i18n.isEnglish();
@@ -102,8 +116,8 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     sidebar.append(
       SA.ui.button(SA.i18n.tr('Chiudi indice'), { icon: 'close', cls: 'btn-ghost sidebar-close', aria: SA.i18n.tr('Chiudi indice dei laboratori'), onclick: function () { closeMenu(true); } }),
       el('a.brand', { href: '#/', html: SA.art.logo(38) + '<span class="brand-mark">Stat<span>Atlas</span></span>' }),
-      el('p.brand-tag', SA.i18n.tr('Laboratori di probabilità e inferenza')),
-      search, nav, el('div.sidebar-foot', themeBtn, lang));
+      el('p.brand-tag', SA.i18n.tr('Probabilità, inferenza, modelli, machine learning e spazio')),
+      search, none, nav, el('div.sidebar-foot', themeBtn, lang));
     SA.i18n.localizeSurface(sidebar);
   }
 
@@ -420,7 +434,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     var z = zoom; zoom = null;
     z.ph.parentNode.replaceChild(z.fig, z.ph); z.fig.classList.remove('fig-in-modal');
     z.btn.textContent = '⤢'; z.btn.setAttribute('aria-label', SA.i18n.tr('Ingrandisci il grafico')); z.btn.title = SA.i18n.tr('Ingrandisci il grafico');
-    z.overlay.remove(); document.documentElement.classList.remove('zoom-open');
+    z.overlay.remove(); document.documentElement.classList.remove('zoom-open'); SA.plot.resetWidths();
     var cur = SA.currentLab && SA.labs[SA.currentLab]; if (cur && cur.redraw) cur.redraw();
     z.btn.focus();
   }
@@ -433,7 +447,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     box.appendChild(close);
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeZoom(); });
     fig.parentNode.replaceChild(ph, fig); box.appendChild(fig); fig.classList.add('fig-in-modal');
-    document.body.appendChild(overlay); document.documentElement.classList.add('zoom-open');
+    document.body.appendChild(overlay); document.documentElement.classList.add('zoom-open'); SA.plot.resetWidths();
     btn.textContent = '✕'; btn.setAttribute('aria-label', SA.i18n.isEnglish() ? 'Close enlarged chart' : 'Chiudi l’ingrandimento'); btn.title = SA.i18n.tr('Chiudi (Esc)');
     zoom = { fig: fig, ph: ph, overlay: overlay, btn: btn };
     var cur = SA.currentLab && SA.labs[SA.currentLab]; if (cur && cur.redraw) cur.redraw();
@@ -502,8 +516,11 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       fig.insertBefore(tabs, figs[0]); fig.insertBefore(rail, figs[0]);
       figs.forEach(function (f, i) {
         rail.appendChild(f);
-        var h = f.querySelector('.fig-title h3'), name = h ? h.textContent.trim() : 'Grafico ' + (i + 1);
-        tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, name.length > 28 ? name.slice(0, 27) + '…' : name));
+        var h = f.querySelector('.fig-title h3'), name = h && h.textContent.trim() || (SA.i18n.isEnglish() ? 'Chart ' : 'Grafico ') + (i + 1), short = function (n) { return n.length > 28 ? n.slice(0, 27) + '…' : n; };
+        var tab = el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, short(name));
+        tabs.appendChild(tab);
+        // alcuni titoli si compilano o cambiano dopo il montaggio (LAB 13): la scheda segue il titolo
+        if (h && window.MutationObserver) new MutationObserver(function () { var n = h.textContent.trim(); if (n) tab.textContent = short(n); }).observe(h, { childList: true, characterData: true, subtree: true });
       });
       rail.addEventListener('scroll', function () {
         var i = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth * 0.94));
@@ -512,7 +529,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     });
   }
   function enhanceLab(page, id) {
-    zoomable(page); arrangeFigures(page); if (SA.math) SA.math.typeset(page);
+    zoomable(page); arrangeFigures(page); focusableTables(page); if (SA.math) SA.math.typeset(page);
     var c = SA.content && SA.content[id], head = page.querySelector('.lab-head'), englishMode=SA.i18n.isEnglish();
     if (head) {
       var text = head.firstElementChild, btn = head.querySelector(':scope > .btn');
@@ -563,6 +580,17 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
       tbl.parentNode.insertBefore(el('div.table-guide', el('strong', englishMode ? 'How to read the table. ' : 'Come leggere la tabella. '), englishMode ? SA.english.labs[id].essential : c.tabella), tbl);
       tbl.parentNode.insertBefore(el('p.table-scroll-hint', 'Scorri orizzontalmente la tabella per vedere tutte le colonne.'), tbl);
     }
+  }
+
+  /* 2.4 · le tabelle che scorrono in orizzontale si raggiungono e si scorrono anche da tastiera */
+  function focusableTables(page) {
+    page.querySelectorAll('.tbl-wrap').forEach(function (w) {
+      var sync = function () {
+        if (w.scrollWidth > w.clientWidth + 1) { w.setAttribute('tabindex', '0'); w.setAttribute('role', 'region'); w.setAttribute('aria-label', SA.i18n.isEnglish() ? 'Table, scrolls horizontally' : 'Tabella, scorre in orizzontale'); }
+        else { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
+      };
+      sync(); if (window.ResizeObserver) { var ro = new ResizeObserver(sync); ro.observe(w); if (w.firstElementChild) ro.observe(w.firstElementChild); }
+    });
   }
 
   function route() {
@@ -635,6 +663,12 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     menuBtn.addEventListener('click', toggleMenu);
     menuBackdrop = el('div.nav-backdrop', { 'aria-hidden': 'true', onclick: function () { closeMenu(true); } });
     menuBackdrop.hidden = true; document.body.appendChild(menuBackdrop);
+    // 2.4 · cambio di larghezza (rotazione del telefono): si rileggono le misure e si ridisegnano i grafici
+    var lastW = window.innerWidth, rzT = null;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rzT);
+      rzT = setTimeout(function () { SA.plot.resetWidths(); if (current && current.redraw) { current.redraw(); if (SA.ui.activeRunner) SA.ui.activeRunner.refresh(); } }, 160);
+    });
     window.addEventListener('resize', function () { if (!compactLayout()) sidebar.classList.remove('open'); updateMenuAccessibility(); });
     document.addEventListener('keydown', mobileMenuKeydown);
     updateMenuAccessibility();

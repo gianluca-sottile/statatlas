@@ -52,7 +52,7 @@ const fig={isConnected:true,innerHTML:'',firstChild:null};
 SA.flow={canvas:function(box,w,h){const c=new FakeCanvas();c.width=w;c.height=h;c.parentNode=box;box.firstChild=c;return c;},fit:function(c){return {ctx:c.ctx,w:c.rect.width,h:c.rect.height,d:1};}};
 const theme={sans:'sans-serif',serif:'serif',rule:'#ddd',rule_2:'#aaa',ink_2:'#333',ink_3:'#666',c1:'#456',c2:'#f00',c3:'#0a0',c_theory:'#222',accent:'#a0a'};
 SA.theme=Object.assign(()=>theme,{_key:'light'});
-SA.plot={ticks:()=>[0,0.5,1]};
+SA.plot={size:()=>null,ticks:()=>[0,0.5,1]};
 loadLab('03-simulazione.js','simulazione',`SA.__testMc={
   init:function(s,f){S=s;figA=f;mcCanvas=mcLayer=mcMissLayer=mcData=null;mcLayerKey='';mcDrawn=mcFrom=0;},
   draw:drawMcSquare, cache:function(){return {canvas:mcCanvas,layer:mcLayer,miss:mcMissLayer,from:mcFrom,drawn:mcDrawn};}
