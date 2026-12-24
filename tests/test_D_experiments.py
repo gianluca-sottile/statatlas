@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text()
-LABS='''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
+LABS='''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
 
 
 def run(width=1366):
@@ -33,7 +33,7 @@ def run(width=1366):
             elif snap['checkpoint']:
                 assert snap2['checkpoint']['steps']==snap['checkpoint']['steps'],(lab,'steps')
             assert not errors,(lab,errors)
-            if i%6==0 or i==31: print('PASS D default round-trip:',i,'/31',flush=True)
+            if i%6==0 or i==37: print('PASS D default round-trip:',i,'/37',flush=True)
         # Full checkpoint: same seed, same progress, same experimental data.
         page.evaluate('location.hash="#/distribuzioni"')
         page.wait_for_function('SA.currentLab==="distribuzioni"')

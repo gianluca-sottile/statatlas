@@ -10,7 +10,7 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-LABS='distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
+LABS='descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
 SPATIAL=set('moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split())
 
 def inspect(width,language='it',all_labs=True):
@@ -29,7 +29,7 @@ def inspect(width,language='it',all_labs=True):
             page.evaluate('(name)=>location.hash="#/"+name',lab)
             if lab in SPATIAL:
                 # 2.2: i laboratori su confini ISTAT hanno la propria barra (.geo-dock) che inoltra i clic ai pulsanti
-                # originali; la barra dei laboratori 01–25 non deve essere montata.
+                # originali; la barra dei laboratori 01–31 non deve essere montata.
                 page.wait_for_function('(name)=>SA.currentLab===name && document.querySelector(".geo-dock")',arg=lab)
                 assert page.locator('.sa-mobile-transport').count()==0,(lab,'runner transport on a geographic lab')
                 assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+2'),(width,lab,'horizontal overflow')

@@ -9,9 +9,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
-LABS = '''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher
-intervalli test regressione regressione-lp glm arma quantilica penalizzata spline
-segmentata validazione knn alberi boost reti-neurali pca clustering dbscan
+LABS = '''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher
+intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline
+segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan
 moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
 SPATIAL = set(LABS[-6:])
 

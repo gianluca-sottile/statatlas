@@ -2,6 +2,8 @@
 (function(){
 'use strict';var SA=window.SA||(window.SA={});
 SA.englishGoals={
+  'descrittiva':["Compute and interpret the mean, median, quartiles and standard deviation", "Recognize which summaries resist outliers", "Read a boxplot and a histogram and know what they hide", "Choose a description for symmetric, skewed or grouped data"],
+  'bayes':["Distinguish P(A | B) from P(B | A)", "Apply Bayes’ theorem with frequencies and with probabilities", "Explain how prevalence changes the meaning of a positive test", "Update a probability with odds and likelihood ratios"],
   distribuzioni:['Distinguish probability masses from densities','Compute probabilities with the CDF and interval endpoints','Read empirical probabilities and Monte Carlo uncertainty','Identify distributions without finite moments'],
   bivariata:['Distinguish joint, marginal and conditional laws','Interpret dependence beyond linear correlation','Compare normal and nonlinear conditional behavior','Recognize finite-band conditioning as an approximation'],
   simulazione:['Generate observations using inverse CDFs','Distinguish sample size from Monte Carlo replications','Compare Monte Carlo estimators on matched draws','Explain a variance-reduction argument'],
@@ -11,15 +13,19 @@ SA.englishGoals={
   fisher:['Interpret score and likelihood curvature','Distinguish observed from expected information','Connect information with estimator variability','Identify failures of regular likelihood theory'],
   intervalli:['Interpret repeated-sample confidence coverage','Compare Z, t and discrete interval procedures','Contrast nominal, exact and simulated coverage','Assess the effect of sample size and boundaries'],
   test:['Define type-I error and power','Interpret a two-sided Z rejection rule','Vary effect size, level and sample size','Avoid treating a p-value as a posterior probability'],
+  'due-campioni':["Choose between independent and paired analyses from the design", "Explain why Student’s test can fail with unequal variances and sizes", "Interpret a permutation test and its null hypothesis", "Report the estimated difference, its interval and an effect size"],
+  'contingenza':["Compute expected counts under independence", "Judge when the chi-square approximation is reliable", "Separate the evidence for an association from its strength", "Recognize Simpson’s paradox and its cause"],
   regressione:['Fit and interpret ordinary least squares','Identify leverage and influential observations','Distinguish mean confidence from prediction intervals','Check design and error assumptions'],
   'regressione-lp':['Compare L1, L2 and Lp residual objectives','Investigate robustness under contaminated errors','Interpret changes in estimator sampling error','Recognize nonconvexity when p falls below one'],
   glm:['Interpret GLM families and link functions','Compare logistic and Poisson predictions','Follow fitting and likelihood estimation','Recognize separation and model misspecification'],
   arma:['Identify autoregressive and moving-average dependence','Compare empirical and theoretical autocorrelations','State AR stationarity and MA invertibility conditions','Recognize nonstationarity and near-unit-root behavior'],
   quantilica:['Interpret a conditional quantile','Fit the asymmetric check-loss objective','Compare OLS and median regression','Assess heteroskedastic and heavy-tailed data'],
   penalizzata:['Contrast ridge, lasso and elastic net','Interpret shrinkage and exact sparsity','Explore coefficient paths as penalty strength varies','Use consistent objective and tuning conventions'],
+  'pcr-pls':["Explain how PCR and PLS build their components", "Recognize when predictor variance and predictive value differ", "Choose the number of components by cross-validation", "Relate PCR, ridge and least squares"],
   spline:['Represent smooth curves with basis functions','Explain the smoothing bias–variance trade-off','Interpret effective degrees of freedom','Compare spline and kernel estimates'],
   segmentata:['Interpret a slope change and breakpoint','Profile the fit over candidate breakpoints','Assess uncertainty from repeated sampling','Recognize nonidentifiability under no slope change'],
   validazione:['Separate fitting, tuning and final evaluation','Recognize training-error optimism','Use fold weighting and avoid leakage','Interpret bias from model selection'],
+  'roc':["Read a confusion matrix, a ROC curve and a precision–recall curve", "Separate discrimination from calibration", "Choose a threshold from the costs of the errors", "Explain how prevalence changes precision"],
   knn:['Describe local votes and predictions','Explore the roles of k and variable scaling','Distinguish training and test error','Tune k without using the final test set'],
   alberi:['Interpret recursive splits and stopping rules','Compare trees, bagging and random forests','Relate tree correlation to ensemble variance','Use out-of-bag performance cautiously'],
   boost:['Interpret pseudo-residuals and additive trees','Compare regression and Bernoulli boosting loss','Adjust shrinkage and tree complexity','Distinguish training loss from validation stopping'],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser QA: controlled-vs-confounded comparison feedback, Lab 21 boosting."""
+"""Browser QA: controlled-vs-confounded comparison feedback, Lab 27 boosting."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

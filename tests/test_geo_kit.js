@@ -1,5 +1,5 @@
-/* Kit geografico dei lab 27–31: area e campionamento nel poligono reale, griglia dell'isola, campo latente riproducibile,
- * K con correzione border del lab 28 = formula esplicita, varianza di kriging non crescente aggiungendo un sensore. */
+/* Kit geografico dei lab 33–37: area e campionamento nel poligono reale, griglia dell'isola, campo latente riproducibile,
+ * K con correzione border del lab 34 = formula esplicita, varianza di kriging non crescente aggiungendo un sensore. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const ctx={window:{},console,Math,Float64Array};ctx.window=ctx;vm.createContext(ctx);

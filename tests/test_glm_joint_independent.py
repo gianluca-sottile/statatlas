@@ -10,7 +10,7 @@ from scipy.stats import chi2
 js = r'''
 const fs=require('fs'),vm=require('vm');global.window=global;
 for(const f of ['rng','dist','laws','math'])vm.runInThisContext(fs.readFileSync('src/core/'+f+'.js','utf8'));
-SA.registerLab=()=>{};let code=fs.readFileSync('src/labs/12-glm.js','utf8');
+SA.registerLab=()=>{};let code=fs.readFileSync('src/labs/16-glm.js','utf8');
 code=code.replace("  SA.registerLab('glm', {",`SA._ind={run:function(fam){S=newState({fam:fam,n:50,M:3,seed:2026});step();return {x:Array.from(S.x), y:Array.from(S.last.y), fit:S.last.fit, V:S.infoInv, b:[S.b0,S.b1]};}};\n  SA.registerLab('glm', {`);
 vm.runInThisContext(code);process.stdout.write(JSON.stringify(['logit','pois'].map(fam=>Object.assign({fam},SA._ind.run(fam)))));
 '''

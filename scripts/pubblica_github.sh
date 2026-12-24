@@ -9,26 +9,26 @@ URL=${STATATLAS_REPO_URL:-https://github.com/gianluca-sottile/statatlas.git}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/statatlas-v221-XXXXXX")
 trap 'rm -rf "$WORK"' EXIT HUP INT TERM
 # Gate obbligatorio: non pubblicare un report storico o una build diversa.
-if [ ! -f "$SOURCE/verifica/REPORT_VALIDAZIONE_R_31.csv" ]; then
-  echo 'ERRORE: manca verifica/REPORT_VALIDAZIONE_R_31.csv: esegui prima Rscript verifica/valida_tutti_31.R' >&2
+if [ ! -f "$SOURCE/verifica/REPORT_VALIDAZIONE_R.csv" ]; then
+  echo 'ERRORE: manca verifica/REPORT_VALIDAZIONE_R.csv: esegui prima Rscript verifica/valida_tutti.R' >&2
   exit 1
 fi
 python3 - "$SOURCE" <<'PY_VERIFY'
 import csv, hashlib, pathlib, sys
 root = pathlib.Path(sys.argv[1])
-manifest = list(csv.DictReader((root/'verifica/export_r_31/manifest.csv').open(encoding='utf-8')))
-results = list(csv.DictReader((root/'verifica/REPORT_VALIDAZIONE_R_31.csv').open(encoding='utf-8')))
-assert len(manifest) == len(results) == 31, 'Collegamento manifest-esiti R incompleto'
+manifest = list(csv.DictReader((root/'verifica/export_r/manifest.csv').open(encoding='utf-8')))
+results = list(csv.DictReader((root/'verifica/REPORT_VALIDAZIONE_R.csv').open(encoding='utf-8')))
+assert len(manifest) == len(results) == 37, 'Collegamento manifest-esiti R incompleto'
 sha = hashlib.sha256((root/'index.html').read_bytes()).hexdigest()
 assert all(r['build_sha256'] == sha for r in manifest), 'Gli snapshot R sono obsoleti: ripetere la validazione R'
 assert all(r['build_sha256'] == sha and r['runtime'] == 'PASS' and r['parse'] == 'PASS' for r in results), 'R fallito oppure esiti obsoleti'
 assert [r['laboratorio'] for r in results] == [m['lab'] for m in manifest], 'Ordine laboratori non coerente'
-print('Gate GNU R: 31 esecuzioni con esito PASS, stessa build corrente')
+print('Gate GNU R: 37 esecuzioni con esito PASS, stessa build corrente')
 PY_VERIFY
-# C release candidate: require the additional 25 live numerical comparisons.
-if [ -f "$SOURCE/verifica/parita_C_01_16.R" ]; then
+# C release candidate: require the additional 31 live numerical comparisons.
+if [ -f "$SOURCE/verifica/parita_C_classici.R" ]; then
   (cd "$SOURCE" && python3 tests/verify_parity_C.py) || {
-    echo 'ERRORE: parita R/JS 01-25 non certificata sulla build corrente.' >&2
+    echo 'ERRORE: parita R/JS 01-31 non certificata sulla build corrente.' >&2
     exit 1
   }
 fi
@@ -55,7 +55,7 @@ assert report.exists(), 'UX gate missing: run sh tests/run_macrofase_UX.sh on Ma
 data=json.loads(report.read_text(encoding='utf-8'))
 sha=hashlib.sha256((root/'index.html').read_bytes()).hexdigest()
 assert data.get('format')=='statatlas.ux-acceptance' and data.get('html_sha256')==sha, 'UX gate is tied to another build'
-assert data.get('gates',{}).get('workbench_labs')==31, 'UX laboratory coverage is incomplete'
+assert data.get('gates',{}).get('workbench_labs')==37, 'UX laboratory coverage is incomplete'
 assert data.get('gates',{}).get('non_reflowing_overlays')=='PASS', 'UX overlay tests are incomplete'
 assert data.get('gates',{}).get('simul2000_graphics_engine')=='PASS', 'Graphics engine browser gate missing; run UX acceptance on Mac'
 assert data.get('gates',{}).get('mixed_canvas_svg_export')=='PASS', 'Mixed Canvas/SVG export gate missing; run UX acceptance on Mac'
@@ -63,7 +63,7 @@ assert data.get('gates',{}).get('simulation_defaults_counters_fluidity')=='PASS'
 assert data.get('gates',{}).get('glm_joint_and_long_arima')=='PASS', 'GLM joint plot and long ARIMA browser gate missing; run UX acceptance on Mac'
 if (root/'src/core/mobile-transport.js').exists():
     assert data.get('gates',{}).get('mobile_floating_transport')=='PASS', 'Mobile transport QA gate missing; run UX acceptance on Mac'
-print('Gate UX: 31 laboratories + teacher/student UI PASS, exact HTML SHA-256',sha)
+print('Gate UX: 37 laboratories + teacher/student UI PASS, exact HTML SHA-256',sha)
 PY_UX
 fi
 printf '1/5 Clono il repository in uno spazio temporaneo...\n' 
@@ -75,7 +75,7 @@ python3 "$SOURCE/scripts/verifica_base_pubblicazione.py" "$SOURCE" "$WORK/repo" 
 printf '2/5 Copio la versione conclusiva senza modificare la cronologia Git...\n'
 rsync -a --exclude='.git/' --exclude='_archivio/' --exclude='.venv/' --exclude='.venv_backup*/' --exclude='node_modules/' --exclude='__pycache__/' \
   --exclude='*.pyc' --exclude='*.log' --exclude='verifica/runs/' \
-  --exclude='verifica/REPORT_VALIDAZIONE_R_31.csv' --exclude='verifica/REPORT_MACROFASE_E.json' --exclude='verifica/REPORT_MACROFASE_UX.json' "$SOURCE/" "$WORK/repo/"
+  --exclude='verifica/REPORT_VALIDAZIONE_R.csv' --exclude='verifica/REPORT_MACROFASE_E.json' --exclude='verifica/REPORT_MACROFASE_UX.json' "$SOURCE/" "$WORK/repo/"
 printf '3/5 Ricostruisco la versione offline...\n'
 python3 build.py
 if command -v node >/dev/null 2>&1; then
@@ -85,7 +85,7 @@ else
   printf 'Node non disponibile: test locali JS saltati; il workflow GitHub li eseguira.\n'
 fi
 if python3 -c 'import numpy, scipy' >/dev/null 2>&1; then
-  python3 tests/test_science_independent_31.py >/dev/null
+  python3 tests/test_science_independent.py >/dev/null
   python3 tests/test_scientific_claims.py >/dev/null
   printf 'Verifiche matematiche indipendenti superate.\n'
 else
@@ -103,6 +103,6 @@ if [ -z "$(git status --porcelain)" ]; then
 fi
 printf '5/5 Creo un unico commit e pubblico su main...\n'
 git add -A
-git commit -m 'StatAtlas 2.4: grafici a misura di telefono, fluidità, correzioni LAB 04/08, ricerca nei testi e tastiera'
+git commit -m 'StatAtlas 3.0: sei nuovi laboratori (descrittiva, Bayes, due campioni, contingenza, PCR/PLS, ROC), numerazione 01-37'
 git push origin main
 printf 'PUBBLICAZIONE COMPLETATA. Ora verifica GitHub Actions e la checklist conclusiva.\n'

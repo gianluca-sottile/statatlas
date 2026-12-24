@@ -8,13 +8,13 @@ Thumbs.db
 # note di lavoro interne
 HANDOFF.md
 
-# ambienti e artefatti dei collaudi locali (.R snapshot in verifica/export_r_31/ resta tracciato)
+# ambienti e artefatti dei collaudi locali (.R snapshot in verifica/export_r/ resta tracciato)
 .venv/
 __pycache__/
 *.pyc
 *.log
 verifica/runs/
-verifica/REPORT_VALIDAZIONE_R_31.csv
+verifica/REPORT_VALIDAZIONE_R.csv
 verifica/REPORT_MACROFASE_E.json
 verifica/REPORT_MACROFASE_UX.json
 
@@ -23,9 +23,11 @@ _archivio/
 # output rigenerati dai test browser
 docs/*.png
 docs/*.json
-docs/AUDIT_31_MATRICE.csv
+docs/AUDIT_MATRICE.csv
 
 # shapefile ISTAT originali (19 MB): si scaricano dal link in data/geographies/manifest.json;
 # nel repository restano solo i dati derivati src/data/geo-sicilia-comuni-2026.js e il manifest
 Limiti01012026_g/
 *.zip
+# intermedi del confronto R\/JavaScript
+verifica/snapshots_C_*_raw.json

@@ -25,6 +25,17 @@ SA.art = (function () {
       '<circle cx="32" cy="14" r="3.2" fill="var(--accent)"/></svg>';
   };
   /* ---- laboratori ---- */
+  L.descrittiva = function () {
+    var r = rnd(5), s = '<rect x="118" y="100" width="74" height="34" rx="3" fill="var(--c1)" fill-opacity=".16" stroke="var(--c1)" stroke-width="2"/><path d="M60 117H118M192 117H246M60 107V127M246 107V127" stroke="var(--c1)" stroke-width="2"/><path d="M148 100V134" stroke="var(--c1)" stroke-width="4"/>', sum = 0, k = 0;
+    for (var i = 0; i < 34; i++) { var x = 150 + 34 * gauss(r); if (x < 40 || x > 268) continue; sum += x; k++; s += '<circle cx="' + x.toFixed(1) + '" cy="' + (26 + 58 * r()).toFixed(1) + '" r="5" fill="var(--c1)" fill-opacity=".4" stroke="var(--c1)"/>'; }
+    s += '<circle cx="288" cy="54" r="6.5" fill="var(--accent)"/><path d="M178 146l8 12h-16z" fill="var(--accent)"/><line x1="20" y1="144" x2="300" y2="144" stroke="var(--ink)" stroke-width="1.4"/>';
+    return frame(s, 'Punti, boxplot e media');
+  };
+  L.bayes = function () {
+    var r = rnd(12), s = '';
+    for (var i = 0; i < 24; i++) for (var j = 0; j < 12; j++) { var ill = r() < 0.05, pos = r() < (ill ? 0.9 : 0.1), c = ill ? (pos ? 'var(--accent)' : 'var(--c3)') : pos ? 'var(--c2)' : 'var(--ink)'; s += '<rect x="' + (22 + i * 11.6).toFixed(1) + '" y="' + (20 + j * 11.8).toFixed(1) + '" width="9" height="9" rx="1.5" fill="' + c + '" fill-opacity="' + (ill || pos ? 0.95 : 0.13) + '"/>'; }
+    return frame(s, 'Popolazione e test positivi');
+  };
   L.distribuzioni = function () {
     var s = '';
     [[110, 26, 'var(--c1)', 1], [190, 38, 'var(--c2)', .8], [240, 20, 'var(--c3)', .7]].forEach(function (c) {
@@ -80,6 +91,16 @@ SA.art = (function () {
     s += '<polyline points="' + pts(a) + '" fill="none" stroke="var(--c2)" stroke-width="2.4" stroke-dasharray="7 4"/><polyline points="' + pts(b) + '" fill="none" stroke="var(--c1)" stroke-width="2.6"/>';
     return frame(s + '<line x1="178" y1="20" x2="178" y2="150" stroke="var(--ink)" stroke-width="1.4"/><line x1="10" y1="150" x2="310" y2="150" stroke="var(--ink)"/>', 'Errore di primo tipo e potenza');
   };
+  L['due-campioni'] = function () {
+    var r = rnd(9), s = '';
+    [[125, 20, 'var(--c1)', 62], [205, 34, 'var(--accent)', 62]].forEach(function (c, k) { var p = curve(bell(c[0], c[1], k ? 58 : 22, 104), 20, 300); s += '<polygon points="' + pts(p) + ' 300,104 20,104" fill="' + c[2] + '" fill-opacity=".14"/><polyline points="' + pts(p) + '" fill="none" stroke="' + c[2] + '" stroke-width="2.6"/>';
+      for (var i = 0; i < (k ? 12 : 26); i++) s += '<circle cx="' + (c[0] + c[1] * gauss(r)).toFixed(1) + '" cy="' + (118 + k * 18 + 8 * r()).toFixed(1) + '" r="3" fill="' + c[2] + '" fill-opacity=".6"/>'; });
+    return frame(s + '<path d="M125 160H205M125 154V166M205 154V166" stroke="var(--ink)" stroke-width="2.4"/><line x1="20" y1="104" x2="300" y2="104" stroke="var(--ink)" stroke-width="1.2"/>', 'Due campioni a confronto');
+  };
+  L.contingenza = function () {
+    var s = '', y = 18; [[62, [0.62, 0.23, 0.15]], [44, [0.38, 0.34, 0.28]], [30, [0.2, 0.3, 0.5]]].forEach(function (r, i) { var x = 40; r[1].forEach(function (w, j) { var up = i === j; s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + (w * 236).toFixed(1) + '" height="' + r[0] + '" rx="2" fill="' + (up ? 'var(--c1)' : 'var(--accent)') + '" fill-opacity="' + (up ? 0.5 : 0.1 + 0.08 * Math.abs(i - j)) + '" stroke="' + (up ? 'var(--c1)' : 'var(--accent)') + '"/>'; x += w * 236 + 5; }); y += r[0] + 5; });
+    return frame(s, 'Grafico a mosaico');
+  };
   L.regressione = function () {
     var r = rnd(2), s = '<polygon points="20,150 300,40 300,70 20,170" fill="var(--c1)" fill-opacity=".14"/><polygon points="20,125 300,15 300,95 20,195" fill="var(--c3)" fill-opacity=".07"/><line x1="20" y1="160" x2="300" y2="55" stroke="var(--c1)" stroke-width="3"/>';
     for (var i = 0; i < 14; i++) { var x = 30 + i * 19, y = 160 - (x - 20) * 0.375 + 14 * gauss(r); s += '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="5" fill="var(--c1)" fill-opacity=".35" stroke="var(--c1)"/>'; }
@@ -117,6 +138,11 @@ SA.art = (function () {
     [[1, 1], [1.8, .55], [2.7, .35]].forEach(function (e) { s += '<ellipse cx="236" cy="52" rx="' + (52 * e[0]).toFixed(0) + '" ry="' + (22 * e[0]).toFixed(0) + '" transform="rotate(-30 236 52)" fill="none" stroke="' + (e[0] === 1.8 ? 'var(--c2)' : 'var(--ink-3)') + '" stroke-width="' + (e[0] === 1.8 ? 2.2 : 1) + '" stroke-dasharray="' + (e[0] === 1.8 ? '' : '3 3') + '"/>'; });
     return frame(s + '<circle cx="160" cy="40" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/><path d="M236 44l7 12h-14z" fill="var(--c2)"/>', 'Rombo del lasso ed ellissi');
   };
+  L['pcr-pls'] = function () {
+    var r = rnd(17), s = '<g transform="rotate(-24 160 90)"><ellipse cx="160" cy="90" rx="126" ry="38" fill="none" stroke="var(--ink)" stroke-opacity=".25"/>';
+    for (var i = 0; i < 90; i++) { var a = gauss(r), b = gauss(r); s += '<circle cx="' + (160 + 50 * a).toFixed(1) + '" cy="' + (90 - 15 * b).toFixed(1) + '" r="3" fill="' + (b > 0 ? 'var(--accent)' : 'var(--c1)') + '" fill-opacity=".55"/>'; }
+    return frame(s + '<path d="M30 90H290" stroke="var(--c1)" stroke-width="3"/><path d="M160 158V22" stroke="var(--c3)" stroke-width="3" stroke-dasharray="7 4"/></g>', 'Direzioni PCR e PLS');
+  };
   L.spline = function () {
     var r = rnd(31), s = '', f = function (x) { return 95 - 45 * Math.sin(2 * Math.PI * (x - 20) / 280) - 18 * ((x - 20) / 280) * Math.sin(6 * Math.PI * (x - 20) / 280); };
     for (var k = 0; k < 9; k++) { var c = 20 + k * 35; s += '<path d="M' + (c - 52) + ',160 Q' + c + ',' + (60 + 30 * Math.sin(k)) + ' ' + (c + 52) + ',160" fill="none" stroke="' + ['var(--c3)', 'var(--c4)', 'var(--c1)'][k % 3] + '" stroke-opacity=".5" stroke-width="1.4"/>'; }
@@ -140,6 +166,11 @@ SA.art = (function () {
     s += '<polyline points="' + pts(curve(te, 20, 300)) + '" fill="none" stroke="var(--c2)" stroke-width="3" stroke-dasharray="9 4"/>';
     s += '<line x1="128" y1="18" x2="128" y2="148" stroke="var(--accent)" stroke-dasharray="3 3"/>';
     return frame(s, 'Training, test e fold');
+  };
+  L.roc = function () {
+    var s = '<path d="M60 158V20M60 158H262" stroke="var(--ink)" stroke-width="1.4"/><line x1="60" y1="158" x2="250" y2="22" stroke="var(--ink)" stroke-opacity=".4" stroke-dasharray="4 4"/>', a = [], b = [];
+    for (var i = 0; i <= 60; i++) { var u = i / 60; a.push([60 + 190 * u, 158 - 136 * Math.pow(u, 0.22)]); b.push([60 + 190 * u, 158 - 136 * Math.pow(u, 0.5)]); }
+    return frame(s + '<polygon points="' + pts(a) + ' 250,158 60,158" fill="var(--c1)" fill-opacity=".12"/><polyline points="' + pts(b) + '" fill="none" stroke="var(--c3)" stroke-width="2.2" stroke-dasharray="6 4"/><polyline points="' + pts(a) + '" fill="none" stroke="var(--c1)" stroke-width="3.2"/><circle cx="' + a[8][0].toFixed(1) + '" cy="' + a[8][1].toFixed(1) + '" r="7" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>', 'Curve ROC e soglia');
   };
   L.knn = function () {
     var r = rnd(61), s = '';

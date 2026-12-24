@@ -1,4 +1,4 @@
-/* Generates the 31 student worksheets from the exact same metadata as the UI.
+/* Generates the 37 student worksheets from the exact same metadata as the UI.
    Run: node scripts/genera_schede_B.js */
 const fs = require('fs');
 const vm = require('vm');

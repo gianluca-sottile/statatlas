@@ -74,7 +74,7 @@ SA.experiments = (function () {
         })) throw Error('Invalid or unsupported manually edited observations');
     }
     if(data.spatial!==null&&data.spatial!==undefined){
-      // 2.2+: i laboratori 26–31 su confini ISTAT esportano stati «geo-…-vN», convalidati in dettaglio
+      // 2.2+: i laboratori 32–37 su confini ISTAT esportano stati «geo-…-vN», convalidati in dettaglio
       // dall'importatore del laboratorio; resta accettato il vecchio formato a punti.
       var sk=data.spatial&&data.spatial.kind;
       if(sk==='spatial-points-v1'){

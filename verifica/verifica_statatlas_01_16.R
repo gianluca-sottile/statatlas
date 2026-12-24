@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════════
-# StatAtlas · verifica numerica degli script R dei laboratori 01–16 (generato il 2026-11-13)
+# StatAtlas · verifica numerica degli script R dei laboratori 03–21 (generato il 2026-12-24)
 #
 # Complementa verifica_statatlas.R: oltre a eseguire gli script, confronta medie, varianze, coperture,
 # stime e autocorrelazioni con i valori che il browser mostra dopo «Completa» (stessi seed e parametri predefiniti).
@@ -31,7 +31,7 @@ esegui <- function(id, pkg = NULL) {
 script <- list(
   `distribuzioni` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 01 — Normale(mean = 0, sd = 1)
+# StatAtlas · Lab 03 — Normale(mean = 0, sd = 1)
 # Osservazioni generate per inversione, X = F⁻¹(U) con U ~ U(0, 1):
 # con lo stesso seed R e StatAtlas producono gli stessi numeri.
 # ───────────────────────────────────────────────────────────────
@@ -88,13 +88,13 @@ tibble(x = x) |>
 ]---",
   `bivariata` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 02 — Normale bivariata standard con correlazione ρ
+# StatAtlas · Lab 04 — Normale bivariata standard con correlazione ρ
 # Con R ≥ 4.1 e lo stesso seed si ottengono le stesse coppie di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-N <- 2000; rho <- 0.6; x0 <- 1; h <- 0.25
+N <- 10000; rho <- 0.6; x0 <- 1; h <- 0.25
 
 # Due normali standard per coppia, nell’ordine z1, z2 (riempimento per righe)
 z <- matrix(rnorm(2 * N), ncol = 2, byrow = TRUE)
@@ -132,7 +132,7 @@ ggplot(striscia, aes(y)) +
 ]---",
   `simulazione` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 03 — Metodo di inversione
+# StatAtlas · Lab 05 — Metodo di inversione
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi numeri di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
@@ -173,7 +173,7 @@ ggplot(slice_head(sim, n = 20)) +
 ]---",
   `lgn-tcl` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 04 — Legge dei grandi numeri
+# StatAtlas · Lab 06 — Legge dei grandi numeri
 # Popolazione: Normale N(0, 1) · seed = 2026
 # Stesso generatore e stesso ordine di estrazione di StatAtlas:
 # con R ≥ 4.1 si ottengono gli stessi numeri.
@@ -190,7 +190,7 @@ set.seed(2026)
 mu    <- 0   # valore atteso della popolazione
 sigma <- sqrt(1)
 K <- 4      # traiettorie
-N <- 1000   # osservazioni per traiettoria
+N <- 10000   # osservazioni per traiettoria
 
 # Matrice K × N riempita per colonne: al passo k ogni traiettoria riceve
 # una nuova osservazione, nello stesso ordine usato da StatAtlas.
@@ -223,13 +223,13 @@ ggplot(traiettorie, aes(n, media, colour = traiettoria)) +
 ]---",
   `adattamento` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 05 — Adattamento: dati Normale(0, 1), modello Normale (μ, σ stimati)
+# StatAtlas · Lab 07 — Adattamento: dati Normale(0, 1), modello Normale (μ, σ stimati)
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi dati di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-N <- 200
+N <- 10000
 x <- qnorm(runif(N), mean = 0, sd = 1)
 
 # Stima ML del modello ipotizzato
@@ -273,8 +273,8 @@ tibble(x = sort(x), q = do.call(qnorm, c(list(ppoints(N, a = 0.5)), par))) |>
 ]---",
   `stimatori` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 06 — Media, mediana e massima verosimiglianza
-# Modello: N(θ = 0, 1) · n = 20 · M = 1000 · seed = 2026
+# StatAtlas · Lab 08 — Media, mediana e massima verosimiglianza
+# Modello: N(θ = 0, 1) · n = 100 · B = 1000 · seed = 2026
 # Con R ≥ 4.1 e il generatore predefinito (Mersenne-Twister,
 # normal.kind = "Inversion") i campioni coincidono con quelli di StatAtlas.
 # ───────────────────────────────────────────────────────────────
@@ -282,16 +282,16 @@ library(tidyverse)
 
 # Parametri -------------------------------------------------------
 theta <- 0        # vero parametro di posizione
-n     <- 20       # numerosità di ogni campione
-M     <- 1000     # numero di campioni (repliche)
+n     <- 100      # numerosità di ogni campione
+B     <- 1000     # numero di campioni (repliche)
 set.seed(2026)
 
 # Modello generatore ----------------------------------------------
 genera <- function(n) rnorm(n, mean = theta, sd = 1)
 # Nel modello Normale lo stimatore di massima verosimiglianza coincide con la media.
 
-# 1. Simulazione: M campioni generati uno dopo l’altro ------------
-sim <- tibble(replica = seq_len(M)) |>
+# 1. Simulazione: B campioni generati uno dopo l’altro ------------
+sim <- tibble(replica = seq_len(B)) |>
   mutate(campione = map(replica, \(r) genera(n)))
 
 stime <- sim |>
@@ -313,10 +313,10 @@ stime_lunghe |>
     iqr     = IQR(stima),
     mse     = mean((stima - theta)^2)
   )
-# Dev. std teoriche: media 0.2236, mediana 0.2802
+# Dev. std teoriche: media 0.1, mediana 0.1253
 
 # 3. Grafico: distribuzioni campionarie ---------------------------
-lim <- 1.2611   # finestra [θ − lim, θ + lim]
+lim <- 0.564   # finestra [θ − lim, θ + lim]
 bw  <- 2 * lim / 48
 colori <- c(media = "#0072B2", mediana = "#D55E00")
 
@@ -341,7 +341,7 @@ theme_statatlas <- function(base_size = 12) {
 stime_lunghe |>
   filter(abs(stima - theta) <= lim) |>
   ggplot(aes(stima, colour = stimatore, fill = stimatore)) +
-  geom_histogram(aes(y = after_stat(count) / (M * bw)),   # densità rispetto a tutte le M stime
+  geom_histogram(aes(y = after_stat(count) / (B * bw)),   # densità rispetto a tutte le B stime
                  binwidth = bw, boundary = theta - lim,
                  alpha = 0.15, position = "identity") +
   geom_line(data = teoria, aes(x, densita), linewidth = 0.9) +
@@ -349,7 +349,7 @@ stime_lunghe |>
   scale_colour_manual(values = colori, aesthetics = c("colour", "fill")) +
   labs(
     title    = "Distribuzione campionaria degli stimatori di posizione",
-    subtitle = sprintf("Normale(θ = %g), n = %d, M = %d · area: simulazione, curva: teoria", theta, n, M),
+    subtitle = sprintf("Normale(θ = %g), n = %d, B = %d · area: simulazione, curva: teoria", theta, n, B),
     x = "stima di θ", y = "densità", colour = NULL, fill = NULL
   ) +
   theme_statatlas()
@@ -362,13 +362,13 @@ stime_lunghe |>
 ]---",
   `fisher` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 07 — Verosimiglianza: Normale: media μ (σ = 1 nota)
+# StatAtlas · Lab 09 — Verosimiglianza: Normale: media μ (σ = 1 nota)
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi campioni di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-theta <- 0.5; n <- 20; B <- 1000
+theta <- 0.5; n <- 100; B <- 1000
 
 # Log-verosimiglianza, score, informazione osservata e stima ML (t = parametro)
 loglik <- function(t, x) -0.5 * sum((x - t)^2)
@@ -386,7 +386,7 @@ sim <- tibble(replica = seq_len(B)) |>
 # Identità di Bartlett: E[U] = 0, Var[U] = E[J] = n I(theta)
 sim |> summarise(media_U = mean(U), var_U = var(U), media_J = mean(Jt),
                  media_stima = mean(stima), var_stima = var(stima), copertura_wald = mean(wald))
-c(n_I = 20, cramer_rao = 0.05)
+c(n_I = 100, cramer_rao = 0.01)
 
 theme_statatlas <- function(base_size = 12) {
   theme_minimal(base_size = base_size, base_family = "serif") +
@@ -419,13 +419,13 @@ ggplot(sim, aes(stima)) +
 ]---",
   `intervalli` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 08 — Intervalli di confidenza: Media normale, σ nota (Z)
+# StatAtlas · Lab 10 — Intervalli di confidenza: Media normale, σ nota (Z)
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi intervalli di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-n <- 20; B <- 1000; livello <- 0.95; a <- 1 - livello
+n <- 100; B <- 1000; livello <- 0.95; a <- 1 - livello
 vero <- 10   # parametro vero, fisso
 sigma <- 2
 
@@ -461,20 +461,25 @@ sim |>
 ]---",
   `test` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 09 — Test Z bilaterale: livello e potenza
+# StatAtlas · Lab 11 — Test Z bilaterale: livello e potenza
 # Con R ≥ 4.1 e lo stesso seed si ottengono le stesse statistiche di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-n <- 20; B <- 1000; alpha <- 0.05; delta <- 0.5   # effetto in unità di σ (σ = 1, μ₀ = 0)
+n <- 100; B <- 1000; alpha <- 0.05; delta <- 0.2   # effetto in unità di σ (σ = 1, μ₀ = 0)
 z_crit <- qnorm(1 - alpha / 2)
 rifiuta <- function(z) abs(z) > z_crit
 
-# Per ogni replica: un campione sotto H0, poi uno sotto H1 (stesso ordine di StatAtlas)
+# Per n >= 10000 la statistica Z normale e simulata esattamente da N(0,1)
+# e N(delta * sqrt(n), 1), senza generare il campione completo.
 sim <- tibble(replica = seq_len(B)) |>
-  mutate(z = map(replica, \(r) c(z0 = sqrt(n) * mean(rnorm(n, 0, 1)),
-                                 z1 = sqrt(n) * mean(rnorm(n, delta, 1))))) |>
+  mutate(z = map(replica, \(r) if (n >= 10000) {
+    c(z0 = rnorm(1), z1 = rnorm(1) + delta * sqrt(n))
+  } else {
+    c(z0 = sqrt(n) * mean(rnorm(n, 0, 1)),
+      z1 = sqrt(n) * mean(rnorm(n, delta, 1)))
+  })) |>
   unnest_wider(z)
 
 potenza_teorica <- function(d, n) pnorm(-z_crit + d * sqrt(n)) + pnorm(-z_crit - d * sqrt(n))
@@ -504,13 +509,13 @@ expand_grid(d = seq(0, 1.5, by = 0.01), n_ = c(max(2, round(n / 2)), n, 2 * n)) 
 ]---",
   `regressione` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 10 — Regressione lineare: bande, influenza, copertura
+# StatAtlas · Lab 14 — Regressione lineare: bande, influenza, copertura
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi campioni di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-n <- 12; b0 <- 2; b1 <- 0.8; sigma <- 1.5; x0 <- 8; B <- 1000
+n <- 10; b0 <- 2; b1 <- 0.8; sigma <- 1.5; x0 <- 8; B <- 1000
 x <- (seq_len(n) - 0.5) / n * 10          # disegno fisso in [0, 10]
 errori <- function(n) rnorm(n)   # errori normali
 
@@ -521,7 +526,7 @@ replica <- function() {
   fit <- lm(y ~ x)
   ci <- predict(fit, tibble(x = x0), interval = "confidence")
   pi <- predict(fit, tibble(x = x0), interval = "prediction")
-  tibble(pendenza = coef(fit)[2],
+  tibble(intercetta = coef(fit)[1], pendenza = coef(fit)[2],
          copre_media = ci[2] <= b0 + b1 * x0 & b0 + b1 * x0 <= ci[3],
          copre_y0    = pi[2] <= y0 & y0 <= pi[3])
 }
@@ -530,6 +535,17 @@ sim <- map(seq_len(B), \(b) replica()) |> list_rbind()
 sim |> summarise(media_pendenza = mean(pendenza), sd_pendenza = sd(pendenza),
                  copertura_media = mean(copre_media), copertura_previsione = mean(copre_y0))
 c(sd_teorica = sigma / sqrt(sum((x - mean(x))^2)))
+
+# Coppie (intercetta, pendenza) ed ellissi di equiprobabilità: V = sigma^2 (X'X)^-1
+X <- cbind(1, x); V <- sigma^2 * solve(crossprod(X)); e <- eigen(V)
+ellisse <- function(p) { th <- seq(0, 2 * pi, length.out = 200); cc <- sqrt(-2 * log(1 - p))
+  Z <- cbind(cc * sqrt(e$values[1]) * cos(th), cc * sqrt(e$values[2]) * sin(th)) %*% t(e$vectors)
+  tibble(b0 = b0 + Z[, 1], b1 = b1 + Z[, 2], p = factor(p)) }
+d2 <- mahalanobis(cbind(sim$intercetta, sim$pendenza), c(b0, b1), V)
+c(dentro_95 = mean(d2 <= qchisq(0.95, 2)))   # 
+ggplot(sim, aes(intercetta, pendenza)) + geom_point(alpha = 0.4, size = 1) +
+  geom_path(data = map(c(0.5, 0.8, 0.95, 0.99), ellisse) |> list_rbind(), aes(b0, b1, colour = p)) +
+  annotate("point", x = b0, y = b1, shape = 3, size = 4) + labs(title = "Ellissi di equiprobabilità delle stime") + theme_minimal()
 
 # Diagnostiche di un campione: leva e distanza di Cook
 set.seed(2026)
@@ -559,13 +575,13 @@ ggplot(bande, aes(x)) +
 ]---",
   `regressione-lp` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 11 — Regressione L1, L2 e Lp
+# StatAtlas · Lab 15 — Regressione L1, L2 e Lp
 # Errori: Normali · con R ≥ 4.1 e lo stesso seed si ottengono gli stessi campioni.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-n <- 30; M <- 1000; sigma <- 1; p <- 1.5; b0 <- 1; b1 <- 0.5
+n <- 50; B <- 1000; sigma <- 1; p <- 1.5; b0 <- 1; b1 <- 0.5
 x <- (seq_len(n) - 0.5) / n * 10
 errori <- function(n) rnorm(n)
 
@@ -585,7 +601,7 @@ fit_lp <- function(x, y, p, maxit = 500) {
 }
 # Per L1 esiste anche l’algoritmo esatto: quantreg::rq(y ~ x, tau = 0.5)
 
-sim <- tibble(replica = seq_len(M)) |>
+sim <- tibble(replica = seq_len(B)) |>
   mutate(y  = map(replica, \(r) b0 + b1 * x + sigma * errori(n)),
          L2 = map_dbl(y, \(y) fit_lp(x, y, 2)[2]),
          L1 = map_dbl(y, \(y) fit_lp(x, y, 1)[2]),
@@ -605,20 +621,20 @@ ggplot(stime, aes(pendenza, colour = metodo, fill = metodo)) +
   geom_density(alpha = 0.1) +
   geom_vline(xintercept = b1, linetype = "dashed") +
   scale_colour_manual(values = c(L2 = "#0072B2", L1 = "#D55E00", Lp = "#009E73"), aesthetics = c("colour", "fill")) +
-  coord_cartesian(xlim = b1 + c(-1, 1) * 0.3966) +
+  coord_cartesian(xlim = b1 + c(-1, 1) * 0.3071) +
   labs(title = "Pendenze stimate con tre criteri", x = "pendenza", y = "densità") +
   theme_statatlas()
 
 ]---",
   `glm` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 12 — GLM: Binomiale, legame logit (regressione logistica)
+# StatAtlas · Lab 16 — GLM: Binomiale, legame logit (regressione logistica)
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi campioni di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-n <- 40; M <- 1000; b0 <- -0.5; b1 <- 1.2
+n <- 50; B <- 1000; b0 <- -0.5; b1 <- 1.2
 x <- -2 + 4 * (seq_len(n) - 0.5) / n
 
 # Un campione, un adattamento: stima, errore standard, convergenza
@@ -627,9 +643,9 @@ adatta <- function() {
   fit <- suppressWarnings(glm(y ~ x, family = binomial))
   s <- summary(fit)$coefficients
   # stime enormi = separazione (logistica) o stima non finita
-  tibble(b1_hat = s[2, 1], se = s[2, 2], finita = fit$converged & abs(s[2, 1]) < 30)
+  tibble(b0_hat = s[1, 1], b1_hat = s[2, 1], se = s[2, 2], finita = fit$converged & abs(s[2, 1]) < 30)
 }
-sim <- map(seq_len(M), \(m) adatta()) |> list_rbind()
+sim <- map(seq_len(B), \(m) adatta()) |> list_rbind()
 
 sim |> summarise(separazione = mean(!finita))
 sim |> filter(finita) |>
@@ -638,7 +654,8 @@ sim |> filter(finita) |>
 # Deviazione standard asintotica dall’informazione di Fisher nel vero β
 mu <- plogis(b0 + b1 * x); w <- mu * (1 - mu)
 X <- cbind(1, x)
-sqrt(solve(t(X) %*% (w * X))[2, 2])
+V_teorica <- solve(t(X) %*% (w * X))
+sqrt(V_teorica[2, 2])
 
 theme_statatlas <- function(base_size = 12) {
   theme_minimal(base_size = base_size, base_family = "serif") +
@@ -654,39 +671,58 @@ sim |> filter(finita) |>
   labs(title = "Distribuzione della pendenza stimata", x = expression(hat(beta)[1]), y = "densità") +
   theme_statatlas()
 
+ggplot(filter(sim, finita), aes(b0_hat)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 40, fill = "#0072B2", alpha = 0.25) +
+  stat_function(fun = dnorm, args = list(mean = b0, sd = sqrt(V_teorica[1, 1])), linetype = "dashed", colour = "#D55E00") +
+  labs(title = "Distribuzione dell’intercetta stimata", x = expression(hat(beta)[0]), y = "densità") + theme_statatlas()
+
+# Ellissi della distribuzione campionaria asintotica: non regioni di confidenza per un singolo campione
+angolo <- seq(0, 2 * pi, length.out = 181)
+ellissi <- map_dfr(c(0.5, 0.8, 0.95, 0.99), \(p) {
+  z <- sqrt(qchisq(p, df = 2)) * rbind(cos(angolo), sin(angolo))
+  xy <- t(chol(V_teorica)) %*% z
+  tibble(livello = factor(p), b0_hat = b0 + xy[1, ], b1_hat = b1 + xy[2, ])
+})
+ggplot(filter(sim, finita), aes(b0_hat, b1_hat)) + geom_point(alpha = 0.35, size = 1) +
+  geom_path(data = ellissi, aes(colour = livello), linewidth = 0.7) +
+  annotate("point", x = b0, y = b1, shape = 3, size = 3) +
+  labs(title = "Coppie di stime e ellissi asintotiche", colour = "Livello") + theme_statatlas()
+
 ]---",
   `arma` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 13 — ARMA(2, 1): φ₁ = 1.2, φ₂ = -0.6, θ₁ = 0
+# StatAtlas · Lab 17 — ARIMA(2, 0, 1): φ = (1.2, -0.6), θ = (0, 0)
 # Generazione esplicita (non arima.sim) per avere gli stessi numeri di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
 set.seed(2026)
-phi <- c(1.2, -0.6); theta <- 0; T <- 400; burn <- 200
+phi <- c(1.2, -0.6); theta <- c(0, 0); T <- 1000; burn <- 200; d <- 0
 
 e <- rnorm(burn + T)
 x <- numeric(burn + T)
 for (t in seq_along(x)) {
-  x1 <- if (t > 1) x[t - 1] else 0; x2 <- if (t > 2) x[t - 2] else 0; e1 <- if (t > 1) e[t - 1] else 0
-  x[t] <- phi[1] * x1 + phi[2] * x2 + e[t] + theta * e1
+  x1 <- if (t > 1) x[t - 1] else 0; x2 <- if (t > 2) x[t - 2] else 0
+  e1 <- if (t > 1) e[t - 1] else 0; e2 <- if (t > 2) e[t - 2] else 0
+  x[t] <- phi[1] * x1 + phi[2] * x2 + e[t] + theta[1] * e1 + theta[2] * e2
 }
 x <- x[-seq_len(burn)]   # scarta il burn-in
+if (d == 1) x <- cumsum(x)   # ARIMA(p, 1, q): somma cumulata
 
 # Stazionarietà e invertibilità: moduli delle radici (devono superare 1)
 Mod(polyroot(c(1, -phi)))
-abs(theta) < 1
+Mod(polyroot(c(1, theta)))
 
 # ACF e PACF: empiriche e teoriche
 confronto <- tibble(ritardo = 1:20,
   acf_emp  = acf(x, lag.max = 20, plot = FALSE)$acf[-1],
-  acf_teo  = ARMAacf(ar = phi, ma = theta, lag.max = 20)[-1],
+  acf_teo  = if (d == 0) ARMAacf(ar = phi, ma = theta, lag.max = 20)[-1] else NA,
   pacf_emp = pacf(x, lag.max = 20, plot = FALSE)$acf[, 1, 1],
-  pacf_teo = ARMAacf(ar = phi, ma = theta, lag.max = 20, pacf = TRUE))
+  pacf_teo = if (d == 0) ARMAacf(ar = phi, ma = theta, lag.max = 20, pacf = TRUE) else NA)
 confronto
 
 # Stima di massima verosimiglianza del modello che ha generato i dati
-arima(x, order = c(2, 0, 1), include.mean = FALSE)
+arima(x, order = c(2, d, 1), include.mean = FALSE)
 
 theme_statatlas <- function(base_size = 12) {
   theme_minimal(base_size = base_size, base_family = "serif") +
@@ -694,7 +730,8 @@ theme_statatlas <- function(base_size = 12) {
           plot.background = element_rect(fill = "#FAF8F3", colour = NA))
 }
 
-tibble(t = seq_along(x), x = x) |> ggplot(aes(t, x)) + geom_line(colour = "#0072B2") + theme_statatlas()
+tibble(t = seq_along(x), x = x) |> ggplot(aes(t, x)) + geom_line(colour = "#0072B2", linewidth = 0.3) + theme_statatlas()
+tibble(x = x) |> ggplot(aes(x)) + geom_histogram(aes(y = after_stat(density)), bins = 40, fill = "#0072B2", alpha = 0.6) + theme_statatlas()
 confronto |>
   pivot_longer(-ritardo, names_to = c("funzione", "tipo"), names_sep = "_") |>
   ggplot(aes(ritardo, value, colour = tipo)) +
@@ -706,14 +743,14 @@ confronto |>
 ]---",
   `quantilica` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 14 — Regressione quantilica
+# StatAtlas · Lab 18 — Regressione quantilica
 # Errori: Normali · stessi campioni di StatAtlas con R ≥ 4.1
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 library(quantreg)   # install.packages("quantreg")
 
 set.seed(2026)
-n <- 50; M <- 500; tau <- 0.5
+n <- 50; B <- 1000; tau <- 0.5
 b0 <- 2; b1 <- 0.6; s0 <- 0.3; s1 <- 0.25   # y = b0 + b1 x + (s0 + s1 x) e
 x <- 10 * (seq_len(n) - 0.5) / n
 errori <- function(n) rnorm(n)
@@ -746,7 +783,7 @@ ggplot(dati, aes(x, y)) +
 
 # Campioni ripetuti: distribuzione della pendenza quantilica (il primo campione è già stato generato)
 set.seed(2026)
-sim <- map(seq_len(M), \(m) {
+sim <- map(seq_len(B), \(m) {
   y <- b0 + b1 * x + (s0 + s1 * x) * errori(n)
   tibble(quantilica = coef(rq(y ~ x, tau = tau))[2], minimi_quadrati = coef(lm(y ~ x))[2])
 }) |> list_rbind()
@@ -756,7 +793,7 @@ pendenza_vera
 ]---",
   `penalizzata` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 15 — Lasso: lo spazio delle soluzioni in due dimensioni
+# StatAtlas · Lab 19 — Lasso: lo spazio delle soluzioni in due dimensioni
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 
@@ -798,14 +835,14 @@ ggplot(griglia, aes(b1, b2)) +
 ]---",
   `spline` = r"---[
 # ───────────────────────────────────────────────────────────────
-# StatAtlas · Lab 16 — Spline di regressione (B-spline cubiche)
+# StatAtlas · Lab 21 — Spline di regressione (B-spline cubiche)
 # Con R ≥ 4.1 e lo stesso seed si ottengono gli stessi dati di StatAtlas.
 # ───────────────────────────────────────────────────────────────
 library(tidyverse)
 library(splines)
 
 set.seed(2026)
-n <- 100; sigma <- 0.3
+n <- 50; sigma <- 0.3
 f <- function(x) sin(2 * pi * x) + 0.5 * x * sin(6 * pi * x)
 x <- (seq_len(n) - 0.5) / n
 y <- f(x) + sigma * rnorm(n)
@@ -825,9 +862,10 @@ c(gdl = sum(diag(S)), distorsione2 = mean((S %*% f(x) - f(x))^2), varianza = sig
 yhat <- drop(S %*% y)
 mean(((y - yhat) / (1 - diag(S)))^2)
 
-# Errore Monte Carlo su 300 campioni (il primo è quello già generato)
+# Errore Monte Carlo: B repliche (la prima è il campione già generato)
+B <- 1000
 set.seed(2026)
-ise <- map_dbl(seq_len(300), \(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })
+ise <- map_dbl(seq_len(B), \(m) { yy <- f(x) + sigma * rnorm(n); mean((S %*% yy - f(x))^2) })
 mean(ise)
 
 theme_statatlas <- function(base_size = 12) {
@@ -846,86 +884,86 @@ tibble(x, y, yhat) |>
 
 e <- esegui("distribuzioni")
 if (!is.null(e)) local({
-  confronta("01", "media, varianza, mediana, P(a < X ≤ b) del campione", c(mean(x), var(x), median(x), mean(x > a & x <= b)), c(-0.0176, 0.996, 0.0156, 0.506), 0.00006)
+  confronta("03", "media, varianza, mediana, P(a < X ≤ b) del campione", c(mean(x), var(x), median(x), mean(x > a & x <= b)), c(-0.0176, 0.996, 0.0156, 0.506), 0.00006)
 }, envir = e)
 e <- esegui("bivariata")
 if (!is.null(e)) local({
-  confronta("02", "correlazioni ρ(X, Y) e ρ(X², Y)", c(cor(coppie$x, coppie$y), cor(coppie$x^2, coppie$y)), c(0.623, -0.006), 0.0006)
-  confronta("02", "media e dev. std di Y nella striscia |x − x₀| ≤ h", c(mean(striscia$y), sd(striscia$y)), c(0.562, 0.77), 0.0006)
+  confronta("04", "correlazioni ρ(X, Y) e ρ(X², Y)", c(cor(coppie$x, coppie$y), cor(coppie$x^2, coppie$y)), c(0.601, 0.021), 0.0006)
+  confronta("04", "media e dev. std di Y nella striscia |x − x₀| ≤ h", c(mean(striscia$y), sd(striscia$y)), c(0.583, 0.79), 0.0006)
 }, envir = e)
 e <- esegui("simulazione")
 if (!is.null(e)) local({
-  confronta("03", "media e varianza del campione per inversione", c(mean(sim$x), var(sim$x)), c(-0.0176, 0.996), 0.00006)
-  confronta("03", "quota di valori sotto la mediana teorica", mean(sim$x <= qnorm(0.5)), 0.494, 0.00006)
+  confronta("05", "media e varianza del campione per inversione", c(mean(sim$x), var(sim$x)), c(-0.0176, 0.996), 0.00006)
+  confronta("05", "quota di valori sotto la mediana teorica", mean(sim$x <= qnorm(0.5)), 0.494, 0.00006)
 }, envir = e)
 e <- esegui("lgn-tcl")
 if (!is.null(e)) local({
-  confronta("04", "medie finali delle 4 traiettorie", traiettorie |> filter(n == N) |> arrange(traiettoria) |> pull(media), c(0.0034, 0.0319, -0.0172, -0.0545), 0.00006)
+  confronta("06", "medie finali delle 4 traiettorie", traiettorie |> filter(n == N) |> arrange(traiettoria) |> pull(media), c(0.0174, 0.0035, -0.005, 0.0073), 0.00006)
 }, envir = e)
 e <- esegui("adattamento")
 if (!is.null(e)) local({
-  confronta("05", "stime ML (media, sd)", c(par$mean, par$sd), c(-0.168, 1.014), 0.0006)
-  confronta("05", "X², gradi di libertà, p-value asintotico", c(X2, gdl, pchisq(X2, gdl, lower.tail = FALSE)), c(9.6, 17, 0.9195), c(0.0006, 0, 0.00006))
+  confronta("07", "stime ML (media, sd)", c(par$mean, par$sd), c(-0.002, 0.997), 0.0006)
+  confronta("07", "X², gradi di libertà, p-value asintotico", c(X2, gdl, pchisq(X2, gdl, lower.tail = FALSE)), c(18.64, 17, 0.3496), c(0.0006, 0, 0.00006))
 }, envir = e)
 e <- esegui("stimatori")
 if (!is.null(e)) local({
   s6 <- stime_lunghe |> group_by(stimatore) |> summarise(centro = median(stima), dev_std = sd(stima), iqr = IQR(stima), mse = mean((stima - theta)^2))
-  confronta("06", "media: centro, dev. std, IQR, MSE", unlist(s6[s6$stimatore == "media", -1]), c(0.008, 0.225, 0.306, 0.051), 0.0006)
-  confronta("06", "mediana: centro, dev. std, IQR, MSE", unlist(s6[s6$stimatore == "mediana", -1]), c(0.009, 0.275, 0.38, 0.076), 0.0006)
+  confronta("08", "media: centro, dev. std, IQR, MSE", unlist(s6[s6$stimatore == "media", -1]), c(-0.001, 0.104, 0.141, 0.011), 0.0006)
+  confronta("08", "mediana: centro, dev. std, IQR, MSE", unlist(s6[s6$stimatore == "mediana", -1]), c(0.000383, 0.127, 0.173, 0.016), 0.0006)
 }, envir = e)
 e <- esegui("fisher")
 if (!is.null(e)) local({
-  confronta("07", "score: media e varianza; informazione osservata media", c(mean(sim$U), var(sim$U), mean(sim$Jt)), c(0.2114, 20.2939, 20), 0.00006)
-  confronta("07", "media e varianza di θ̂", c(mean(sim$stima), var(sim$stima)), c(0.5106, 0.05073), c(0.00006, 0.000006))
-  confronta("07", "copertura di Wald", mean(sim$wald), 0.947, 0.0006)
+  confronta("09", "score: media e varianza; informazione osservata media", c(mean(sim$U), var(sim$U), mean(sim$Jt)), c(0.1048, 108.1733, 100), 0.00006)
+  confronta("09", "media e varianza di θ̂", c(mean(sim$stima), var(sim$stima)), c(0.501, 0.01082), c(0.00006, 0.000006))
+  confronta("09", "copertura di Wald", mean(sim$wald), 0.941, 0.0006)
 }, envir = e)
 e <- esegui("intervalli")
 if (!is.null(e)) local({
-  confronta("08", "copertura e ampiezza media", c(mean(sim$copre), mean(sim$alto - sim$basso)), c(0.9470000000000001, 1.753), c(0.00006, 0.00006))
+  confronta("10", "copertura e ampiezza media", c(mean(sim$copre), mean(sim$alto - sim$basso)), c(0.941, 0.784), c(0.00006, 0.00006))
 }, envir = e)
 e <- esegui("test")
 if (!is.null(e)) local({
-  confronta("09", "errore di primo tipo e potenza simulati", c(mean(rifiuta(sim$z0)), mean(rifiuta(sim$z1))), c(0.057, 0.595), 0.0006)
+  confronta("11", "errore di primo tipo e potenza simulati", c(mean(rifiuta(sim$z0)), mean(rifiuta(sim$z1))), c(0.05, 0.523), 0.0006)
 }, envir = e)
 e <- esegui("regressione")
 if (!is.null(e)) local({
-  confronta("10", "media e dev. std della pendenza", c(mean(sim$pendenza), sd(sim$pendenza)), c(0.802, 0.1459), 0.00006)
-  confronta("10", "coperture: banda per la media e intervallo di previsione", c(mean(sim$copre_media), mean(sim$copre_y0)), c(0.963, 0.952), 0.0006)
+  confronta("14", "media e dev. std della pendenza", c(mean(sim$pendenza), sd(sim$pendenza)), c(0.7988, 0.1665), 0.00006)
+  confronta("14", "coperture: banda per la media e intervallo di previsione", c(mean(sim$copre_media), mean(sim$copre_y0)), c(0.96, 0.941), 0.0006)
 }, envir = e)
 e <- esegui("regressione-lp")
 if (!is.null(e)) local({
   s11 <- stime |> group_by(metodo) |> summarise(media = mean(pendenza), dev_std = sd(pendenza), iqr = IQR(pendenza), mse = mean((pendenza - b1)^2))
-  confronta("11", "L2: media, dev. std, IQR", unlist(s11[s11$metodo == "L2", 2:4]), c(0.5023, 0.065, 0.0878), 0.00006)
-  confronta("11", "L2: errore quadratico medio", s11$mse[s11$metodo == "L2"], 0.00422, 0.000006)
-  confronta("11", "L1: media, dev. std, IQR", unlist(s11[s11$metodo == "L1", 2:4]), c(0.5005, 0.0795, 0.1075), 0.00006)
-  confronta("11", "L1: errore quadratico medio", s11$mse[s11$metodo == "L1"], 0.00632, 0.000006)
-  confronta("11", "Lp: media, dev. std, IQR", unlist(s11[s11$metodo == "Lp", 2:4]), c(0.5018, 0.0664, 0.0902), 0.00006)
-  confronta("11", "Lp: errore quadratico medio", s11$mse[s11$metodo == "Lp"], 0.0044, 0.000006)
+  confronta("15", "L2: media, dev. std, IQR", unlist(s11[s11$metodo == "L2", 2:4]), c(0.4981, 0.0504, 0.069), 0.00006)
+  confronta("15", "L2: errore quadratico medio", s11$mse[s11$metodo == "L2"], 0.00254, 0.000006)
+  confronta("15", "L1: media, dev. std, IQR", unlist(s11[s11$metodo == "L1", 2:4]), c(0.4972, 0.0628, 0.0858), 0.00006)
+  confronta("15", "L1: errore quadratico medio", s11$mse[s11$metodo == "L1"], 0.00395, 0.000006)
+  confronta("15", "Lp: media, dev. std, IQR", unlist(s11[s11$metodo == "Lp", 2:4]), c(0.4978, 0.0522, 0.0706), 0.00006)
+  confronta("15", "Lp: errore quadratico medio", s11$mse[s11$metodo == "Lp"], 0.00272, 0.000006)
 }, envir = e)
 e <- esegui("glm")
 if (!is.null(e)) local({
   f12 <- sim |> filter(finita)
-  confronta("12", "media e dev. std di β̂₁ (stime finite)", c(mean(f12$b1_hat), sd(f12$b1_hat)), c(1.2927, 0.4665), 0.00006)
-  confronta("12", "copertura di Wald e campioni con separazione", c(mean(abs(f12$b1_hat - b1) <= 1.96 * f12$se), sum(!sim$finita)), c(0.967, 0), c(0.0006, 0))
+  confronta("16", "media e dev. std di β̂₁ (stime finite)", c(mean(f12$b1_hat), sd(f12$b1_hat)), c(1.3161, 0.4374), 0.00006)
+  confronta("16", "copertura di Wald e campioni con separazione", c(mean(abs(f12$b1_hat - b1) <= 1.96 * f12$se), sum(!sim$finita)), c(0.966, 0), c(0.0006, 0))
 }, envir = e)
 e <- esegui("arma")
 if (!is.null(e)) local({
-  confronta("13", "γ(0), ρ(1), ρ(2), ρ(5) empirici", c(mean((x - mean(x))^2), confronto$acf_emp[c(1, 2, 5)]), c(3.4387, 0.7285, 0.2613, -0.2311), 0.00006)
-  confronta("13", "φ₂₂ e φ₃₃ empirici", confronto$pacf_emp[2:3], c(-0.5738, 0.0104), 0.00006)
+  confronta("17", "γ(0), ρ(1), ρ(2), ρ(5) empirici", c(mean((x - mean(x))^2), confronto$acf_emp[c(1, 2, 5)]), c(3.4735, 0.7357, 0.2609, -0.2522), 0.00006)
+  confronta("17", "φ₂₂ e φ₃₃ empirici", confronto$pacf_emp[2:3], c(-0.6111, 0.0161), 0.00006)
 }, envir = e)
 e <- esegui("quantilica", "quantreg")
 if (!is.null(e)) local({
-  confronta("14", "pendenza quantilica (τ = 0,5): media e dev. std", c(mean(sim$quantilica), sd(sim$quantilica)), c(0.6, 0.089), 0.0006)
-  confronta("14", "pendenza dei minimi quadrati: media e dev. std", c(mean(sim$minimi_quadrati), sd(sim$minimi_quadrati)), c(0.602, 0.094), 0.0006)
+  confronta("18", "pendenza quantilica (τ = 0,5): media e dev. std", c(mean(sim$quantilica), sd(sim$quantilica)), c(0.598, 0.089), 0.0006)
+  confronta("18", "pendenza dei minimi quadrati: media e dev. std", c(mean(sim$minimi_quadrati), sd(sim$minimi_quadrati)), c(0.599, 0.094), 0.0006)
 }, envir = e)
 e <- esegui("penalizzata", "glmnet")
 if (!is.null(e)) local({
-  confronta("15", "soluzione lasso (β₁, β₂) sul vincolo", b_star, c(1, 0), 0.00006)
+  confronta("19", "soluzione lasso (β₁, β₂) sul vincolo", b_star, c(1, 0), 0.00006)
 }, envir = e)
 e <- esegui("spline")
 if (!is.null(e)) local({
-  confronta("16", "gradi di libertà, distorsione², varianza (esatti)", c(sum(diag(S)), mean((S %*% f(x) - f(x))^2), sigma^2 * sum(S^2) / n), c(8, 0.0034, 0.0072), c(0.006, 0.00006, 0.00006))
-  confronta("16", "errore quadratico medio sui campioni ripetuti", mean(ise), 0.011, 0.00006)
+  confronta("21", "gradi di libertà, distorsione², varianza (esatti)", c(sum(diag(S)), mean((S %*% f(x) - f(x))^2), sigma^2 * sum(S^2) / n), c(8, 0.0033, 0.0144), c(0.006, 0.00006, 0.00006))
+  confronta("21", "errore quadratico medio sui campioni ripetuti", mean(ise), 0.0181, 0.00006)
 }, envir = e)
 
 cat("\n═══ Riepilogo ═══════════════════════════════════════════════\n")

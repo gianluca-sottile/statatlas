@@ -1,4 +1,4 @@
-# StatAtlas LAB 26 - verifica R1 Moran globale
+# StatAtlas LAB 32 - verifica R1 Moran globale
 # Generato da node tests/gen_moran_reference.js; Rscript verifica/verifica_moran.R
 # Confronta stesse osservazioni, definizioni rook/queen, W, lag, I e speranza.
 # Non richiede pacchetti; confronto con spdep opzionale se installato.
@@ -143,4 +143,4 @@ local({
  recurse(numeric(),1:6)
  check("6! permutazioni - speranza esatta", c(tot/nperm, nperm),c(-1/5,720))
 })
-cat("LAB 26: ",count," scenari Moran JS/R verificati.\n",sep="")
+cat("LAB 32: ",count," scenari Moran JS/R verificati.\n",sep="")

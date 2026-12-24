@@ -41,9 +41,9 @@ def main():
     dlg=page.get_by_role('dialog')
     assert dlg.count()==1
     assert dlg.get_attribute('aria-modal')=='true'
-    # Desktop exposes SVG links; mobile intentionally exposes 31 semantic buttons in a list.
+    # Desktop exposes SVG links; mobile intentionally exposes 37 semantic buttons in a list.
     links=dlg.locator('.atlas-card') if mobile else dlg.locator('[role="link"][tabindex="0"]')
-    expect(links).to_have_count(31, timeout=10000)
+    expect(links).to_have_count(37, timeout=10000)
     last=dlg.locator('.atlas-part summary').last if mobile else links.last
     last.focus()
     page.keyboard.press('Tab')

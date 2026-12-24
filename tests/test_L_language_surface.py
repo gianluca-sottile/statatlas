@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Visible EN surface regression: 31 labs, live steps, SVG, footer links; no network."""
+"""Visible EN surface regression: 37 labs, live steps, SVG, footer links; no network."""
 from pathlib import Path
 from hashlib import sha256
 from shutil import which
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
     page.set_content(HTML);page.locator('button.lang-toggle').first.click()
     ids=page.evaluate('SA.catalog.flatMap(p=>p.labs.map(x=>x.id))')
-    assert len(ids)==31
+    assert len(ids)==37
     report=[]
     for lab in ids:
       page.evaluate('id=>{history.replaceState({},"","#/"+id);window.dispatchEvent(new Event("hashchange"));}',lab)
@@ -58,4 +58,4 @@ with sync_playwright() as p:
     print('REMAINING',issues[:15]);print('SHA',sha256(HTML.encode()).hexdigest())
     browser.close()
     if issues:raise SystemExit('Untranslated visible surface detected')
-    print('PASS EN visible content 31/31 + live steps + neural tables + four footer links')
+    print('PASS EN visible content 37/37 + live steps + neural tables + four footer links')

@@ -3,6 +3,22 @@
  */
 var SA = window.SA || (window.SA = {});
 SA.pedagogy = {
+  "descrittiva": {
+    "guida": [
+      "Scegli una forma e raccogli i dati una osservazione alla volta: guarda media e mediana assestarsi.",
+      "Trascina il punto più grande verso destra e confronta come si muovono il triangolo della media e la linea della mediana.",
+      "Cambia forma e numero di classi: chiediti se il boxplot da solo ti avrebbe fatto vedere i gruppi.",
+      "Aggiungi valori anomali e leggi nella tabella quali riassunti cambiano e quali resistono."
+    ]
+  },
+  "bayes": {
+    "guida": [
+      "Imposta prevalenza, sensibilità e specificità e scrivi la tua stima prima di avviare la simulazione.",
+      "Esamina la popolazione e conta solo i quadratini positivi: quanti sono malati?",
+      "Confronta il conteggio con l’albero delle frequenze attese e con il teorema di Bayes nella tabella.",
+      "Cambia la prevalenza lasciando fermo il test: verifica che cambia il significato di un positivo, non il test."
+    ]
+  },
   "distribuzioni": {
     "guida": [
       "Scegli una legge e imposta i parametri; osserva come cambiano densità (o massa), ripartizione e momenti.",
@@ -75,6 +91,22 @@ SA.pedagogy = {
       "Modifica l’effetto o passa fra test unilaterale e bilaterale mantenendo distinta la calibrazione del livello."
     ]
   },
+  "due-campioni": {
+    "guida": [
+      "Lascia la differenza vera a zero e avvia: ogni rifiuto è un errore di primo tipo.",
+      "Confronta Student e Welch con il gruppo piccolo più variabile, poi scambia le numerosità.",
+      "Passa ai dati appaiati e osserva quanto perde il test che ignora le coppie.",
+      "Imposta una differenza diversa da zero e leggi insieme potenza, intervalli e dimensione dell’effetto."
+    ]
+  },
+  "contingenza": {
+    "guida": [
+      "Lascia l’associazione a zero ed estrai tabelle: ogni rifiuto è un falso allarme.",
+      "Riduci n o la probabilità della prima colonna e confronta la frequenza di rifiuto dei tre test.",
+      "Aumenta l’associazione vera e distingui la potenza del test dalla forza del legame.",
+      "Muovi il cursore dei calcoli grandi e trova la composizione a cui il paradosso di Simpson scompare."
+    ]
+  },
   "regressione": {
     "guida": [
       "Genera i dati e osserva la retta stimata e le bande per media e previsione.",
@@ -123,6 +155,14 @@ SA.pedagogy = {
       "Ripeti la simulazione per separare distorsione, varianza e selezione instabile."
     ]
   },
+  "pcr-pls": {
+    "guida": [
+      "Scegli dove sta il segnale e guarda, nell’ultimo grafico, se coincide con la direzione di massima varianza.",
+      "Avvia i campioni e confronta la prima direzione di PCR e di PLS.",
+      "Leggi la curva dell’errore: dove è il minimo di ciascun metodo e quanto è distante dai minimi quadrati?",
+      "Cambia n e correlazione e osserva quante componenti sceglie la validazione incrociata."
+    ]
+  },
   "spline": {
     "guida": [
       "Genera un modello non lineare e seleziona spline o kernel.",
@@ -145,6 +185,14 @@ SA.pedagogy = {
       "Confronta errore di training, di validazione e su test indipendente.",
       "Ripeti la scelta degli iperparametri, osservando l’ottimismo della selezione.",
       "Prova la procedura corretta e quella con leakage: confronta prestazione apparente e generalizzazione."
+    ]
+  },
+  "roc": {
+    "guida": [
+      "Trascina la soglia e segui il cerchio sulla ROC e sulla curva precisione–sensibilità.",
+      "Scegli «Troppo estreme» e verifica che la ROC non cambia mentre la calibrazione peggiora.",
+      "Riduci la prevalenza e guarda quale delle due curve si abbassa.",
+      "Imposta il costo di un falso negativo e confronta il costo medio alla tua soglia e a quella ottima."
     ]
   },
   "knn": {

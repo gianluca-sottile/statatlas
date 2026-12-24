@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real-browser check: paired boosting paths on fixed data and seed.
-NN is also covered by the full 84-challenge browser suite.
+NN is also covered by the full 111-challenge browser suite.
 """
 from pathlib import Path
 from shutil import which

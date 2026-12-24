@@ -1,6 +1,6 @@
-/* StatAtlas · core/geo-lab-kit.js — strumenti comuni ai laboratori spaziali 26–31 su geografie reali.
+/* StatAtlas · core/geo-lab-kit.js — strumenti comuni ai laboratori spaziali 32–37 su geografie reali.
  * Geometria in metri (EPSG:32633), campionamento in poligoni reali (fori, isole), griglia dell'isola maggiore,
- * campo gaussiano latente condiviso (lab 29–30), interfaccia a tre livelli, curricolo e Challenges. */
+ * campo gaussiano latente condiviso (lab 35–36), interfaccia a tre livelli, curricolo e Challenges. */
 var SA = window.SA || (window.SA = {});
 SA.geoKit = (function () {
   'use strict';
@@ -51,7 +51,7 @@ SA.geoKit = (function () {
   }
 
 
-  /* livello di celle della griglia, ritagliato sull'isola maggiore, sopra la mappa (lab 29–30) */
+  /* livello di celle della griglia, ritagliato sull'isola maggiore, sopra la mappa (lab 35–36) */
   function cellsLayer(map, grid, id) {
     var P = SA.plot, o = map.overlay, D = ds(), d = '';
     D.units.forEach(function (u) { if (u.main) d += pathOf(u.rings, map.tx, map.ty); });

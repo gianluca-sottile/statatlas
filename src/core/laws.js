@@ -201,7 +201,7 @@ SA.laws = (function () {
       // Per df >= 10000 evitiamo la ripetuta inversione della gamma incompleta:
       // la trasformazione di Wilson-Hilferty ha errore assoluto sul quantile
       // trascurabile sulla scala degli intervalli (divisione per 2n).
-      // Controlli indipendenti con SciPy per n fino a 100000 nel LAB 08.
+      // Controlli indipendenti con SciPy per n fino a 100000 nel LAB 10.
       q: function (u, p) {
         if (u <= 0) return 0;
         if (u >= 1) return Infinity;

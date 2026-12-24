@@ -1,4 +1,4 @@
-/* Lab 29: dati deterministici JS -> verifiche statistiche R indipendenti (R1). */
+/* Lab 35: dati deterministici JS -> verifiche statistiche R indipendenti (R1). */
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const ROOT=path.resolve(__dirname,'..'),ctx={window:{},console,Math,Float64Array,Uint32Array,Number,Array};vm.createContext(ctx);
 for(const name of ['core/rng.js','core/spatial-geostat.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,'src',name),'utf8'),ctx,{filename:name});
@@ -10,7 +10,7 @@ const G=ctx.window.SA.geostat,configs=[
 ];
 const f=x=>Number.isFinite(x)?Number(x).toPrecision(17):'NA_real_';
 const v=a=>'c('+a.map(f).join(', ')+')';
-let out=`# StatAtlas · LAB 29 · Verifica indipendente R1 del variogramma empirico
+let out=`# StatAtlas · LAB 35 · Verifica indipendente R1 del variogramma empirico
 # Generato automaticamente da tests/gen_geostat_reference.js; nessuna dipendenza R obbligatoria.
 # Uso: source('verifica/verifica_variogrammi.R') (oppure source(file.choose())).
 # I dati sono snapshots dei valori JS osservati. Il confronto testa formula, classi e direzioni,
@@ -73,7 +73,7 @@ if(requireNamespace('gstat',quietly=TRUE) && requireNamespace('sp',quietly=TRUE)
  print(utils::head(vg[,c('np','dist','gamma')],4))
  cat('gstat disponibile: confronto metodologico eseguito; classi e bordi possono differire.\\n')
 }
-cat('OK: tutti e quattro gli scenari JS-R del laboratorio 29 superati.\\n')
+cat('OK: tutti e quattro gli scenari JS-R del laboratorio 35 superati.\\n')
 `;
 fs.writeFileSync(path.join(ROOT,'verifica/verifica_variogrammi.R'),out,'utf8');
 console.log('Generato verifica/verifica_variogrammi.R: 4 scenari, direzioni e classi.');

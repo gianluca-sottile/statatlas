@@ -8,14 +8,14 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent.parent
 SPATIAL={'moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale'}
-labs=['distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','intervalli','test','regressione','regressione-lp','glm','arma','quantilica','penalizzata','spline','segmentata','validazione','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale']
+labs=['descrittiva','bayes','distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','intervalli','test','due-campioni','contingenza','regressione','regressione-lp','glm','arma','quantilica','penalizzata','pcr-pls','spline','segmentata','validazione','roc','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale']
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=which('chromium') or which('google-chrome') or None,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  for width in ([390,1024] if '--two-widths' in sys.argv else [390]):
   page=browser.new_page(viewport={'width':width,'height':860},is_mobile=(width==390),has_touch=(width==390))
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto('about:blank#/distribuzioni'); page.set_content((root/'index.html').read_text(encoding='utf8'),wait_until='load',timeout=45000)
+  page.goto('about:blank#/descrittiva'); page.set_content((root/'index.html').read_text(encoding='utf8'),wait_until='load',timeout=45000)
   for i,lab in enumerate(labs):
    print('CHECK',width,lab,flush=True)
    if i:
@@ -66,4 +66,4 @@ with sync_playwright() as pw:
  q.get_by_role('button',name='Verifica la sfida').click()
  assert 'Sfida completata' in q.locator('.challenge-feedback').inner_text(),q.locator('.challenge-feedback').inner_text()
  browser.close()
-print('OK: challenge browser 31/31, 1 viewport by default (add --two-widths for 2); manual runner on lab 09')
+print('OK: challenge browser 37/37, 1 viewport by default (add --two-widths for 2); manual runner on lab 11')

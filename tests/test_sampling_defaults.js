@@ -13,18 +13,18 @@ function hooks(file,id,extra) {
   vm.runInThisContext(src.replace(marker,`  SA._samplingTest = { init: function(p){ S=newState(p); return S; }, step: typeof step==='function' ? step : null, ${extra || ''} };\n`+marker),{filename:file});
   return SA._samplingTest;
 }
-let a=hooks('09-test','test'); assert.equal(a.init().delta,0.2);
+let a=hooks('11-test','test'); assert.equal(a.init().delta,0.2);
 for (const [file,id,n] of [
- ['10-regressione','regressione',10],['11-regressione-lp','regressione-lp',50],['12-glm','glm',50],
- ['14-quantilica','quantilica',50],['15-penalizzata','penalizzata',50],['16-spline','spline',50],
- ['17-segmentata','segmentata',50],['18-validazione','validazione',100],['19-knn','knn',100],
- ['20-alberi-ensemble','alberi',100],['21-gradient-boosting','boost',100],['22-reti-neurali','reti-neurali',100],
- ['23-pca','pca',50],['24-clustering','clustering',50],['25-dbscan','dbscan',250]]) {
+ ['14-regressione','regressione',10],['15-regressione-lp','regressione-lp',50],['16-glm','glm',50],
+ ['18-quantilica','quantilica',50],['19-penalizzata','penalizzata',50],['21-spline','spline',50],
+ ['22-segmentata','segmentata',50],['23-validazione','validazione',100],['25-knn','knn',100],
+ ['26-alberi-ensemble','alberi',100],['27-gradient-boosting','boost',100],['28-reti-neurali','reti-neurali',100],
+ ['29-pca','pca',50],['30-clustering','clustering',50],['31-dbscan','dbscan',250]]) {
   const s=hooks(file,id).init(); assert.equal(s.n,n,file);
-  if (['18-validazione','19-knn','20-alberi-ensemble','21-gradient-boosting'].includes(file)) assert.equal(s.B,1000,file);
-  if (file==='22-reti-neurali') assert.equal(s.E,1000);
+  if (['23-validazione','25-knn','26-alberi-ensemble','27-gradient-boosting'].includes(file)) assert.equal(s.B,1000,file);
+  if (file==='28-reti-neurali') assert.equal(s.E,1000);
 }
-const spline=hooks('16-spline','spline','prepare: prepare, get: function(){return S;}');
+const spline=hooks('21-spline','spline','prepare: prepare, get: function(){return S;}');
 for(const method of ['poly','regspline','pspline','kernel']) {
   let s=spline.init({n:10,method}); spline.prepare();
   assert(s.comps.every(c => method==='poly'||method==='regspline' ? c<=8 : true));
@@ -34,21 +34,21 @@ for(const n of [25,50,100,250]) {
   let s=spline.init({n,method:'regspline'}); spline.prepare();
   assert(Number.isFinite(s.ex.mse) && s.curveTable.every(c => Number.isFinite(c.mse)), 'spline n='+n);
 }
-const cv=hooks('18-validazione','validazione');
+const cv=hooks('23-validazione','validazione');
 let s=cv.init({n:10,pt:0.5,K:10,B:10}); assert.equal(s.K,5); cv.step(); assert(s.partOK); assert(Number.isFinite(s.cur.cv[0]));
-const cl=hooks('24-clustering','clustering','code: codeR');
+const cl=hooks('30-clustering','clustering','code: codeR');
 for(const n of [10,25,50,100,250]) {
   s=cl.init({n}); assert.equal(s.X.length,n); assert.equal(s.truth.length,n);
   const expected=Array.from({length:n},(_,i)=>Math.floor(3*i/n)+1);
   assert.deepEqual(s.truth,expected); assert(cl.code().includes('floor((0:(n - 1)) * 3 / n) + 1L'));
 }
-const boost=hooks('21-gradient-boosting','boost'); s=boost.init({n:10,minLeaf:25,B:10}); boost.step(); assert(s.ok);
+const boost=hooks('27-gradient-boosting','boost'); s=boost.init({n:10,minLeaf:25,B:10}); boost.step(); assert(s.ok);
 for (const [file,id,extra,setup] of [
-  ['10-regressione','regressione','',''], ['11-regressione-lp','regressione-lp','',''], ['12-glm','glm','',''],
-  ['14-quantilica','quantilica','prepare: setRange','prepare'], ['15-penalizzata','penalizzata','prepare: initPath','prepare'],
-  ['17-segmentata','segmentata','',''], ['18-validazione','validazione','',''], ['19-knn','knn','',''],
-  ['20-alberi-ensemble','alberi','',''], ['21-gradient-boosting','boost','',''], ['22-reti-neurali','reti-neurali','',''],
-  ['23-pca','pca','',''], ['24-clustering','clustering','',''], ['25-dbscan','dbscan','','']
+  ['14-regressione','regressione','',''], ['15-regressione-lp','regressione-lp','',''], ['16-glm','glm','',''],
+  ['18-quantilica','quantilica','prepare: setRange','prepare'], ['19-penalizzata','penalizzata','prepare: initPath','prepare'],
+  ['22-segmentata','segmentata','',''], ['23-validazione','validazione','',''], ['25-knn','knn','',''],
+  ['26-alberi-ensemble','alberi','',''], ['27-gradient-boosting','boost','',''], ['28-reti-neurali','reti-neurali','',''],
+  ['29-pca','pca','',''], ['30-clustering','clustering','',''], ['31-dbscan','dbscan','','']
 ]) {
   const t=hooks(file,id,extra);
   for (const n of [10,25,50,100,250]) {

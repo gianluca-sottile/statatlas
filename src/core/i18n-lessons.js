@@ -4,6 +4,12 @@
 (function () {
 'use strict'; var SA=window.SA||(window.SA={});
 var L={
+ 'descrittiva':{
+ example:"Data: 2, 3, 3, 4, 5, 7, 30. The mean is 54/7, about 7.71; the median is 4, so six values out of seven lie below the mean. With Q1=3 and Q3=6 the interquartile range is 3 and the upper whisker cannot exceed 6+4.5=10.5: 30 is an isolated point. Without it the mean drops to 4 and the median to 3.5.",
+ exercises:[["Nine people have mean income 20. A tenth person with income 220 joins them. What happens to the mean and the median?", "The mean becomes (180+220)/10=40, twice as large. The median moves from the fifth value to the average of the fifth and sixth, so it barely changes."], ["Show that the deviations from the mean sum to zero.", "The sum of (x_i - xbar) equals the sum of x_i minus n xbar, and the sum of x_i is n xbar."], ["How can two data sets share a boxplot and have different histograms?", "Fix the minimum, quartiles and maximum, then arrange the values between consecutive quartiles differently: close to the quartiles in one set, close to the median in the other."]]},
+ 'bayes':{
+ example:"Among 1,000 people with prevalence 1% there are 10 ill and 990 healthy. Sensitivity 90% gives 9 true positives; specificity 95% gives 49.5 false positives. The share of ill among the 58.5 expected positives is 9/58.5, about 15.4%. With odds: 1/99 times 18 is 0.182, and 0.182/1.182 is again 15.4%.",
+ exercises:[["Prevalence 10%, sensitivity 80%, specificity 90%: what is P(ill | +)?", "0.08/(0.08+0.09), about 0.47."], ["With prevalence 1% and sensitivity 90%, which specificity makes P(ill | +) at least 50%?", "We need 0.009 >= 0.99(1-s), so 1-s <= 0.0091: a specificity of at least 99.1%."], ["Two tests, independent given the health status, each with likelihood ratio 18 and prevalence 1%: what is the probability after two positives?", "Odds 1/99 times 324, about 3.27; probability 3.27/4.27, about 0.77."]]},
  distribuzioni:{
  example:'For X distributed Gamma(shape=2, rate=1), E(X)=2 and Var(X)=2. For an interval (1,3], P(1<X<=3)=F(3)-F(1)=2e^(-1)-4e^(-3), approximately 0.5366. Select a=1 and b=3 and compare the population probability with the simulated proportion.',
  exercises:[
@@ -58,6 +64,12 @@ var L={
  ['Calculate one-sided Z power for delta=0.3, n=50 and alpha=0.05.','The alternative mean shift is 0.3*sqrt(50)=2.121; power about Phi(2.121-1.645)=0.683.'],
  ['Approximate required n for 90% power at delta=0.4, two-sided alpha=0.05.','n about [(1.96+1.282)/0.4]²=65.7, so round up to 66 under the normal approximation.'],
  ['Why is a continuous-null p-value uniform under H0?','The probability integral transform applied to the continuous null reference distribution yields Uniform(0,1).']]},
+ 'due-campioni':{
+ example:"With n1=n2=10, mean difference 2, s1=3 and s2=2 the standard error is sqrt(0.9+0.4)=1.140 and t=1.754 with 15.7 Welch degrees of freedom. The p-value is 0.099 and the 95% interval runs from -0.42 to 4.42: the data are compatible with no difference, and also with a large one.",
+ exercises:[["With n1=10, sigma1=3, n2=50, sigma2=1, by how much does Student underestimate the standard error?", "True variance 0.92; expected pooled value 2.241 times 0.12, that is 0.269. The ratio is 3.4, so the standard error is too small by a factor of about 1.85."], ["Paired differences are 1, 3, 2, 4, 0. Compute t.", "Mean 2, standard deviation 1.581, standard error 0.707, t=2.83 with 4 degrees of freedom, p about 0.047."], ["Why can a permutation p-value never be zero?", "The observed arrangement is one of the possible ones, so p=(1+count)/(M+1), at least 1/(M+1)."]]},
+ 'contingenza':{
+ example:"For the table 30, 20 / 20, 30 every expected count is 25, so X²=4 with one degree of freedom and p=0.046. Cramér’s V is 0.20 and the odds ratio 2.25. With Yates’ correction X²=3.24 and p=0.072; Fisher’s test gives p=0.071. The 5% verdict depends on the test, so the strength of the association and its uncertainty should be reported.",
+ exercises:[["Row totals are 40 and 60, column totals 30 and 70. What is the expected count of the first cell?", "40 times 30 divided by 100, that is 12."], ["All counts in a table are doubled. How do X² and V change?", "X² doubles and V stays the same: X² measures evidence, V strength."], ["In the Charig data treatment A wins for small stones (93% vs 87%) and large stones (73% vs 69%). Why does B win overall?", "A treated 263 large stones out of 350, B only 80 out of 350: difficult cases weigh much more in the average of A."]]},
  regressione:{
  example:'For n=12 evenly spaced predictor values between 0 and 10, Sxx is about 99.3. If sigma=1.5, the slope standard error is 1.5/sqrt(99.3), about 0.151. Doubling the predictor range multiplies Sxx by four and halves the slope uncertainty.',
  exercises:[
@@ -94,6 +106,9 @@ var L={
  ['Write the ridge solution for orthonormal predictors as a function of the OLS estimate.','Under objective (1/2)||y-Xb||²+(lambda/2)||b||² with X-transpose-X=I, b_ridge=b_OLS/(1+lambda).'],
  ['Why does ridge shrinkage rarely give coefficients exactly zero?','The smooth quadratic penalty has no coordinate-axis corners, unlike L1.'],
  ['How may lasso and elastic net differ for nearly duplicate predictors?','Lasso may select one arbitrarily; the L2 component of elastic net encourages grouping and stabilizes selection.']]},
+ 'pcr-pls':{
+ example:"Two predictors with unit variance and correlation 0.95 have eigenvalues 1.95 (direction x1+x2) and 0.05 (direction x1-x2). The first component explains 97.5% of the variance. If y = x1 - x2 + noise, its covariance with y is zero, so PCR with one component predicts nothing. PLS starts from the covariance vector (0.05, -0.05) and finds the right direction at once.",
+ exercises:[["Why does PCR with all p components equal least squares?", "The p components span the same space as the columns of X, so the projection of y is the same."], ["With n=50, p=10 and sigma²=1, what is the expected error of least squares with normal predictors?", "(1+1/50)*48/38, about 1.29: 29% above the irreducible noise."], ["Why must cross-validation recompute the components in every fold?", "PLS uses y to build them: if it sees the validation data, the estimated error is too optimistic."]]},
  spline:{
  example:'For a regression spline with eight basis terms and projection matrix S, tr(S)=8. Under independent noise with sigma=0.3 and n=100, mean fitted variance is sigma²*8/n=0.0072. Doubling the number of basis functions doubles that variance term.',
  exercises:[
@@ -112,6 +127,9 @@ var L={
  ['Why does minimum training RSS not increase when polynomial degree increases?','Polynomial model spaces are nested: higher degree can reproduce the previous optimum by setting the new coefficient to zero.'],
  ['For a fixed fitted model, why is independent test error an unbiased estimate of conditional predictive risk?','Test observations are drawn independently from the target deployment distribution and were not used for fitting or selection.'],
  ['What trade-off distinguishes leave-one-out CV from coarser K-fold CV?','LOOCV uses almost all observations for each fit but may have higher variance and greater computational cost than fewer folds.']]},
+ 'roc':{
+ example:"Among 200 cases with 50 positives, a threshold gives 40 true positives, 10 false negatives, 30 false positives and 120 true negatives. Sensitivity and specificity are 0.80 and precision is 40/70, about 0.57. With the same sensitivity and specificity but prevalence 2%, precision drops to 0.016/(0.016+0.196), about 0.075: twelve false alarms for every true case.",
+ exercises:[["A model assigns 0.2 to every case and prevalence is 0.2. Is it calibrated? What is its AUC?", "It is calibrated on average but does not discriminate: the AUC is 0.5."], ["A false negative costs as much as four false positives. Which threshold suits calibrated probabilities?", "1/(1+4)=0.2."], ["In the binormal model with d=1.5, what is the AUC?", "Phi(1.5/sqrt(2)), that is Phi(1.061), about 0.856."]]},
  knn:{
  example:'In a balanced linear Gaussian classification problem with standardized separation delta=2, Bayes error is Phi(-1), about 0.159. One-neighbor kNN may fit training perfectly while giving test error about 0.235; using a moderate k can reduce variance and bring test error closer to 0.175.',
  exercises:[

@@ -27,7 +27,7 @@ SA.ui={el:(name,attrs,...kids)=>new E(name).append(...(attrs&&attrs.nodeType?[at
  openDrawer:()=>{},csv:()=>'',download:()=>{},exportPNG:()=>{}};
 SA.labs={}; SA.registerLab=(id,lab)=>{SA.labs[id]=lab;};
 C.window.document={addEventListener:()=>{},removeEventListener:()=>{}};
-vm.runInNewContext(fs.readFileSync('src/labs/21-gradient-boosting.js','utf8'),C.window,{filename:'21-gradient-boosting.js'});
+vm.runInNewContext(fs.readFileSync('src/labs/27-gradient-boosting.js','utf8'),C.window,{filename:'27-gradient-boosting.js'});
 let count=0;
 try {
  const page=new E('div');

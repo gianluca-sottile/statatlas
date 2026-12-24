@@ -2,45 +2,51 @@
 var SA = window.SA || (window.SA = {});
 
 SA.catalog = [
-  { part: 'I', title: 'Probabilità', labs: [
-    { id: 'distribuzioni', num: '01', title: 'Distribuzioni e relazioni', blurb: 'Diciassette leggi, densità e funzione di ripartizione, simulazione per inversione e mappa dei legami.', status: 'ready' },
-    { id: 'bivariata', num: '02', title: 'Variabili bivariate', blurb: 'Nuvola con marginali, densità 3D, condizionate e il limite della correlazione.', status: 'ready' },
-    { id: 'simulazione', num: '03', title: 'Metodi di simulazione', blurb: 'Dalla uniforme a qualunque legge per inversione; integrali stimati con il caso.', status: 'ready' } ] },
+  { part: 'I', title: 'Dati e probabilità', labs: [
+    { id: 'descrittiva', num: '01', title: 'Descrivere i dati', blurb: 'Media, mediana, quartili, istogramma e boxplot su punti da trascinare: che cosa resta e che cosa si perde in un riassunto.', status: 'ready' },
+    { id: 'bayes', num: '02', title: 'Probabilità condizionata e Bayes', blurb: 'Un test diagnostico su mille persone: sensibilità, specificità, prevalenza e la probabilità di essere malati dopo un positivo.', status: 'ready' },
+    { id: 'distribuzioni', num: '03', title: 'Distribuzioni e relazioni', blurb: 'Diciassette leggi, densità e funzione di ripartizione, simulazione per inversione e mappa dei legami.', status: 'ready' },
+    { id: 'bivariata', num: '04', title: 'Variabili bivariate', blurb: 'Nuvola con marginali, densità 3D, condizionate e il limite della correlazione.', status: 'ready' },
+    { id: 'simulazione', num: '05', title: 'Metodi di simulazione', blurb: 'Dalla uniforme a qualunque legge per inversione; integrali stimati con il caso.', status: 'ready' } ] },
   { part: 'II', title: 'Campionamento', labs: [
-    { id: 'lgn-tcl', num: '04', title: 'Grandi numeri e limite centrale', blurb: 'Traiettorie della media e distribuzione delle medie standardizzate, fino al controesempio di Cauchy.', status: 'ready' },
-    { id: 'adattamento', num: '05', title: 'Adattamento di un modello', blurb: 'Istogramma, QQ plot con banda esatta, test X² con classi corrette e p-value Monte Carlo.', status: 'ready' } ] },
+    { id: 'lgn-tcl', num: '06', title: 'Grandi numeri e limite centrale', blurb: 'Traiettorie della media e distribuzione delle medie standardizzate, fino al controesempio di Cauchy.', status: 'ready' },
+    { id: 'adattamento', num: '07', title: 'Adattamento di un modello', blurb: 'Istogramma, QQ plot con banda esatta, test X² con classi corrette e p-value Monte Carlo.', status: 'ready' } ] },
   { part: 'III', title: 'Inferenza', labs: [
-    { id: 'stimatori', num: '06', title: 'Media, mediana e massima verosimiglianza', blurb: 'Tre stimatori della posizione sugli stessi campioni: efficienza e robustezza.', status: 'ready' },
-    { id: 'fisher', num: '07', title: 'Verosimiglianza e informazione di Fisher', blurb: 'Dieci modelli: log-verosimiglianza, score, curvatura, Cramér–Rao, Wald e rapporto di verosimiglianza.', status: 'ready' },
-    { id: 'intervalli', num: '08', title: 'Intervalli di confidenza', blurb: 'Copertura nominale, esatta e osservata: Z, t, Wald, Wilson, Garwood, pivot χ².', status: 'ready' },
-    { id: 'test', num: '09', title: 'Test e potenza', blurb: 'Errore di primo tipo, potenza e numerosità campionaria nel test Z.', status: 'ready' } ] },
+    { id: 'stimatori', num: '08', title: 'Media, mediana e massima verosimiglianza', blurb: 'Tre stimatori della posizione sugli stessi campioni: efficienza e robustezza.', status: 'ready' },
+    { id: 'fisher', num: '09', title: 'Verosimiglianza e informazione di Fisher', blurb: 'Dieci modelli: log-verosimiglianza, score, curvatura, Cramér–Rao, Wald e rapporto di verosimiglianza.', status: 'ready' },
+    { id: 'intervalli', num: '10', title: 'Intervalli di confidenza', blurb: 'Copertura nominale, esatta e osservata: Z, t, Wald, Wilson, Garwood, pivot χ².', status: 'ready' },
+    { id: 'test', num: '11', title: 'Test e potenza', blurb: 'Errore di primo tipo, potenza e numerosità campionaria nel test Z.', status: 'ready' },
+    { id: 'due-campioni', num: '12', title: 'Confronto tra due campioni', blurb: 'Student, Welch, dati appaiati e permutazioni sugli stessi dati: quale test mantiene la promessa del 5%, e quanto è grande la differenza.', status: 'ready' },
+    { id: 'contingenza', num: '13', title: 'Tabelle di contingenza', blurb: 'Frequenze osservate e attese, χ², Fisher esatto, V di Cramér e il paradosso di Simpson su dati reali.', status: 'ready' } ] },
   { part: 'IV', title: 'Modelli', labs: [
-    { id: 'regressione', num: '10', title: 'Regressione interattiva', blurb: 'Punti trascinabili, leverage e distanza di Cook, banda per la media e intervallo di previsione.', status: 'ready' },
-    { id: 'regressione-lp', num: '11', title: 'Regressione L1, L2, Lp', blurb: 'Tre criteri sugli stessi dati: efficienza, code pesanti e valori anomali.', status: 'ready' },
-    { id: 'glm', num: '12', title: 'Modelli lineari generalizzati', blurb: 'Logistica e Poisson: IRLS, distribuzione delle stime, distorsione e separazione.', status: 'ready' },
-    { id: 'arma', num: '13', title: 'Serie temporali ARMA', blurb: 'Generazione progressiva, ACF e PACF teoriche ed empiriche, radici e stazionarietà.', status: 'ready' } ] },
+    { id: 'regressione', num: '14', title: 'Regressione interattiva', blurb: 'Punti trascinabili, leverage e distanza di Cook, banda per la media e intervallo di previsione.', status: 'ready' },
+    { id: 'regressione-lp', num: '15', title: 'Regressione L1, L2, Lp', blurb: 'Tre criteri sugli stessi dati: efficienza, code pesanti e valori anomali.', status: 'ready' },
+    { id: 'glm', num: '16', title: 'Modelli lineari generalizzati', blurb: 'Logistica e Poisson: IRLS, distribuzione delle stime, distorsione e separazione.', status: 'ready' },
+    { id: 'arma', num: '17', title: 'Serie temporali ARMA', blurb: 'Generazione progressiva, ACF e PACF teoriche ed empiriche, radici e stazionarietà.', status: 'ready' } ] },
   { part: 'V', title: 'Regressione moderna', labs: [
-    { id: 'quantilica', num: '14', title: 'Regressione quantilica', blurb: 'Rette per ogni quantile, perdita asimmetrica, soluzione esatta, punti trascinabili.', status: 'ready' },
-    { id: 'penalizzata', num: '15', title: 'Ridge, lasso ed elastic net', blurb: 'Lo spazio delle soluzioni, i percorsi di regolarizzazione e il compromesso distorsione–varianza.', status: 'ready' },
-    { id: 'spline', num: '16', title: 'Regressione non parametrica e spline', blurb: 'Polinomi, spline, P-spline e kernel: complessità, gradi di libertà effettivi e validazione incrociata.', status: 'ready' },
-    { id: 'segmentata', num: '17', title: 'Regressione segmentata e breakpoint', blurb: 'Una pendenza che cambia: profilo RSS(ψ), breakpoint non identificato, test bootstrap del cambiamento.', status: 'ready' } ] },
+    { id: 'quantilica', num: '18', title: 'Regressione quantilica', blurb: 'Rette per ogni quantile, perdita asimmetrica, soluzione esatta, punti trascinabili.', status: 'ready' },
+    { id: 'penalizzata', num: '19', title: 'Ridge, lasso ed elastic net', blurb: 'Lo spazio delle soluzioni, i percorsi di regolarizzazione e il compromesso distorsione–varianza.', status: 'ready' },
+    { id: 'pcr-pls', num: '20', title: 'PCR e PLS', blurb: 'Molti predittori correlati, poche combinazioni: sceglierle per la loro varianza o per il legame con la risposta?', status: 'ready' },
+    { id: 'spline', num: '21', title: 'Regressione non parametrica e spline', blurb: 'Polinomi, spline, P-spline e kernel: complessità, gradi di libertà effettivi e validazione incrociata.', status: 'ready' },
+    { id: 'segmentata', num: '22', title: 'Regressione segmentata e breakpoint', blurb: 'Una pendenza che cambia: profilo RSS(ψ), breakpoint non identificato, test bootstrap del cambiamento.', status: 'ready' } ] },
   { part: 'VI', title: 'Apprendimento supervisionato', labs: [
-    { id: 'validazione', num: '18', title: 'Validazione e overfitting', blurb: 'Training, test e validazione incrociata: scegliere la complessità senza ingannarsi sull’errore di previsione.', status: 'ready' },
-    { id: 'knn', num: '19', title: 'k vicini più prossimi', blurb: 'Classificare con i vicini: frontiere di decisione, errore di Bayes, scelta di k e il peso delle unità di misura.', status: 'ready' },
-    { id: 'alberi', num: '20', title: 'Alberi, bagging e random forest', blurb: 'Un albero è instabile; molti alberi resi diversi votano meglio: bootstrap, out-of-bag e scelta casuale delle variabili.', status: 'ready' },
-    { id: 'boost', num: '21', title: 'Gradient boosting', blurb: 'Alberi sequenziali sui pseudo-residui: funzione vera, perdita quadratica o logistica, shrinkage e early stopping.', status: 'ready' },
-    { id: 'reti-neurali', num: '22', title: 'Reti neurali e backpropagation', blurb: 'Una rete piccola vista per intero: pesi, passaggio in avanti, gradiente, learning rate, sovradattamento e inizializzazioni.', status: 'ready' } ] },
+    { id: 'validazione', num: '23', title: 'Validazione e overfitting', blurb: 'Training, test e validazione incrociata: scegliere la complessità senza ingannarsi sull’errore di previsione.', status: 'ready' },
+    { id: 'roc', num: '24', title: 'ROC, soglie e calibrazione', blurb: 'Una soglia da trascinare, ROC, precisione e affidabilità: ordinare bene i casi e dichiarare probabilità oneste sono qualità diverse.', status: 'ready' },
+    { id: 'knn', num: '25', title: 'k vicini più prossimi', blurb: 'Classificare con i vicini: frontiere di decisione, errore di Bayes, scelta di k e il peso delle unità di misura.', status: 'ready' },
+    { id: 'alberi', num: '26', title: 'Alberi, bagging e random forest', blurb: 'Un albero è instabile; molti alberi resi diversi votano meglio: bootstrap, out-of-bag e scelta casuale delle variabili.', status: 'ready' },
+    { id: 'boost', num: '27', title: 'Gradient boosting', blurb: 'Alberi sequenziali sui pseudo-residui: funzione vera, perdita quadratica o logistica, shrinkage e early stopping.', status: 'ready' },
+    { id: 'reti-neurali', num: '28', title: 'Reti neurali e backpropagation', blurb: 'Una rete piccola vista per intero: pesi, passaggio in avanti, gradiente, learning rate, sovradattamento e inizializzazioni.', status: 'ready' } ] },
   { part: 'VII', title: 'Riduzione dimensionale e clustering', labs: [
-    { id: 'pca', num: '23', title: 'Componenti principali', blurb: 'Gli assi di massima varianza: autovalori, varianza spiegata, ricostruzione, segni e stabilità degli assi.', status: 'ready' },
-    { id: 'clustering', num: '24', title: 'k-means e clustering gerarchico', blurb: 'Lloyd passo dopo passo, minimi locali e più avvii, dendrogrammi e legami, gruppi trovati contro gruppi veri.', status: 'ready' },
-    { id: 'dbscan', num: '25', title: 'DBSCAN e confronto tra metodi', blurb: 'Gruppi come regioni dense: core, bordo e rumore, scelta di ε, lune e cerchi contro k-means e Ward.', status: 'ready' } ] },
+    { id: 'pca', num: '29', title: 'Componenti principali', blurb: 'Gli assi di massima varianza: autovalori, varianza spiegata, ricostruzione, segni e stabilità degli assi.', status: 'ready' },
+    { id: 'clustering', num: '30', title: 'k-means e clustering gerarchico', blurb: 'Lloyd passo dopo passo, minimi locali e più avvii, dendrogrammi e legami, gruppi trovati contro gruppi veri.', status: 'ready' },
+    { id: 'dbscan', num: '31', title: 'DBSCAN e confronto tra metodi', blurb: 'Gruppi come regioni dense: core, bordo e rumore, scelta di ε, lune e cerchi contro k-means e Ward.', status: 'ready' } ] },
   { part: 'VIII', title: 'Statistica spaziale', labs: [
-    { id: 'moran', num: '26', title: 'Autocorrelazione spaziale e Moran', blurb: 'Una mappa non è solo colore: pesi spaziali, Moran scatterplot e test permutazionale con dati simulati.', status: 'ready' },
-    { id: 'lisa', num: '27', title: 'Autocorrelazione locale, hotspot e MAUP', blurb: 'Dai quadranti LISA ai test locali per permutazione: correzioni multiple, hotspot e aggregazione territoriale.', status: 'ready' },
-    { id: 'processi-puntuali', num: '28', title: 'Processi puntuali spaziali', blurb: 'Poisson omogeneo e non omogeneo, Thomas, inibizione: K e L di Ripley, envelope CSR, test Monte Carlo globale.', status: 'ready' },
-    { id: 'variogrammi', num: '29', title: 'Variogrammi e campi aleatori spaziali', blurb: 'Campo gaussiano, nugget, range e anisotropia: coppie di sensori, stima empirica e Monte Carlo su siti fissi.', status: 'ready' },
-    { id: 'kriging', num: '30', title: 'Kriging e disegno dei sensori', blurb: 'Posiziona sensori su un campo nascosto, confronta simple/ordinary kriging e IDW, previsione, varianza e calibrazione Monte Carlo.', status: 'ready' },
-    { id: 'regressione-spaziale', num: '31', title: 'Regressione spaziale e validazione geografica', blurb: 'OLS, SAR e SEM: verosimiglianze, effetti diretti e indiretti, random contro spatial block CV.', status: 'ready' } ] }
+    { id: 'moran', num: '32', title: 'Autocorrelazione spaziale e Moran', blurb: 'Una mappa non è solo colore: pesi spaziali, Moran scatterplot e test permutazionale con dati simulati.', status: 'ready' },
+    { id: 'lisa', num: '33', title: 'Autocorrelazione locale, hotspot e MAUP', blurb: 'Dai quadranti LISA ai test locali per permutazione: correzioni multiple, hotspot e aggregazione territoriale.', status: 'ready' },
+    { id: 'processi-puntuali', num: '34', title: 'Processi puntuali spaziali', blurb: 'Poisson omogeneo e non omogeneo, Thomas, inibizione: K e L di Ripley, envelope CSR, test Monte Carlo globale.', status: 'ready' },
+    { id: 'variogrammi', num: '35', title: 'Variogrammi e campi aleatori spaziali', blurb: 'Campo gaussiano, nugget, range e anisotropia: coppie di sensori, stima empirica e Monte Carlo su siti fissi.', status: 'ready' },
+    { id: 'kriging', num: '36', title: 'Kriging e disegno dei sensori', blurb: 'Posiziona sensori su un campo nascosto, confronta simple/ordinary kriging e IDW, previsione, varianza e calibrazione Monte Carlo.', status: 'ready' },
+    { id: 'regressione-spaziale', num: '37', title: 'Regressione spaziale e validazione geografica', blurb: 'OLS, SAR e SEM: verosimiglianze, effetti diretti e indiretti, random contro spatial block CV.', status: 'ready' } ] }
 ];
 SA.labs = {};
 SA.registerLab = function (id, def) { SA.labs[id] = def; };
@@ -71,7 +77,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     });
     var search = el('input.ux-sidebar-search', { type: 'search',
       'aria-label': SA.i18n.isEnglish() ? 'Find a laboratory' : 'Cerca un laboratorio',
-      placeholder: SA.i18n.isEnglish() ? 'Search 31 laboratories…' : 'Cerca tra 31 laboratori…' });
+      placeholder: SA.i18n.isEnglish() ? 'Search 37 laboratories…' : 'Cerca tra 37 laboratori…' });
     /* 2.4 · la ricerca guarda anche nei testi (obiettivi, teoria, esercizi, bibliografia): prima i titoli, poi i
      * laboratori che trattano il termine, segnalati come «nei testi». Confronto a inizio parola, senza accenti. */
     var fold = function (v) { return String(v).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
@@ -171,12 +177,12 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   }
 
   var PART_DESC = {
-    I: ['partI', 'Il linguaggio delle leggi di probabilità: densità, ripartizione, dipendenza tra variabili, e come un computer genera dati da qualunque legge.'],
+    I: ['partI', 'Descrivere i dati e ragionare sull’incertezza: riassunti e grafici, probabilità condizionata, leggi e loro legami, e come un computer genera dati da qualunque legge.'],
     II: ['partII', 'Che cosa succede quando si raccolgono molti dati: la media si stabilizza, la sua incertezza prende la forma di una campana, e un modello si può mettere alla prova.'],
-    III: ['partIII', 'Dai dati ai parametri: stimatori e loro efficienza, verosimiglianza, intervalli di confidenza e test, con le garanzie che offrono e i loro limiti.'],
+    III: ['partIII', 'Dai dati ai parametri: stimatori e loro efficienza, verosimiglianza, intervalli di confidenza, test, confronti fra gruppi e tabelle, con le garanzie che offrono e i loro limiti.'],
     IV: ['partIV', 'Modelli che legano una risposta a dei predittori o al proprio passato: regressione lineare, robusta e generalizzata, serie temporali.'],
-    V: ['partV', 'Oltre la media e oltre la retta: quantili condizionati, stime penalizzate con molti predittori e curve stimate dai dati.'],
-    VI: ['partVI', 'Prevedere bene su dati nuovi: validazione, vicini, alberi ed ensemble, gradient boosting e reti neurali.'],
+    V: ['partV', 'Oltre la media e oltre la retta: quantili condizionati, stime penalizzate e componenti latenti con molti predittori, curve stimate dai dati.'],
+    VI: ['partVI', 'Prevedere bene su dati nuovi: validazione, soglie e calibrazione, vicini, alberi ed ensemble, gradient boosting e reti neurali.'],
     VII: ['partVII', 'Dati senza una risposta da prevedere: trovare poche direzioni che riassumono molte variabili, e gruppi di osservazioni simili.'],
     VIII: ['partVIII', 'Osservazioni localizzate nello spazio: come cambiano l’inferenza, la previsione e la nozione di vicinanza.'],
   };
@@ -185,7 +191,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     ['Approfondisci', 'Teoria, esercizi e bibliografia'], ['Corso R', 'Lezioni collegate e scheda studente'], ['Codice R', 'Script riproducibili con verifiche numeriche documentate']];
   function labCountText() {
     var n = SA.catalog.reduce(function (a, p) { return a + p.labs.length; }, 0);
-    var W = { 16: 'Sedici', 17: 'Diciassette', 18: 'Diciotto', 19: 'Diciannove', 20: 'Venti', 21: 'Ventuno', 22: 'Ventidue', 23: 'Ventitré', 24: 'Ventiquattro', 25: 'Venticinque', 26: 'Ventisei', 27: 'Ventisette', 28: 'Ventotto', 29: 'Ventinove', 30: 'Trenta', 31: 'Trentuno' };
+    var W = { 16: 'Sedici', 17: 'Diciassette', 18: 'Diciotto', 19: 'Diciannove', 20: 'Venti', 21: 'Ventuno', 22: 'Ventidue', 23: 'Ventitré', 24: 'Ventiquattro', 25: 'Venticinque', 26: 'Ventisei', 27: 'Ventisette', 28: 'Ventotto', 29: 'Ventinove', 30: 'Trenta', 31: 'Trentuno', 32: 'Trentadue', 33: 'Trentatré', 34: 'Trentaquattro', 35: 'Trentacinque', 36: 'Trentasei', 37: 'Trentasette', 38: 'Trentotto', 39: 'Trentanove', 40: 'Quaranta' };
     return SA.i18n.isEnglish() ? n + ' laboratories' : (W[n] || String(n)) + ' laboratori';
   }
   function home() {
@@ -231,6 +237,12 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
 
   /* Mappa dell'atlante: laboratori come nodi, legami concettuali come archi */
   var LINKS = [
+    ['descrittiva', 'distribuzioni', 'dai dati osservati alla legge che li genera'], ['descrittiva', 'stimatori', 'media e mediana come stimatori'], ['descrittiva', 'adattamento', 'dall’istogramma al confronto con un modello'],
+    ['bayes', 'bivariata', 'dalle probabilità condizionate alle leggi condizionate'], ['bayes', 'roc', 'la precisione è P(classe 1 | positivo): dipende dalla prevalenza'], ['bayes', 'knn', 'classificare con la probabilità della classe dato x'],
+    ['test', 'due-campioni', 'livello e potenza nel confronto di due medie'], ['intervalli', 'due-campioni', 'l’intervallo per una differenza'], ['simulazione', 'due-campioni', 'permutare le etichette per simulare l’ipotesi nulla'], ['due-campioni', 'regressione', 'due gruppi come predittore indicatore'],
+    ['due-campioni', 'contingenza', 'dal confronto di medie al confronto di proporzioni'], ['adattamento', 'contingenza', 'la stessa statistica X², con altre frequenze attese'], ['contingenza', 'glm', 'odds ratio e regressione logistica'],
+    ['penalizzata', 'pcr-pls', 'restringere tutte le direzioni o tenerne poche'], ['pcr-pls', 'pca', 'le componenti principali usate come predittori'], ['pcr-pls', 'validazione', 'scegliere il numero di componenti'],
+    ['glm', 'roc', 'dalle probabilità stimate alla decisione'], ['validazione', 'roc', 'scegliere la soglia e valutarla su dati diversi'], ['roc', 'reti-neurali', 'probabilità troppo estreme e calibrazione'],
     ['distribuzioni', 'bivariata', 'dalle leggi univariate alla legge congiunta'], ['distribuzioni', 'simulazione', 'ogni legge si genera per inversione della ripartizione'],
     ['simulazione', 'lgn-tcl', 'simulare molti campioni per osservare la media'], ['distribuzioni', 'lgn-tcl', 'momenti e code decidono LGN e TCL (il caso Cauchy)'],
     ['lgn-tcl', 'adattamento', 'convergenza della ripartizione empirica e test di adattamento'], ['distribuzioni', 'adattamento', 'banda DKW e distanza di Kolmogorov'],
@@ -295,7 +307,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
     closePart(); modalLast = document.activeElement;
     var mobile = window.matchMedia && matchMedia('(max-width: 760px)').matches;
     // Fino a cinque parti una riga, da sei a otto 4 colonne; oltre, griglia 3 x 3.
-    var P = SA.plot, t = SA.theme(), W = 1050, np = SA.catalog.length, cols = np >= 9 ? 3 : (np > 5 ? 4 : np), rows = Math.ceil(np / cols), RH = rows > 1 ? 345 : 560, H = RH * rows;
+    var P = SA.plot, t = SA.theme(), W = 1050, np = SA.catalog.length, cols = np >= 9 ? 3 : (np > 5 ? 4 : np), rows = Math.ceil(np / cols), NMAX = Math.max.apply(null, SA.catalog.map(function (p) { return p.labs.length; })), RH = rows > 1 ? Math.max(345, 110 + 56 * NMAX) : 560, H = RH * rows;
     var colW = W / cols, NW = Math.min(168, colW - 12), pos = {}, cx = function (ci) { return colW * (ci % cols + 0.5); }, top = function (ci) { return RH * Math.floor(ci / cols); };
     SA.catalog.forEach(function (p, ci) { var n = p.labs.length; p.labs.forEach(function (l, li) { pos[l.id] = { x: cx(ci), y: top(ci) + 90 + (RH - 110) * (li + 0.5) / Math.max(n, rows > 1 ? 4 : 1), lab: l, part: p }; }); });
     var caption = el('div.feedback', { role: 'status', style: 'max-width:none;margin-top:12px' }, mobile ? 'Tocca un laboratorio per vedere da dove viene e dove porta; poi aprilo.' : 'Passa sopra un laboratorio per vedere i suoi legami; clicca per aprirlo. Su schermo touch: il primo tocco mostra i legami, il secondo apre.');
@@ -467,7 +479,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
   /* Navigazione rapida SOLO su smartphone. Scorre ai contenuti esistenti e non avvia
    * né duplica le simulazioni; conserva un'unica sorgente di stato per i runner. */
   function addMobileLabNav(page) {
-    // Lab 01-25: historical chart/transport layout. Lab 26-31: one
+    // Lab 01-31: historical chart/transport layout. Lab 32-37: one
     // continuous spatial studio with its own map, controls and statistics.
     // Links are derived from existing elements: no duplicate map or runner.
     var spatial = page.querySelector('.spatial-studio');
@@ -519,7 +531,7 @@ SA.registerLab = function (id, def) { SA.labs[id] = def; };
         var h = f.querySelector('.fig-title h3'), name = h && h.textContent.trim() || (SA.i18n.isEnglish() ? 'Chart ' : 'Grafico ') + (i + 1), short = function (n) { return n.length > 28 ? n.slice(0, 27) + '…' : n; };
         var tab = el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0), onclick: function () { rail.scrollTo({ left: f.offsetLeft - rail.offsetLeft, behavior: 'smooth' }); } }, short(name));
         tabs.appendChild(tab);
-        // alcuni titoli si compilano o cambiano dopo il montaggio (LAB 13): la scheda segue il titolo
+        // alcuni titoli si compilano o cambiano dopo il montaggio (LAB 17): la scheda segue il titolo
         if (h && window.MutationObserver) new MutationObserver(function () { var n = h.textContent.trim(); if (n) tab.textContent = short(n); }).observe(h, { childList: true, characterData: true, subtree: true });
       });
       rail.addEventListener('scroll', function () {

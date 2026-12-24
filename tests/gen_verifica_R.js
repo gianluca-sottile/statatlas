@@ -21,7 +21,7 @@ L(`# ═════════════════════════
 #
 # Uso:   Rscript verifica_statatlas.R        oppure   source("verifica_statatlas.R")
 # Serve: R ≥ 4.1 e i pacchetti tidyverse, quantreg, glmnet, segmented, cluster.
-# Tempo: alcuni minuti (i lab 18 e 20 sono i più lenti: CART e validazione in R puro).
+# Tempo: alcuni minuti (i lab 23 e 26 sono i più lenti: CART e validazione in R puro).
 # Per eseguire solo alcuni laboratori:  SOLO <- c("segmentata", "knn"); source("verifica_statatlas.R")
 # ═══════════════════════════════════════════════════════════════════════════════
 stopifnot(getRversion() >= "4.1.0")
@@ -79,73 +79,73 @@ LABS.forEach((id, i) => {
 });
 L(')\n');
 const CHECK = {
-  segmentata: () => `  confronta("17", "media, distorsione e RMSE di psi_hat (B campioni)", c(mean(stime), mean(stime) - psi, sqrt(mean((stime - psi)^2))), c(${v('segmentata', 'Media di ψ̂', 2, 0)}, ${v('segmentata', 'Media di ψ̂', 2, 1)}, ${v('segmentata', 'Media di ψ̂', 2, 2)}), c(0.006, 0.0006, 0.0006))
-  confronta("17", "psi_hat del campione mostrato", psi_hat, ${v('segmentata', 'Breakpoint', 2, 0)}, 0.006)
-  confronta("17", "statistica T e p-value bootstrap", c(T_oss, (1 + sum(T_boot >= T_oss)) / 200), c(${v('segmentata', 'Test di esistenza', 2, 1)}, ${v('segmentata', 'Test di esistenza', 2, 0)}), c(0.006, 0.0006))`,
-  validazione: () => `  confronta("18", "distorsione media: protocollo corretto, scorretto, training", c(mean(sintesi$corretto), mean(sintesi$scorretto), mean(sintesi$training)), c(${v('validazione', 'Protocollo corretto', 2, 0)}, ${v('validazione', 'Protocollo scorretto', 2, 0)}, ${v('validazione', 'Errore di training', 2, 0)}), 6e-5)`,
+  segmentata: () => `  confronta("22", "media, distorsione e RMSE di psi_hat (B campioni)", c(mean(stime), mean(stime) - psi, sqrt(mean((stime - psi)^2))), c(${v('segmentata', 'Media di ψ̂', 2, 0)}, ${v('segmentata', 'Media di ψ̂', 2, 1)}, ${v('segmentata', 'Media di ψ̂', 2, 2)}), c(0.006, 0.0006, 0.0006))
+  confronta("22", "psi_hat del campione mostrato", psi_hat, ${v('segmentata', 'Breakpoint', 2, 0)}, 0.006)
+  confronta("22", "statistica T e p-value bootstrap", c(T_oss, (1 + sum(T_boot >= T_oss)) / 200), c(${v('segmentata', 'Test di esistenza', 2, 1)}, ${v('segmentata', 'Test di esistenza', 2, 0)}), c(0.006, 0.0006))`,
+  validazione: () => `  confronta("23", "distorsione media: protocollo corretto, scorretto, training", c(mean(sintesi$corretto), mean(sintesi$scorretto), mean(sintesi$training)), c(${v('validazione', 'Protocollo corretto', 2, 0)}, ${v('validazione', 'Protocollo scorretto', 2, 0)}, ${v('validazione', 'Errore di training', 2, 0)}), 6e-5)`,
   knn: () => `  k_mostrato <- ${num(row('knn', 'Errore medio sul test')[0])[0]}
-  confronta("19", "errore medio sul test con il k mostrato", mean(curve$test[curve$k == k_mostrato]), ${v('knn', 'Errore medio sul test', 2, 0)}, 6e-5)
+  confronta("25", "errore medio sul test con il k mostrato", mean(curve$test[curve$k == k_mostrato]), ${v('knn', 'Errore medio sul test', 2, 0)}, 6e-5)
   scelto <- curve |> group_by(replica) |> slice_min(loo, n = 1, with_ties = FALSE) |> ungroup()
-  confronta("19", "errore sul test al k scelto con leave-one-out", mean(scelto$test), ${v('knn', 'k scelto', 2, 0)}, 6e-5)
-  confronta("19", "k = 1: errore di training e di test", c(mean(curve$training[curve$k == 1]), mean(curve$test[curve$k == 1])), c(0, ${v('knn', 'Errore sul test con k = 1 per', 2, 0)}), 6e-5)`,
+  confronta("25", "errore sul test al k scelto con leave-one-out", mean(scelto$test), ${v('knn', 'k scelto', 2, 0)}, 6e-5)
+  confronta("25", "k = 1: errore di training e di test", c(mean(curve$training[curve$k == 1]), mean(curve$test[curve$k == 1])), c(0, ${v('knn', 'Errore sul test con k = 1 per', 2, 0)}), 6e-5)`,
   alberi: () => `  ultimo <- traiettoria |> filter(alberi == B)
-  confronta("20", "errore sul test di un solo albero", errore_albero, ${v('alberi', 'Un solo albero', 2, 0)}, 6e-4)
-  confronta("20", "bagging: errore sul test e OOB", c(ultimo$test[ultimo$metodo == "bagging"], ultimo$oob[ultimo$metodo == "bagging"]), c(${v('alberi', 'Bagging', 2, 0)}, ${v('alberi', 'Bagging', 2, 3)}), 6e-4)
-  confronta("20", "foresta: errore sul test e OOB", c(ultimo$test[ultimo$metodo == "foresta"], ultimo$oob[ultimo$metodo == "foresta"]), c(${v('alberi', 'Foresta casuale', 2, 0)}, ${v('alberi', 'Foresta casuale', 2, 3)}), 6e-4)`,
-  boost: () => `  confronta("21", "loss iniziale: training, validazione, test", unname(as.numeric(hist[1, 2:4])), c(${num(row('boost', 'Perdita iniziale')[2]).join(', ')}), 6e-4)
-  confronta("21", "loss finale: training, validazione, test", unname(as.numeric(tail(hist[, 2:4], 1))), c(${num(row('boost', 'Ultimo passo')[2]).join(', ')}), 6e-4)
-  confronta("21", "selezione su validazione: passo e perdita", c(best, hist$validazione[best + 1L]), c(${num(row('boost', 'Minimo in validazione')[2]).join(', ')}), c(0, 6e-4))
-  confronta("21", "loss test dopo tuning", hist$test[best + 1L], ${v('boost', 'Test al minimo', 2, 0)}, 6e-4)`,
-  pca: () => `  confronta("23", "lambda1: media e sd nelle repliche", c(mean(repliche$lambda1), sd(repliche$lambda1)), c(${v('pca', 'λ̂₁', 2, 0)}, ${v('pca', 'λ̂₁', 2, 1)}), 6e-4)
-  confronta("23", "sin^2 medio dell'angolo di PC1", mean(sin(repliche$angolo * pi / 180)^2), ${v('pca', 'sin²', 2, 0)}, 6e-5)`,
-  clustering: () => `  confronta("24", "WCSS della soluzione migliore (kmeans Lloyd)", km$tot.withinss, ${v('clustering', 'WCSS finale', 2, 0)}, 6e-4)
-  confronta("24", "ARI: k-means, gerarchico, tra metodi", c(ari(km$cluster, gruppo), ari(gruppi_h, gruppo), ari(km$cluster, gruppi_h)), c(${v('clustering', 'Accordo con le popolazioni', 2, 0)}, ${v('clustering', 'Accordo con le popolazioni', 2, 1)}, ${v('clustering', 'Accordo tra', 2, 0)}), 6e-4)`,
+  confronta("26", "errore sul test di un solo albero", errore_albero, ${v('alberi', 'Un solo albero', 2, 0)}, 6e-4)
+  confronta("26", "bagging: errore sul test e OOB", c(ultimo$test[ultimo$metodo == "bagging"], ultimo$oob[ultimo$metodo == "bagging"]), c(${v('alberi', 'Bagging', 2, 0)}, ${v('alberi', 'Bagging', 2, 3)}), 6e-4)
+  confronta("26", "foresta: errore sul test e OOB", c(ultimo$test[ultimo$metodo == "foresta"], ultimo$oob[ultimo$metodo == "foresta"]), c(${v('alberi', 'Foresta casuale', 2, 0)}, ${v('alberi', 'Foresta casuale', 2, 3)}), 6e-4)`,
+  boost: () => `  confronta("27", "loss iniziale: training, validazione, test", unname(as.numeric(hist[1, 2:4])), c(${num(row('boost', 'Perdita iniziale')[2]).join(', ')}), 6e-4)
+  confronta("27", "loss finale: training, validazione, test", unname(as.numeric(tail(hist[, 2:4], 1))), c(${num(row('boost', 'Ultimo passo')[2]).join(', ')}), 6e-4)
+  confronta("27", "selezione su validazione: passo e perdita", c(best, hist$validazione[best + 1L]), c(${num(row('boost', 'Minimo in validazione')[2]).join(', ')}), c(0, 6e-4))
+  confronta("27", "loss test dopo tuning", hist$test[best + 1L], ${v('boost', 'Test al minimo', 2, 0)}, 6e-4)`,
+  pca: () => `  confronta("29", "lambda1: media e sd nelle repliche", c(mean(repliche$lambda1), sd(repliche$lambda1)), c(${v('pca', 'λ̂₁', 2, 0)}, ${v('pca', 'λ̂₁', 2, 1)}), 6e-4)
+  confronta("29", "sin^2 medio dell'angolo di PC1", mean(sin(repliche$angolo * pi / 180)^2), ${v('pca', 'sin²', 2, 0)}, 6e-5)`,
+  clustering: () => `  confronta("30", "WCSS della soluzione migliore (kmeans Lloyd)", km$tot.withinss, ${v('clustering', 'WCSS finale', 2, 0)}, 6e-4)
+  confronta("30", "ARI: k-means, gerarchico, tra metodi", c(ari(km$cluster, gruppo), ari(gruppi_h, gruppo), ari(km$cluster, gruppi_h)), c(${v('clustering', 'Accordo con le popolazioni', 2, 0)}, ${v('clustering', 'Accordo con le popolazioni', 2, 1)}, ${v('clustering', 'Accordo tra', 2, 0)}), 6e-4)`,
   dbscan: () => `  tipo <- ifelse(db$core, "core", ifelse(db$cluster > 0, "bordo", "rumore"))
-  confronta("25", "cluster, core, bordo, rumore", c(max(db$cluster), sum(tipo == "core"), sum(tipo == "bordo"), sum(tipo == "rumore")), c(${num(row('dbscan', 'Cluster trovati')[2]).join(', ')}), 0)
-  confronta("25", "ARI: k-means, Ward, DBSCAN", c(ari(km$cluster, gruppo), ari(ward, gruppo), ari(db$cluster, gruppo)), c(${num(row('dbscan', 'Accordo con le popolazioni')[2]).join(', ')}), 6e-4)`,
-  'reti-neurali': () => `  confronta("22", "perdita finale: training e validazione", unname(fit$storia[E + 1, ]), c(${num(row('reti-neurali', 'Perdita')[2]).join(', ')}), 6e-5)
-  confronta("22", "accuratezza di validazione", mean((plogis(avanti(fit$par, Xva)$z) > 0.5) == yva), ${v('reti-neurali', 'Accuratezza', 2, 1)}, 6e-4)
+  confronta("31", "cluster, core, bordo, rumore", c(max(db$cluster), sum(tipo == "core"), sum(tipo == "bordo"), sum(tipo == "rumore")), c(${num(row('dbscan', 'Cluster trovati')[2]).join(', ')}), 0)
+  confronta("31", "ARI: k-means, Ward, DBSCAN", c(ari(km$cluster, gruppo), ari(ward, gruppo), ari(db$cluster, gruppo)), c(${num(row('dbscan', 'Accordo con le popolazioni')[2]).join(', ')}), 6e-4)`,
+  'reti-neurali': () => `  confronta("28", "perdita finale: training e validazione", unname(fit$storia[E + 1, ]), c(${num(row('reti-neurali', 'Perdita')[2]).join(', ')}), 6e-5)
+  confronta("28", "accuratezza di validazione", mean((plogis(avanti(fit$par, Xva)$z) > 0.5) == yva), ${v('reti-neurali', 'Accuratezza', 2, 1)}, 6e-4)
   err_grad <- max(abs(num - unlist(gradiente(par0, Xtr, ytr)))) / max(abs(num))
-  registra("22", "controllo del gradiente (differenze finite)", is.finite(err_grad) && err_grad < 1e-6, sprintf("errore relativo R %.4g", err_grad))
+  registra("28", "controllo del gradiente (differenze finite)", is.finite(err_grad) && err_grad < 1e-6, sprintf("errore relativo R %.4g", err_grad))
   # "20 inizializzazioni" richiede una seconda azione utente.
   # Nello snapshot predefinito il browser mostra "premi il pulsante".
-  # Il confronto R/JS del laboratorio 22 usa perdita, accuratezza e gradiente.`
+  # Il confronto R/JS del laboratorio 28 usa perdita, accuratezza e gradiente.`
 };
 LABS.forEach(id => {
   L(`e <- esegui("${id}")`);
   if (CHECK[id]) L(`if (!is.null(e)) local({\n${CHECK[id]()}\n}, envir = e)`);
 });
-L(`# LAB 26 - Moran: verifica numerica dedicata (R base, spdep opzionale).
+L(`# LAB 32 - Moran: verifica numerica dedicata (R base, spdep opzionale).
 if (is.null(SOLO) || "moran" %in% SOLO) {
  fmoran <- if (file.exists("verifica/verifica_moran.R")) "verifica/verifica_moran.R" else "verifica_moran.R"
  err_moran <- tryCatch({ source(fmoran, local = TRUE); NULL }, error = function(e) conditionMessage(e))
- registra("26", "Moran globale: confronto JS-R su sei scenari", is.null(err_moran),
+ registra("32", "Moran globale: confronto JS-R su sei scenari", is.null(err_moran),
           if (is.null(err_moran)) "sei scenari, pesi e lag verificati" else err_moran)
 }`);
 L(`
-# LAB 27 - LISA e MAUP: benchmark deterministici R1, correzioni multiple e test condizionali.
+# LAB 33 - LISA e MAUP: benchmark deterministici R1, correzioni multiple e test condizionali.
 if (is.null(SOLO) || "lisa" %in% SOLO) {
   flisa <- if (file.exists("verifica/verifica_lisa.R")) "verifica/verifica_lisa.R" else "verifica_lisa.R"
   err_lisa <- tryCatch({ source(flisa, local = TRUE); NULL }, error = function(e) conditionMessage(e))
-  registra("27", "LISA e MAUP: confronto JS-R su sette scenari", is.null(err_lisa),
+  registra("33", "LISA e MAUP: confronto JS-R su sette scenari", is.null(err_lisa),
            if (is.null(err_lisa)) "I locali, E condizionale, MAUP, BH e BY" else err_lisa)
 }
 `);
 L(`
-# LAB 28 - Processi puntuali: test R1 per K translation, NN, quadrats e simulazione CSR.
+# LAB 34 - Processi puntuali: test R1 per K translation, NN, quadrats e simulazione CSR.
 if (is.null(SOLO) || "processi-puntuali" %in% SOLO) {
   fpp <- if (file.exists("verifica/verifica_processi_puntuali.R")) "verifica/verifica_processi_puntuali.R" else "verifica_processi_puntuali.R"
   err_pp <- tryCatch({ source(fpp, local = TRUE); NULL }, error = function(e) conditionMessage(e))
-  registra("28", "Processi puntuali: quattro DGP, K, NN e CSR", is.null(err_pp),
+  registra("34", "Processi puntuali: quattro DGP, K, NN e CSR", is.null(err_pp),
            if (is.null(err_pp)) "identita JS-R e benchmark CSR" else err_pp)
 }
 `);
 L(`
-# LAB 29 - Variogrammi: quattro benchmark deterministici R1 e modelli.
+# LAB 35 - Variogrammi: quattro benchmark deterministici R1 e modelli.
 if (is.null(SOLO) || "variogrammi" %in% SOLO) {
   fgeo <- if (file.exists("verifica/verifica_variogrammi.R")) "verifica/verifica_variogrammi.R" else "verifica_variogrammi.R"
   err_geo <- tryCatch({ source(fgeo, local = TRUE); NULL }, error = function(e) conditionMessage(e))
-  registra("29", "Variogrammi: quattro DGP, bin, direzioni, covarianza", is.null(err_geo),
+  registra("35", "Variogrammi: quattro DGP, bin, direzioni, covarianza", is.null(err_geo),
            if (is.null(err_geo)) "identita JS-R e modelli teorici" else err_geo)
 }
 `);

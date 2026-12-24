@@ -1,4 +1,4 @@
-/* StatAtlas 2.2 · disposizione uniforme dei grafici e dei pannelli (laboratori 01–25).
+/* StatAtlas 2.2 · disposizione uniforme dei grafici e dei pannelli (laboratori 01–31).
  * Una sola regola di misura per tutti: i grafici riempiono la colonna ma non superano un'altezza comune,
  * restando centrati; con tre o più grafici si affiancano su schermi larghi e diventano un nastro scorrevole
  * su smartphone. Il pulsante ⤢ di ogni grafico apre l'ingrandimento. */
@@ -15,7 +15,7 @@
 .figure.fig-grid > .fig-rail .fig > div > svg, .figure.fig-grid > .fig-rail .fig canvas { max-height: var(--fig-max-h-grid); }
 .figure.fig-grid > .fig-rail > .fig-span > div > svg, .figure.fig-grid > .fig-rail > .fig-span canvas { max-height: var(--fig-max-h); }
 .fig-tabs { display: none; }
-/* coppie interne (ACF/PACF del lab 13) e teoria accanto alla tabella */
+/* coppie interne (ACF/PACF del lab 17) e teoria accanto alla tabella */
 .acf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .acf-pair canvas { max-height: 300px; }
 .theory-pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px; align-items: start; margin-bottom: 14px; }
@@ -57,9 +57,12 @@
 @media (max-width: 760px) {
   /* la barra delle azioni scorre con la pagina: fissa copriva quasi 120 px di grafico */
   .ux-workbench .ux-actions { position: static; }
-  /* LAB 01: prima il grafico, poi la scheda della legge */
+  /* LAB 03: prima il grafico, poi la scheda della legge */
   .figure > .law-card { order: 1; }
   .law-map { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .law-map > svg { width: 860px !important; max-width: none; max-height: none !important; }
   .law-map > .feedback { position: sticky; left: 0; }
 }
+
+/* 3.0 · note nelle legende: stessa dimensione delle voci */
+.fig .legend .muted { font-size: inherit; }

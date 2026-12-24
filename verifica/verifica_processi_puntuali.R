@@ -1,4 +1,4 @@
-# StatAtlas - Lab 28 - Verifica indipendente R1: K translation, NN, quadrati e simulazioni.
+# StatAtlas - Lab 34 - Verifica indipendente R1: K translation, NN, quadrati e simulazioni.
 # File generato da tests/gen_point_reference.js con i dati numerici JS, NON dati casuali generati in R.
 # Per eseguire: source("verifica/verifica_processi_puntuali.R") oppure source(file.choose())
 # Pacchetti obbligatori: nessuno. spatstat opzionale. R >= 4.1.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Macrofase E: one local acceptance pass (31 GNU R scripts, C/D parity and E authored offline paths).
+# Macrofase E: one local acceptance pass (37 GNU R scripts, C/D parity and E authored offline paths).
 # From statatlas-main: PATH="$HOME/Downloads/statatlas-main/.venv/bin:$PATH" sh tests/run_macrofase_E.sh > MACROFASE_E_COLLAUDO.log 2>&1
 set -eu
 cd "$(dirname "$0")/.."
@@ -25,8 +25,8 @@ match=re.search(rb"window.SA.buildId = '([0-9a-f]{64})'",html)
 assert match, 'Missing engine fingerprint'
 record={'format':'statatlas.phase-e-acceptance','version':1,
         'html_sha256':sha,'engine':match.group(1).decode(),
-        'gates':{'R_exports':31,'RJS_default_checks':84,'E_browser_viewports':[390,1366],
-                 'student_html':'PASS','teacher_project_json':'PASS','D_roundtrip':31},
+        'gates':{'R_exports':37,'RJS_default_checks':108,'E_browser_viewports':[390,1366],
+                 'student_html':'PASS','teacher_project_json':'PASS','D_roundtrip':37},
         'scope':'R/JS default scenarios R1 only; not full R2, WCAG or student usability.'}
 (root/'verifica/REPORT_MACROFASE_E.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
 print('PASS E acceptance report:',sha)

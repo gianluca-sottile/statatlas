@@ -31,7 +31,7 @@ def verify(width, english):
         assert ('JSON = editable' if english else 'JSON = progetto') in text
         assert ('student HTML' if english else 'HTML studenti') in text
         assert ('24 activities' if english else '24 attività') in text
-        assert ('31 laboratories' if english else '31 disponibili') in text
+        assert ('37 laboratories' if english else '37 disponibili') in text
         # Confirm the old full-bleed footer regression cannot return.
         assert page.locator('.teacher-page > .foot').count() == 1
         assert page.locator('main > .foot').count() == 0

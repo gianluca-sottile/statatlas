@@ -7,6 +7,58 @@
  'use strict';
  var SA=window.SA; if(!SA||!SA.challenges)throw Error('Challenges base non caricato');
  var specs={
+  "descrittiva": [
+    [
+      "Media e valori estremi",
+      "Perché la media risente di un valore estremo più della mediana?",
+      "Perché usa la distanza di ogni valore, mentre la mediana usa solo l’ordine.",
+      "Perché la media si calcola su meno osservazioni.",
+      "Perché la mediana elimina i valori estremi dai dati.",
+      "Spostare un valore di Δ sposta la media di Δ/n; la mediana cambia solo se cambia l’ordine al centro."
+    ],
+    [
+      "Asimmetria a destra",
+      "In una distribuzione con una lunga coda a destra, quale relazione è tipica?",
+      "La media è maggiore della mediana.",
+      "La media è minore della mediana.",
+      "Media e mediana coincidono sempre.",
+      "I valori grandi della coda tirano la media verso destra. È la situazione tipica, non una regola senza eccezioni."
+    ],
+    [
+      "Che cosa resiste",
+      "Quale coppia di riassunti cambia meno se pochi dati sono registrati male?",
+      "Mediana e differenza interquartile.",
+      "Media e deviazione standard.",
+      "Minimo e massimo.",
+      "Mediana e quartili dipendono dalla posizione dei valori centrali: servono molti dati errati per portarli fuori scala."
+    ]
+  ],
+  "bayes": [
+    [
+      "Due domande diverse",
+      "Un test ha sensibilità 90%. Che cosa significa?",
+      "Fra i malati, il 90% risulta positivo.",
+      "Fra i positivi, il 90% è malato.",
+      "Il test sbaglia nel 10% di tutte le persone.",
+      "La sensibilità è P(+ | malato). Per passare a P(malato | +) servono anche prevalenza e specificità."
+    ],
+    [
+      "La malattia rara",
+      "A parità di test, che cosa succede alla quota di malati fra i positivi se la prevalenza aumenta?",
+      "Aumenta, perché i falsi positivi pesano meno.",
+      "Diminuisce, perché ci sono più positivi.",
+      "Non cambia, perché sensibilità e specificità sono le stesse.",
+      "Le quote finali sono proporzionali alle quote iniziali: con più malati nella popolazione un positivo è più credibile."
+    ],
+    [
+      "Quale errore ridurre",
+      "Con una malattia rara, quale miglioramento aumenta di più la probabilità di essere malati dopo un positivo?",
+      "Una specificità più alta.",
+      "Una sensibilità più alta.",
+      "Un campione più grande.",
+      "I falsi positivi vengono dai sani, che sono molti: dimezzare 1 − specificità raddoppia il rapporto di verosimiglianza; portare la sensibilità da 90% a 99% lo aumenta solo del 10%."
+    ]
+  ],
   "distribuzioni": [
     [
       "Probabilità o densità?",
@@ -215,6 +267,58 @@
       "Il p-value è calcolato sotto il modello nullo, non assegna probabilità a H₀ senza una struttura bayesiana."
     ]
   ],
+  "due-campioni": [
+    [
+      "Il significato del 5%",
+      "Con medie uguali, che cosa misura la frequenza di rifiuto?",
+      "L’errore di primo tipo del test.",
+      "La potenza del test.",
+      "La probabilità che le medie siano uguali.",
+      "Se l’ipotesi nulla è vera ogni rifiuto è un errore; un test calibrato ne commette circa il 5%."
+    ],
+    [
+      "Varianze diverse",
+      "Quando il test di Student rifiuta troppo spesso?",
+      "Quando il gruppo più piccolo ha la varianza più grande.",
+      "Quando i due gruppi hanno la stessa numerosità e la stessa varianza.",
+      "Quando il gruppo più grande ha la varianza più grande.",
+      "La varianza comune è dominata dal gruppo grande: se questo varia poco, l’errore standard della differenza è sottostimato."
+    ],
+    [
+      "Numerosità uguali",
+      "Perché con numerosità uguali il test di Student è molto meno sensibile a varianze diverse?",
+      "Perché il suo errore standard coincide con quello di Welch; cambiano solo i gradi di libertà.",
+      "Perché le due varianze diventano uguali.",
+      "Perché il test diventa esatto per qualunque distribuzione.",
+      "Con n₁ = n₂ = n si ha s_p²·2/n = (s₁² + s₂²)/n: le due statistiche sono identiche e resta una piccola differenza nei quantili."
+    ]
+  ],
+  "contingenza": [
+    [
+      "Frequenze attese",
+      "Che cosa rappresenta la frequenza attesa di una cella?",
+      "Il conteggio medio se righe e colonne fossero indipendenti, dati i totali.",
+      "Il conteggio più frequente nelle tabelle osservate.",
+      "La metà del totale di riga.",
+      "E = totale di riga × totale di colonna / n: è il prodotto delle due quote marginali moltiplicato per n."
+    ],
+    [
+      "Evidenza e forza",
+      "Se n raddoppia e il legame resta lo stesso, che cosa succede?",
+      "Il test rifiuta più spesso, la V vera non cambia.",
+      "La V vera raddoppia.",
+      "Il test rifiuta meno spesso.",
+      "La statistica cresce con n; la V vera descrive la popolazione e non dipende dalla numerosità."
+    ],
+    [
+      "Attese piccole",
+      "Che cosa rende inaffidabile il riferimento χ²?",
+      "Frequenze attese molto piccole.",
+      "Un numero di osservazioni molto grande.",
+      "Totali di riga uguali fra loro.",
+      "Con attese piccole X² assume pochi valori e la sua legge è lontana dalla χ²: servono un calcolo esatto o una simulazione."
+    ]
+  ],
   "regressione": [
     [
       "Banda e previsione",
@@ -371,6 +475,32 @@
       "Le trasformazioni che apprendono dai dati devono essere stimate esclusivamente sulla parte training del fold."
     ]
   ],
+  "pcr-pls": [
+    [
+      "Che cosa guarda PCR",
+      "In base a che cosa PCR ordina le sue componenti?",
+      "Alla varianza dei predittori, senza usare la risposta.",
+      "Alla covarianza con la risposta.",
+      "Al p-value di ciascun predittore.",
+      "Le componenti principali dipendono solo da X. PLS invece usa anche la risposta y per scegliere le direzioni."
+    ],
+    [
+      "Segnale nascosto",
+      "Se il segnale è in una direzione a bassa varianza, che cosa succede a PCR con una sola componente?",
+      "Prevede quasi come la sola media.",
+      "Prevede come i minimi quadrati.",
+      "Prevede meglio di PLS con una componente.",
+      "La prima componente è ortogonale alla direzione utile: la covarianza con y è zero nella popolazione."
+    ],
+    [
+      "Tutte le componenti",
+      "Perché con tutte le p componenti PCR e PLS danno lo stesso risultato?",
+      "Perché generano lo stesso spazio dei predittori, quindi coincidono con i minimi quadrati.",
+      "Perché la validazione incrociata le rende uguali.",
+      "Perché entrambi annullano i coefficienti piccoli.",
+      "La riduzione di varianza viene dall’essersi fermati prima di p; al limite non c’è alcuna regolarizzazione."
+    ]
+  ],
   "spline": [
     [
       "Smoothing",
@@ -421,6 +551,32 @@
       "La stima di ψ è sempre uguale al centro.",
       "La distribuzione di ψ è esattamente normale.",
       "Sotto assenza di cambiamento la funzione media non dipende da ψ; occorrono test di cambiamento costruiti per questa non regolarità."
+    ]
+  ],
+  "roc": [
+    [
+      "Che cosa misura l’AUC",
+      "Quale affermazione sull’AUC è corretta?",
+      "È la probabilità che un caso della classe 1 riceva un punteggio più alto di uno della classe 0.",
+      "È la quota di decisioni corrette alla soglia 0,5.",
+      "È la quota di casi della classe 1 fra i positivi.",
+      "L’AUC riguarda l’ordine dei punteggi, su tutte le soglie; non è l’accuratezza né la precisione."
+    ],
+    [
+      "Alzare la soglia",
+      "Che cosa succede quando si alza la soglia?",
+      "I falsi positivi non aumentano e la sensibilità non può crescere.",
+      "Aumentano sia sensibilità sia specificità.",
+      "Migliora la calibrazione delle probabilità.",
+      "Con una soglia più alta meno casi sono dichiarati positivi: si scambia sensibilità con specificità. Le probabilità restano le stesse."
+    ],
+    [
+      "Classe rara",
+      "A parità di sensibilità e specificità, perché con una classe rara la precisione crolla?",
+      "Perché i falsi positivi vengono da un gruppo molto più numeroso.",
+      "Perché la ROC di popolazione si abbassa.",
+      "Perché il modello ordina peggio i casi.",
+      "La precisione è πSe/[πSe + (1 − π)(1 − Sp)]: se π è piccolo domina il secondo termine."
     ]
   ],
   "knn": [
@@ -742,6 +898,8 @@
   * Stage 3 requires evidence from two configurations of a relevant control.
   */
  var practical = {
+   'descrittiva': ['Forma della distribuzione', 'Valori anomali'],
+   'bayes': ['Prevalenza', 'Specificità'],
    'distribuzioni': ['Numero di osservazioni', 'Legge'],
    'bivariata': ['Punto di condizionamento', 'Modello'],
    'simulazione': ['Estrazioni N', 'Legge da generare'],
@@ -750,14 +908,18 @@
    'stimatori': ['Numerosità campionaria', 'Modello'],
    'fisher': ['n', 'Modello'],
    'test': ['Effetto vero', 'Livello α'],
+   'due-campioni': ['Rapporto σ₁/σ₂', 'Numerosità n₂'],
+   'contingenza': ['Numerosità n', 'Probabilità della prima colonna'],
    'regressione': ['Punto x₀', 'Errori'],
    'regressione-lp': ['Esponente p', 'Errori'],
    'glm': ['Famiglia e legame', 'Famiglia e legame'],
    'arma': ['φ₁', 'Modello di partenza'],
    'quantilica': ['Quantile τ', 'Errori'],
    'penalizzata': ['Correlazione ρ', 'Penalizzazione'],
+   'pcr-pls': ['Dove sta il segnale', 'Correlazione tra i predittori'],
    'spline': ['Metodo', 'Metodo'],
    'segmentata': ['Posizione vera ψ', 'Cambio di pendenza δ'],
+   'roc': ['Soglia', 'Prevalenza'],
    'knn': ['Scala di x₂', 'k mostrato'],
    'alberi': ['Alberi B', 'mtry'],
    'boost': ['Learning rate ν', 'Profondità'],

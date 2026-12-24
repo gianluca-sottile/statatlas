@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),ctx={window:{SA:{}},console};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root,'src/core/course-bridge.js'),'utf8'),ctx);
 const b=ctx.window.SA.courseBridge,ids=Object.keys(b.map),used=new Set();
-assert.equal(ids.length,31);
+assert.equal(ids.length,37);
 for(const id of ids)for(const num of b.map[id].lessons){
   const it=b.lesson(num,'it'),en=b.lesson(num,'en');used.add(num);
   assert(en.lang==='en' && !en.url.includes('/it/lessons/'),id+'/'+num);

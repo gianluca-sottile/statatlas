@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comando di velocità 2.3 (modello di Simul2000) nei 25 laboratori animati, desktop e mobile.
+"""Comando di velocità 2.3 (modello di Simul2000) nei 31 laboratori animati, desktop e mobile.
 Aggiornamenti al secondo (1…60) × passi per aggiornamento, con durata stimata; non modifica i motori statistici."""
 from pathlib import Path
 import argparse
@@ -8,9 +8,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
-LABS = ('distribuzioni bivariata simulazione lgn-tcl adattamento stimatori '
-        'fisher intervalli test regressione regressione-lp glm arma quantilica '
-        'penalizzata spline segmentata validazione knn alberi boost reti-neurali '
+LABS = ('descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori '
+        'fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica '
+        'penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali '
         'pca clustering dbscan').split()
 SPATIAL = 'moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
 UPS = 'input[aria-label="Aggiornamenti al secondo"]'
@@ -48,7 +48,7 @@ with sync_playwright() as p:
                 out = ups.locator('xpath=..').locator('output')
                 assert out.text_content() == '30/s', (lab, out.text_content())
                 assert not failures, (lab, failures)
-            # LAB 06 ha un motore proprio: riaprendolo la velocità torna a quella proposta (20 aggiornamenti/s)
+            # LAB 08 ha un motore proprio: riaprendolo la velocità torna a quella proposta (20 aggiornamenti/s)
             page.evaluate("location.hash='#/stimatori'")
             page.wait_for_function("window.SA.currentLab==='stimatori'")
             page.locator(UPS).fill('55')
@@ -62,7 +62,7 @@ with sync_playwright() as p:
                 page.wait_for_function('(id)=>window.SA.currentLab===id', arg=lab)
                 assert page.locator(UPS).count() == ({'moran': 1, 'lisa': 1, 'processi-puntuali': 2}.get(lab, 0)), lab
                 assert not failures, (lab, failures)
-            print(f'PASS {width}px: 25 animated labs and spatial simulation speed controls, no JS exceptions')
+            print(f'PASS {width}px: 31 animated labs and spatial simulation speed controls, no JS exceptions')
             page.close()
 
         if args.no_motion_test:

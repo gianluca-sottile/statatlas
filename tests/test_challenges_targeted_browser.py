@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
 root=Path(__file__).resolve().parent.parent
-ids=['distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','test','regressione','regressione-lp','glm','arma','quantilica','penalizzata','spline','segmentata','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','regressione-spaziale']
+ids=['descrittiva','bayes','distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','test','due-campioni','contingenza','regressione','regressione-lp','glm','arma','quantilica','penalizzata','pcr-pls','spline','segmentata','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','regressione-spaziale']
 # Supports batch indices, e.g. `python3 tests/test_challenges_targeted_browser.py 0 10`.
 CHANGER='''(focus)=>{
  const norm=s=>SA.challenges.keyOf(s);

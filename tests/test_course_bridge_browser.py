@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline browser QA for the 31 per-lab links and worksheets.
+"""Offline browser QA for the 37 per-lab links and worksheets.
 
 Validates the locally bundled bridge only; does not claim remote HTTP 200 checks.
 """
@@ -10,9 +10,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT/'index.html').read_text(encoding='utf-8')
-LABS = '''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli
- test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione
- knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi
+LABS = '''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli
+ test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione
+ roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi
  kriging regressione-spaziale'''.split()
 
 
@@ -41,7 +41,7 @@ def run(width):
                 assert panel.locator('.course-bridge-steps > p').count()==4,lab
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(width,lab,'overflow')
                 assert not errors, (lab,errors)
-                if i in (1,22,26,31):
+                if i in (1,2,28,32,37):
                     page.locator('[data-ux-action="course"]').click()
                     with page.expect_download() as d:
                         panel.locator('button.course-bridge-download').click()
@@ -66,7 +66,7 @@ def run(width):
                 page.locator('[data-course-bridge="distribuzioni"] button.course-bridge-download').click()
             page.locator('.ux-close').click()
             download = d.value
-            assert download.suggested_filename == 'StatAtlas_01_EN_student_worksheet.md', download.suggested_filename
+            assert download.suggested_filename == 'StatAtlas_03_EN_student_worksheet.md', download.suggested_filename
             text = download.path().read_text(encoding='utf-8')
             assert '## Research question' in text and '## Reproducing the experiment in R' in text
             assert '## Assumptions and limitations' in text

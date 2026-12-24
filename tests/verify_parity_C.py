@@ -1,23 +1,17 @@
 #!/usr/bin/env python3
-"""Validate all 25 StatAtlas R/JS numerical benchmark reports against this build.
-
-The Macrofase C initial runner saved the 01-16 CSV under its legacy name;
-the revised runner saves it under verifica/runs. Both are supported only when
-the report was written after the current generated benchmark R script.
+"""Validate all 31 StatAtlas R/JS numerical benchmark reports against this build.
 
 Default-scenario numerical parity is R1 evidence, NOT global algorithmic R2.
 """
 import csv
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LABS = (
-    'distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
-    'intervalli test regressione regressione-lp glm arma quantilica penalizzata '
-    'spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan'
-).split()
+sys.path.insert(0, str(ROOT / 'tests'))
+from parity_groups import GROUPS, lab_number  # noqa: E402
 
 
 def require(condition, message):
@@ -27,11 +21,6 @@ def require(condition, message):
 
 def report_file(group, script):
     candidates = [ROOT / f'verifica/runs/parita_C_{group}_esiti.csv']
-    if group == '01_16':
-        candidates.extend((
-            ROOT / 'verifica_statatlas_01_16_esiti.csv',
-            ROOT / 'verifica/verifica_statatlas_01_16_esiti.csv',
-        ))
     for candidate in candidates:
         if candidate.is_file() and candidate.stat().st_mtime >= script.stat().st_mtime:
             return candidate
@@ -45,7 +34,8 @@ def report_file(group, script):
 def main():
     sha = hashlib.sha256((ROOT / 'index.html').read_bytes()).hexdigest()
     total_checks = 0
-    for group, start, stop in (('01_16', 1, 16), ('17_25', 17, 25)):
+    done = 0
+    for group, expected_names, _ in GROUPS:
         script = ROOT / f'verifica/parita_C_{group}.R'
         source = script.read_text(encoding='utf-8')
         require('# build_sha256: ' + sha in source,
@@ -54,7 +44,6 @@ def main():
         snap = json.loads(snapfile.read_text(encoding='utf-8'))
         require(snap['build_sha256'] == sha,
                 f'{group}: browser snapshot does not match current build')
-        expected_names = LABS[start - 1:stop]
         require(list(snap['labs']) == expected_names,
                 f'{group}: browser snapshot missing/reordered laboratories')
         result_file = report_file(group, script)
@@ -68,17 +57,17 @@ def main():
         bad = [(r['lab'], r['controllo'], r['esito'])
                for r in rows if r['esito'] != 'OK']
         require(not bad, f'{group}: mismatches/skipped checks: {bad[:8]!r}')
-        for i in range(start, stop + 1):
-            num = f'{i:02d}'
-            name = LABS[i - 1]
+        for name in expected_names:
+            num = lab_number(ROOT, name)
             require(any(r['lab'] == num for r in rows),
                     f'{group}: missing numerical comparison for lab {num}')
             require(any(r['lab'] == name for r in rows),
                     f'{group}: missing successful R-script execution for {name}')
         total_checks += len(rows)
-        print(f'PASS {group}: {stop - start + 1} labs, {len(rows)} checks; '
+        done += len(expected_names)
+        print(f'PASS {group}: {len(expected_names)} labs, {len(rows)} checks; '
               f'report {result_file.relative_to(ROOT)}')
-    print(f'PASS 25/25: {total_checks} R/JS checks, all tied to build SHA-256 {sha}')
+    print(f'PASS {done}/31: {total_checks} R/JS checks, all tied to build SHA-256 {sha}')
     print('Scope: one default scenario per lab (R1 numerical evidence); '
           'full algorithmic R2 not certified.')
 

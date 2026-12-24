@@ -1,4 +1,4 @@
-# StatAtlas LAB 30: confronto indipendente R base vs JS, five deterministic fixtures.
+# StatAtlas LAB 36: confronto indipendente R base vs JS, five deterministic fixtures.
 # Lo script ricostruisce covarianze e predizioni con solve() di R, senza riusare il solver JS.
 # Per IDW NON esiste la varianza di kriging: i NA sono attesi.
 distance <- function(A,B) sqrt(outer(A[,1],B[,1],"-")^2 + outer(A[,2],B[,2],"-")^2)
@@ -85,6 +85,6 @@ tests <- 0L
   tests <- tests+1L;cat("OK: IDW_exact_and_interior — previsioni, varianze, vincoli R1 JS-R\n")
 }
 stopifnot(tests==5L)
-cat("OK: LAB 30: cinque scenari JS-R, identità numeriche R1 confermate\n")
+cat("OK: LAB 36: cinque scenari JS-R, identità numeriche R1 confermate\n")
 # gstat è un riferimento metodologico ulteriore, non richiesto per i cinque benchmark.
 # Per gstat il parametro psill/nugget va configurato coerentemente con l’obiettivo LATENTE.

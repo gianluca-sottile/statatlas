@@ -16,7 +16,7 @@ const scenarios=[
   ['checker 16 zone varianza nulla','checker','2','regular','rook','row',2026]
 ];
 let lines=[
- '# StatAtlas LAB 27 — verifica autonoma in R base (senza pacchetti obbligatori)',
+ '# StatAtlas LAB 33 — verifica autonoma in R base (senza pacchetti obbligatori)',
  '# Generato con: node tests/gen_lisa_reference.js',
  '# Confronta local Moran, attesa condizionale, aggregazione MAUP, BH/BY e p-values di riferimento.',
  '# Le permutazioni JS e R non sono rese identiche perché utilizzano sequenze RNG diverse.',
@@ -83,5 +83,5 @@ scenarios.forEach(([label,pattern,scale,zoning,kind,style,seed])=>{
      '}');
  }
 });
-lines.push('cat("\\nLAB 27: tutti i controlli R eseguiti sono superati.\\n")');
+lines.push('cat("\\nLAB 33: tutti i controlli R eseguiti sono superati.\\n")');
 const dest='verifica/verifica_lisa.R';fs.writeFileSync(dest,lines.join('\n')+'\n');console.log(dest+': '+lines.length+' blocchi, '+scenarios.length+' scenari');

@@ -6,6 +6,18 @@ var SA = window.SA || (window.SA = {});
 SA.courseBridge = (function () {
   var BASE = "https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/";
   var LESSONS = {
+  "21": {
+    "num": 21,
+    "title": "Tabelle di frequenza",
+    "url": "https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/it/lessons/05-descriptive/21-frequency-tables.html",
+    "lang": "it"
+  },
+  "22": {
+    "num": 22,
+    "title": "Indici di sintesi",
+    "url": "https://gianluca-sottile.github.io/An-R-Tutorial-for-Beginners/it/lessons/05-descriptive/22-summary-statistics.html",
+    "lang": "it"
+  },
   "23": {
     "num": 23,
     "title": "Descrivere due variabili",
@@ -182,6 +194,28 @@ SA.courseBridge = (function () {
   }
 };
   var MAP = {
+  "descrittiva": {
+    "lessons": [
+      22,
+      25
+    ],
+    "alignment": "direct",
+    "question": "Quale riassunto descrive meglio dati asimmetrici o con valori anomali?",
+    "experiment": "Raccogli gli stessi dati con 0 e poi con 3 valori anomali e confronta media, mediana e boxplot.",
+    "check": "Ricalcola media, mediana e quartili in R con summary() e confrontali con la tabella.",
+    "caution": "I quartili dipendono dalla definizione usata: qui e in R quella predefinita è il tipo 7."
+  },
+  "bayes": {
+    "lessons": [
+      28,
+      29
+    ],
+    "alignment": "foundation",
+    "question": "Quanto è probabile essere malati dopo un test positivo se la malattia è rara?",
+    "experiment": "Fissa il test e confronta prevalenza 1% e 30%, contando i malati fra i positivi.",
+    "check": "Riproduci la popolazione in R e confronta mean(malato[test1]) con il teorema di Bayes.",
+    "caution": "I valori sono simulati e non descrivono un test reale; l’indipendenza dei due test è un’ipotesi."
+  },
   "distribuzioni": {
     "lessons": [
       29,
@@ -281,6 +315,28 @@ SA.courseBridge = (function () {
     "check": "Calcola la potenza teorica e confrontala con la frequenza stimata.",
     "caution": "La potenza è funzione del parametro sotto l’alternativa."
   },
+  "due-campioni": {
+    "lessons": [
+      34,
+      36
+    ],
+    "alignment": "direct",
+    "question": "Quale test usare quando due gruppi hanno varianze e numerosità diverse?",
+    "experiment": "Con differenza zero confronta Student e Welch per n₁ = 10 e n₂ = 50, poi per n₁ = n₂ = 50.",
+    "check": "Ripeti i tre test in R con t.test() e una permutazione, e confronta le frequenze di rifiuto.",
+    "caution": "Il disegno (indipendente o appaiato) si decide prima dei dati, non dopo aver visto i p-value."
+  },
+  "contingenza": {
+    "lessons": [
+      35,
+      21
+    ],
+    "alignment": "direct",
+    "question": "Un risultato significativo in una tabella indica sempre un legame forte?",
+    "experiment": "Fissa V = 0,10 e confronta la frequenza di rifiuto per n = 100 e n = 1.000.",
+    "check": "Ricalcola in R chisq.test(), fisher.test() e la V di Cramér e confrontali con la tabella.",
+    "caution": "Le celle devono contenere conteggi di unità distinte; il grafico di Simpson usa dati osservazionali reali."
+  },
   "regressione": {
     "lessons": [
       38,
@@ -347,6 +403,17 @@ SA.courseBridge = (function () {
     "check": "Controlla la normalizzazione della loss e i coefficienti contro R.",
     "caution": "Standardizzazione, intercetta e fattore 1/n cambiano il significato di lambda."
   },
+  "pcr-pls": {
+    "lessons": [
+      50,
+      43
+    ],
+    "alignment": "foundation",
+    "question": "La componente con più varianza è anche la più utile per prevedere?",
+    "experiment": "Confronta il segnale nella prima componente e in una a bassa varianza, con lo stesso seed.",
+    "check": "Ricostruisci in R le due curve di errore e controlla che coincidano per k = p.",
+    "caution": "Le componenti vanno ricalcolate dentro ogni fold; con unità diverse occorre standardizzare."
+  },
   "spline": {
     "lessons": [
       40,
@@ -379,6 +446,17 @@ SA.courseBridge = (function () {
     "experiment": "Aumenta la complessità e confronta training, test e cross-validation.",
     "check": "Ricostruisci fold e previsioni out-of-fold in R.",
     "caution": "Non usare il test set per scegliere la complessità."
+  },
+  "roc": {
+    "lessons": [
+      41,
+      49
+    ],
+    "alignment": "foundation",
+    "question": "Un modello con AUC alta dichiara sempre probabilità affidabili?",
+    "experiment": "Confronta «Calibrate» e «Troppo estreme» con lo stesso seed: guarda ROC e diagramma di affidabilità.",
+    "check": "Ricalcola in R AUC, Brier e pendenza di calibrazione e confrontali con la tabella.",
+    "caution": "La soglia va scelta su dati diversi da quelli usati per valutare il modello."
   },
   "knn": {
     "lessons": [
@@ -540,7 +618,7 @@ SA.courseBridge = (function () {
     };
   }
   var LESSON_TITLES_EN = {
-    23:'Describing two variables',25:'Distribution plots',27:'Correlation',28:'Randomness and simulation',
+    21:'Frequency tables',22:'Summary statistics',23:'Describing two variables',25:'Distribution plots',27:'Correlation',28:'Randomness and simulation',
     29:'Probability distributions',30:'Sampling distributions',31:'Bootstrap',32:'Confidence intervals',
     33:'The logic of hypothesis tests',34:'Comparing means: t tests',35:'Proportions and chi-square tests',
     36:'Nonparametric tests',38:'Simple linear regression',39:'Multiple regression',

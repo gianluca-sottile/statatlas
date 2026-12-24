@@ -5,9 +5,9 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-LABS = ('distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
-        'intervalli test regressione regressione-lp glm arma quantilica penalizzata '
-        'spline segmentata validazione knn alberi boost reti-neurali pca clustering '
+LABS = ('descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
+        'intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata '
+        'pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering '
         'dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale').split()
 
 def main():
@@ -49,7 +49,7 @@ def main():
                 if width == 1366:
                     assert page.locator('html').get_attribute('lang') == 'it'
                     assert page.locator('.en-companion').count() == 0
-                print(f'PASS language {width}px: 31/31 English companions, original Italian preserved')
+                print(f'PASS language {width}px: 37/37 English companions, original Italian preserved')
                 page.close()
         finally:
             b.close()

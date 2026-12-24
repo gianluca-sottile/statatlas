@@ -1,4 +1,4 @@
-/* StatAtlas · mappe geografiche reali (geo-renderer.js) e laboratorio 26 */
+/* StatAtlas · mappe geografiche reali (geo-renderer.js) e laboratorio 32 */
 .geo-map { display: grid; gap: 8px; }
 .geo-frame { position: relative; border: 1px solid var(--rule); border-radius: 12px; background: var(--geo-sea, color-mix(in srgb, var(--c1) 7%, var(--card))); overflow: hidden; }
 .geo-frame svg { display: block; width: 100%; height: auto; max-height: min(78vh, 760px); touch-action: pan-y pinch-zoom; cursor: pointer; outline: none; }
@@ -38,7 +38,7 @@
 .geo-credit { margin: 0; font: .74rem var(--sans); color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { .geo-unit { transition: none; } }
 
-/* ---------- laboratorio 26 ---------- */
+/* ---------- laboratorio 32 ---------- */
 .mo-levels { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 4px 0 14px; }
 .mo-levels button { all: unset; cursor: pointer; padding: 9px 16px; font: 600 .9rem var(--sans); color: var(--ink-2); border-right: 1px solid var(--rule); min-height: 24px; }
 .mo-levels button:last-child { border-right: 0; }
@@ -74,7 +74,7 @@
 .geo-shift-box { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .geo-shift-label { font: 600 12px var(--sans); fill: var(--ink-3); }
 
-/* ---------- laboratori 27–31 ---------- */
+/* ---------- laboratori 33–37 ---------- */
 :root { --lisa-hh: #c2410c; --lisa-ll: #1d4ed8; --lisa-hl: #f59e0b; --lisa-lh: #7dd3fc; --lisa-ns: #e7e5e4; --geo-pt: #111827; --geo-pt2: #b91c1c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lisa-hh: #fb923c; --lisa-ll: #60a5fa; --lisa-hl: #fcd34d; --lisa-lh: #1e6f8f; --lisa-ns: #3f3f46; --geo-pt: #f3f4f6; --geo-pt2: #fca5a5; } }
 :root[data-theme="dark"] { --lisa-hh: #fb923c; --lisa-ll: #60a5fa; --lisa-hl: #fcd34d; --lisa-lh: #1e6f8f; --lisa-ns: #3f3f46; --geo-pt: #f3f4f6; --geo-pt2: #fca5a5; }
@@ -103,7 +103,7 @@
 .geo-overlay .gpreview { fill: none; stroke: var(--accent); stroke-width: 2.5px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .geo-live .geo-unit { transition: none; }
 
-/* ---------- smartphone e tablet (lab 26–31) ---------- */
+/* ---------- smartphone e tablet (lab 32–37) ---------- */
 .geo-dock { display: none; }
 @media (max-width: 900px) {
   .geo-dock:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;

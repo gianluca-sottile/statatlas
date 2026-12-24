@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const ids='distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split(' ');
+const ids='descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split(' ');
 const S={buildId:'a'.repeat(64),i18n:{isEnglish:()=>false},catalog:[{labs:ids.map((id,i)=>({id,num:String(i+1).padStart(2,'0'),title:id}))}],
   challenges:{bank:Object.fromEntries(ids.map(id=>[id,[1,2,3].map(i=>({id:'task-'+i,title:'Test '+i}))]))},
   experiments:{validate(v){if(!v||v.engine!==S.buildId)throw Error('Bad preset')}}};

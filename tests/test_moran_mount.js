@@ -1,8 +1,8 @@
-/* Accettazione strutturale 2.2: i sei laboratori spaziali (26–31) usano geografie reali ISTAT (geo-renderer),
+/* Accettazione strutturale 2.2: i sei laboratori spaziali (32–37) usano geografie reali ISTAT (geo-renderer),
  * dichiarano la provenienza dei valori simulati, hanno sei scene e codice R; nessuno usa più la mappa quadrata. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const labs={'26-moran.js':'moran','27-lisa.js':'lisa','28-processi-puntuali.js':'processi-puntuali','29-variogrammi.js':'variogrammi','30-kriging.js':'kriging','31-regressione-spaziale.js':'regressione-spaziale'};
+const labs={'32-moran.js':'moran','33-lisa.js':'lisa','34-processi-puntuali.js':'processi-puntuali','35-variogrammi.js':'variogrammi','36-kriging.js':'kriging','37-regressione-spaziale.js':'regressione-spaziale'};
 for(const [f,id] of Object.entries(labs)){
   const src=fs.readFileSync('src/labs/'+f,'utf8');
   assert.ok(!src.includes('SA.spatialUnified'),f+' usa ancora la mappa quadrata');

@@ -15,14 +15,18 @@ OBSOLETE = {
     'docs/REPORT_RILASCIO_2_2_1.md',
     'docs/MACROFASE_B_DESKTOP.png',
     'docs/MACROFASE_C_FINALE_EN_DESKTOP.png',
-    # 2.3: test del vecchio «spatial studio», rimossi nella 2.3 (laboratori 26–31 su confini ISTAT)
+    # 2.3: test del vecchio «spatial studio», rimossi nella 2.3 (laboratori 32–37 su confini ISTAT)
     'tests/test_spatial_studio_browser.py',
     'tests/test_spatial_studio_interactions.py',
     'tests/test_spatial_unified_challenges.py',
     'tests/test_spatial_export_equivalence.py',
 }
+# 3.0: file rinominati con la nuova numerazione dei laboratori (elenco esplicito, stesso controllo di contenuto)
+RENAMED = source / 'scripts' / 'rinominati_3_0.txt'
+if RENAMED.exists():
+    OBSOLETE |= {line for line in RENAMED.read_text(encoding='utf-8').splitlines() if line}
 bases = []
-for filename in ('base_originale_sha256.json', 'base_2_2_2_sha256.json', 'base_2_3_sha256.json'):
+for filename in ('base_originale_sha256.json', 'base_2_2_2_sha256.json', 'base_2_3_sha256.json', 'base_2_4_sha256.json'):
     path = source / 'scripts' / filename
     if path.exists():
         bases.append(json.loads(path.read_text(encoding='utf-8')))

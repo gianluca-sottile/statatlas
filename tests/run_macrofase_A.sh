@@ -19,7 +19,7 @@ python3 build.py
 printf '\n=== JAVASCRIPT REGRESSION (all test_*.js) ===\n'
 for f in tests/test_*.js; do node "$f"; done
 printf '\n=== INDEPENDENT METHODOLOGICAL CHECKS ===\n'
-python3 tests/test_science_independent_31.py
+python3 tests/test_science_independent.py
 python3 tests/test_scientific_claims.py
 python3 tests/test_glm_joint_independent.py
 printf '\n=== BROWSER: RESPONSIVE, SPATIAL, CHALLENGES AND PEDAGOGY ===\n'
@@ -31,15 +31,15 @@ for f in \
   python3 "$f"
 done
 # Split long theoretical browser audit into deterministic batches for reliable logs.
-python3 tests/test_pedagogy_browser.py --start 1 --stop 16
-python3 tests/test_pedagogy_browser.py --start 17 --stop 31
-printf '\n=== ALL 31 R EXPORTS (HTML snapshot and length, plus parse if GNU R present) ===\n'
+python3 tests/test_pedagogy_browser.py --start 1 --stop 19
+python3 tests/test_pedagogy_browser.py --start 20 --stop 37
+printf '\n=== ALL 37 R EXPORTS (HTML snapshot and length, plus parse if GNU R present) ===\n'
 if [ "$REQUIRE_R" -eq 1 ]; then
   python3 tests/test_r_exports_browser.py --require-r
 else
   python3 tests/test_r_exports_browser.py
 fi
-# 2.2: i sei laboratori spaziali usano confini ISTAT; il loro codice R è eseguito da verifica/valida_tutti_31.R
+# 2.2: i sei laboratori spaziali usano confini ISTAT; il loro codice R è eseguito da verifica/valida_tutti.R
 # (test di equivalenza del vecchio «spatial studio» rimosso; resta nella cronologia Git).
 printf '\n=== SUCCESS: LOCAL MACROFASE A AUTOMATED CHECKS ===\n'
 if ! command -v Rscript >/dev/null; then

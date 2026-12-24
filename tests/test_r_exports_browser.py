@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R exports from all 31 labs: actual rendered code, file download and R parse.
+"""R exports from all 37 labs: actual rendered code, file download and R parse.
 
 Run after build.py. On CI use --require-r to require GNU R (base installation).
 The maximum line length in the exported R code is limited to 1000 characters,
@@ -14,9 +14,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS = (
-    'distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
-    'intervalli test regressione regressione-lp glm arma quantilica penalizzata '
-    'spline segmentata validazione knn alberi boost reti-neurali pca clustering '
+    'descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
+    'intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata '
+    'pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering '
     'dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'
 ).split()
 LIMIT = 1000
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='statatlas-r-exports-') as tmp:
             page = browser.new_page(accept_downloads=True)
             errors = []
             page.on('pageerror', lambda exc: errors.append(str(exc)))
-            page.goto('about:blank#/distribuzioni')
+            page.goto('about:blank#/descrittiva')
             page.set_content((ROOT / 'index.html').read_text(encoding='utf-8'), wait_until='load')
             for lab in LABS:
                 if lab != LABS[0]:
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix='statatlas-r-exports-') as tmp:
                     assert saved.read_text(encoding='utf-8') == source, 'download differs from displayed R'
                     files.append(saved)
                     print('PASS Moran: edited map values and downloaded R matches displayed R',flush=True)
-            assert len(LABS) == 31
+            assert len(LABS) == 37
         finally:
             browser.close()
     rscript = which('Rscript')
@@ -92,4 +92,4 @@ with tempfile.TemporaryDirectory(prefix='statatlas-r-exports-') as tmp:
         print('PASS: GNU R parsed',len(files),'real exports')
     else:
         print('INFO: Rscript not installed in this environment; actual R parsing will run in GitHub CI.')
-print('PASS: 31 laboratory exports, safe console length and live spatial export')
+print('PASS: 37 laboratory exports, safe console length and live spatial export')

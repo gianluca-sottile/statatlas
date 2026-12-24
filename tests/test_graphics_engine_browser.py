@@ -13,9 +13,9 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 LABS = (
-    "distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher "
-    "intervalli test regressione regressione-lp glm arma quantilica penalizzata "
-    "spline segmentata validazione knn alberi boost reti-neurali pca clustering "
+    "descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher "
+    "intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata "
+    "pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering "
     "dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale"
 ).split()
 
@@ -81,7 +81,7 @@ with sync_playwright() as p:
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, lab, "overflow")
                 assert not errors, (width, lab, errors)
             page.close()
-            print(f"PASS graphics routing {width}px: 31 laboratories, no exceptions or horizontal overflow")
+            print(f"PASS graphics routing {width}px: 37 laboratories, no exceptions or horizontal overflow")
 
         page = browser.new_page(viewport={"width": 1366, "height": 900}, accept_downloads=True)
         errors = []

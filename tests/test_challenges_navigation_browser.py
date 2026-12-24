@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Discoverability and context navigation, without modifying lab algorithms.
-Default: five representative lessons at phone/tablet widths; --full: all 31.
+Default: five representative lessons at phone/tablet widths; --full: all 37.
 Checks a complete focus-preserving return path and progress after answering.
 """
 from pathlib import Path
@@ -9,9 +9,9 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 LABS = [
-    'distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori',
-    'fisher','intervalli','test','regressione','regressione-lp','glm','arma',
-    'quantilica','penalizzata','spline','segmentata','validazione','knn','alberi',
+    'descrittiva','bayes','distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori',
+    'fisher','intervalli','test','due-campioni','contingenza','regressione','regressione-lp','glm','arma',
+    'quantilica','penalizzata','pcr-pls','spline','segmentata','validazione','roc','knn','alberi',
     'boost','reti-neurali','pca','clustering','dbscan','moran','lisa',
     'processi-puntuali','variogrammi','kriging','regressione-spaziale'
 ]
@@ -41,7 +41,7 @@ with sync_playwright() as playwright:
                 page.keyboard.press('Escape')
                 assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+2'),(width,id,'overflow')
                 if errors: raise AssertionError((width,id,errors[-1]))
-            print('PASS: shortcuts and accessible destinations in all 31 labs at',width,'px',flush=True)
+            print('PASS: shortcuts and accessible destinations in all 37 labs at',width,'px',flush=True)
             page.close()
         page=browser.new_page(viewport={'width':1280,'height':900})
         page.goto('about:blank#/test')

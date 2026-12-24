@@ -140,4 +140,29 @@ Object.assign(SA.englishRComments, {
   "distanza l’ordine delle fusioni può differire).": "the merge order may differ).",
   "(punti in ordine di indice, espansione FIFO, bordo al primo cluster che lo raggiunge) → stesse etichette.": "(points in index order, FIFO expansion, border assigned to first reachable cluster) → matching labels.",
 });
+// 3.0: comments of the six new laboratories.
+Object.assign(SA.englishRComments, {
+  "AUC come quota di coppie ordinate bene, errore standard di DeLong": "AUC as the share of correctly ordered pairs, with DeLong standard error",
+  "Attenzione: nel browser hai modificato i dati a mano; qui ci sono quelli generati.": "Note: you edited the data by hand in the browser; the generated data are used here.",
+  "Calibrazione: Brier e ricalibrazione logistica": "Calibration: Brier score and logistic recalibration",
+  "Classe, poi predittore X ~ N(d * y, 1): due uniformi per caso": "Class, then predictor X ~ N(d * y, 1): two uniforms per case",
+  "Coefficienti per k = 0, ..., p componenti (colonne)": "Coefficients for k = 0, ..., p components (columns)",
+  "Errori di registrazione: le ultime osservazioni sono spostate di +100": "Recording errors: the last observations are shifted by +100",
+  "Legge congiunta: p_ij = r_i c_j (1 + lambda a_i b_j), punteggi standardizzati; V = lambda / sqrt(min(r, k) - 1)": "Joint law: p_ij = r_i c_j (1 + lambda a_i b_j), standardized scores; V = lambda / sqrt(min(r, k) - 1)",
+  "Media e mediana al crescere dei dati": "Mean and median as data accumulate",
+  "Pacchetto pls (se installato): stesse stime con pls::pcr() e pls::plsr(method = \"oscorespls\")": "Package pls (if installed): same estimates with pls::pcr() and pls::plsr(method = \"oscorespls\")",
+  "Paradosso di Simpson: calcoli renali, Charig et al. (1986), dati reali": "Simpson's paradox: kidney stones, Charig et al. (1986), real data",
+  "Popolazione: autovettori V (base di coseni) e autovalori lambda di Sigma, segnale theta sui punteggi standardizzati": "Population: eigenvectors V (cosine basis) and eigenvalues lambda of Sigma, signal theta on the standardized scores",
+  "Probabilità di rifiuto esatta del test di Pearson: somma su tutte le tabelle 2 x 2 con totale n": "Exact rejection probability of Pearson's test: sum over all 2 x 2 tables with total n",
+  "R0: stessi dati di StatAtlas con R ≥ 4.1 e lo stesso seed.": "R0: same data as StatAtlas with R ≥ 4.1 and the same seed.",
+  "Riassunti: quantili di tipo 7, come nel boxplot di ggplot2": "Summaries: type 7 quantiles, as in the ggplot2 boxplot",
+  "Stesso boxplot, dati diversi: 101 valori, gli indici 1, 26, 51, 76, 101 sono i cinque numeri": "Same boxplot, different data: 101 values, indices 1, 26, 51, 76, 101 are the five numbers",
+  "Stesso risultato sulla scala delle quote: quote finali = quote iniziali x rapporto di verosimiglianza": "Same result on the odds scale: posterior odds = prior odds x likelihood ratio",
+  "Teorema di Bayes": "Bayes' theorem",
+  "Tre uniformi per persona: stato di salute, primo test, secondo test": "Three uniforms per person: health status, first test, second test",
+  "Errore di primo tipo al 5% e copertura degli intervalli; p_a = t di Student": "Type I error at 5% and interval coverage; p_a = Student's t",
+  "Errore di primo tipo al 5% e copertura degli intervalli; p_a = t per dati appaiati": "Type I error at 5% and interval coverage; p_a = paired t",
+  "Potenza al 5% e copertura degli intervalli; p_a = t di Student": "Power at 5% and interval coverage; p_a = Student's t",
+  "Potenza al 5% e copertura degli intervalli; p_a = t per dati appaiati": "Power at 5% and interval coverage; p_a = paired t"
+});
 })();

@@ -6,7 +6,7 @@ Questa guida spiega lo strumento anche a docenti che non hanno esperienza di pro
 
 ## IT — Per cominciare
 
-**Che cosa permette di fare?** StatAtlas for Teachers consente di costruire un percorso didattico personalizzato scegliendo tra i 31 laboratori interattivi. Ogni attività può comprendere una consegna, una durata, da zero a tre Challenges, e facoltativamente i parametri salvati di un esperimento. Il risultato è una **pagina HTML autonoma per gli studenti**, che può essere aperta senza collegamento Internet.
+**Che cosa permette di fare?** StatAtlas for Teachers consente di costruire un percorso didattico personalizzato scegliendo tra i 37 laboratori interattivi. Ogni attività può comprendere una consegna, una durata, da zero a tre Challenges, e facoltativamente i parametri salvati di un esperimento. Il risultato è una **pagina HTML autonoma per gli studenti**, che può essere aperta senza collegamento Internet.
 
 ### Passaggi per una prima lezione
 
@@ -42,13 +42,13 @@ Puoi costruire una sequenza con «04 · Grandi numeri e limite centrale», «06 
 
 ## EN — Getting started
 
-**What is it for?** StatAtlas for Teachers helps you assemble a custom teaching path from 31 interactive laboratories. Each activity may have instructions, a duration, zero to three Challenges, and optionally a saved experiment preset. You export a **standalone student HTML page** that runs without an Internet connection.
+**What is it for?** StatAtlas for Teachers helps you assemble a custom teaching path from 37 interactive laboratories. Each activity may have instructions, a duration, zero to three Challenges, and optionally a saved experiment preset. You export a **standalone student HTML page** that runs without an Internet connection.
 
 ### Your first teaching path
 
 1. Open `index.html` in your browser and choose **StatAtlas for Teachers** from the sidebar. Use the language toggle to switch between Italian and English.
 2. Open **Path settings**. Enter the **Path title** (required for export), Audience, Description and objectives, and choose the Student language. Close the panel using `×` or `Esc`.
-3. Under **Teaching sequence**, select one of the 31 labs and click **Add laboratory**. Add up to **24 activities**; a lab may appear more than once with different instructions.
+3. Under **Teaching sequence**, select one of the 37 labs and click **Add laboratory**. Add up to **24 activities**; a lab may appear more than once with different instructions.
 4. Select an activity in the outline. Edit **Activity title**, **Instructions for students**, and **Estimated minutes**. Choose **zero to three Challenges**, reorder with the arrows or remove an activity. Activity titles may retain their defaults.
 5. **Optional — reproducible experiments**: configure an experiment in its laboratory, then select **Add experiment to teaching path** to append an activity with that preset. Alternatively, upload a matching experiment `.json` preset inside the activity. Without one, the original laboratory defaults apply.
 6. Open **Export / Open project**. Save both the **teacher JSON** using **Save teacher JSON** and the **student HTML** using **Export student HTML**. Give the HTML to students and keep the JSON to edit later.

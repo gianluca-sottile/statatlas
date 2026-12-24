@@ -1,4 +1,4 @@
-/* StatAtlas · English scientific orientation for all 31 experiments.
+/* StatAtlas · English scientific orientation for all 37 experiments.
  * The numerical models and the Italian source text remain authoritative.
  * This dataset is an independently edited English companion, not a wholesale
  * translation of the Italian Challenges, formulas or R scripts.
@@ -6,16 +6,34 @@
 var SA = window.SA || (window.SA = {});
 SA.english = {
   parts: {
-    I: ['Probability', 'Probability laws, dependence and how random variables are simulated.'],
+    I: ['Data and probability', 'Summarizing data, conditional probability, probability laws, dependence and simulation.'],
     II: ['Sampling', 'Sample size, limiting results and goodness-of-fit diagnostics.'],
-    III: ['Statistical inference', 'Estimation, likelihood, confidence intervals and hypothesis tests.'],
+    III: ['Statistical inference', 'Estimation, likelihood, confidence intervals, tests, two-sample comparisons and contingency tables.'],
     IV: ['Statistical models', 'Regression, generalized models and time series.'],
-    V: ['Modern regression', 'Quantiles, shrinkage, nonlinearity and structural changes.'],
-    VI: ['Supervised learning', 'Prediction, validation, neighbours, ensembles and neural networks.'],
+    V: ['Modern regression', 'Quantiles, shrinkage, latent components, nonlinearity and structural changes.'],
+    VI: ['Supervised learning', 'Prediction, validation, thresholds and calibration, neighbours, ensembles and neural networks.'],
     VII: ['Dimension reduction and clustering', 'Low-dimensional representations and unsupervised groups.'],
     VIII: ['Spatial statistics', 'Spatial dependence, point patterns, interpolation and regression.']
   },
   labs: {
+    'descrittiva': {
+      title: "Describing data",
+      blurb: "Mean, median, quartiles, histogram and boxplot on points you can drag: what a summary keeps and what it loses.",
+      question: "Which numbers describe a data set well, and what is lost when we summarize it?",
+      experiment: "Collect the observations one at a time, then drag the largest one away and compare how the mean, the median, the histogram and the boxplot react.",
+      essential: "The mean is the balance point of the data and reacts to every value in proportion to its distance. The median splits the ordered data in half and ignores how far the extremes are. A boxplot shows five numbers and the distant points, not the shape: very different data sets can share the same boxplot.",
+      advanced: "The mean minimizes the sum of squared deviations and the median the sum of absolute deviations. The breakdown point is 1/n for the mean, about 1/2 for the median and about 1/4 for the interquartile range. Histogram bin widths of order n^(-1/3) minimize the integrated squared error for smooth densities.",
+      limit: "Outlier rules flag points to check, not points to delete. A boxplot cannot reveal separate groups, and a histogram depends on the chosen bins."
+    },
+    'bayes': {
+      title: "Conditional probability and Bayes",
+      blurb: "A diagnostic test on a thousand people: sensitivity, specificity, prevalence and the probability of being ill after a positive result.",
+      question: "If a diagnostic test is positive, how likely is it that the person is really ill?",
+      experiment: "Fix the test, choose a prevalence and examine the population one person at a time. Count the ill people among the positives and compare with Bayes’ theorem.",
+      essential: "Sensitivity is computed among the ill; the probability a patient cares about is computed among the positives. When the disease is rare the healthy are so many that a few errors among them produce most of the positives, and a positive result can still leave the disease unlikely.",
+      advanced: "On the odds scale the update is a product: posterior odds equal prior odds times the likelihood ratio, sensitivity divided by one minus specificity. With tests that are independent given the health status, likelihood ratios multiply and log odds add up.",
+      limit: "Repeating a test helps only if its errors are independent given the health status. Prevalence must refer to the group the person belongs to. The data are simulated and must not guide clinical decisions."
+    },
     distribuzioni: {
       title: 'Distributions and their relationships',
       blurb: 'Seventeen probability laws: probability mass or density, cumulative distribution, inversion sampling and relationships among models.',
@@ -97,6 +115,24 @@ SA.english = {
       advanced: 'For a specified standardized effect, increasing n moves the distribution of the Z-statistic under the alternative while its null calibration remains fixed.',
       limit: 'A p-value is not the probability that the null hypothesis is true; a nonsignificant result is not proof of no effect.'
     },
+    'due-campioni': {
+      title: "Comparing two samples",
+      blurb: "Student, Welch, paired data and permutations on the same data: which test keeps the 5% promise, and how large the difference is.",
+      question: "Two groups have different means: is the difference real or due to chance, and how large is it?",
+      experiment: "Keep the true difference at zero and compare how often the three tests reject. Then change the variance ratio and the sample sizes, and finally switch to paired data.",
+      essential: "Student’s t assumes equal variances: with unequal sizes its real error rate can move far from 5%. Welch’s t does not need that assumption. With paired data the difference within each pair is what matters, and ignoring the pairs wastes information.",
+      advanced: "A permutation test is exact when the two distributions are equal under the null, not merely their means. With unequal variances, permuting the difference in means inherits Student’s problem; permuting the Welch statistic restores the level asymptotically.",
+      limit: "A large p-value does not show that the groups are equal: read the interval. Do not choose the test after a preliminary test on the variances, and do not use these tests on dependent observations."
+    },
+    'contingenza': {
+      title: "Contingency tables",
+      blurb: "Observed and expected counts, χ², Fisher’s exact test, Cramér’s V and Simpson’s paradox on real data.",
+      question: "Are two categorical variables associated, or is the table compatible with independence?",
+      experiment: "Draw tables from a known population and compare how often each test rejects, first without and then with a real association. Finally change the composition of group A in Simpson’s paradox.",
+      essential: "The expected count of a cell is the row total times the column total divided by n. X² adds up the squared deviations, each divided by its expected count. It measures evidence and grows with n; Cramér’s V measures the strength of the association.",
+      advanced: "The chi-square reference is asymptotic and depends on the expected counts. Fisher’s test conditions on the margins: its level is guaranteed but, being discrete, it is usually well below 5%. Under independence the average estimated V is positive, not zero.",
+      limit: "Cells must contain counts of distinct units. An association can reverse when different subgroups are merged, and no test detects this: one needs to know how cases were assigned to groups."
+    },
     regressione: {
       title: 'Interactive linear regression',
       blurb: 'Drag observations, examine leverage and Cook’s distance, and distinguish confidence bands from prediction intervals.',
@@ -151,6 +187,15 @@ SA.english = {
       advanced: 'The loss normalization and penalty scaling must match when comparing solutions across implementations. Ridge with positive penalty adds strict convexity; lasso uniqueness requires further conditions.',
       limit: 'A selected variable is not automatically a statistically significant or causal predictor.'
     },
+    'pcr-pls': {
+      title: "PCR and PLS",
+      blurb: "Many correlated predictors, a few combinations: choose them by their variance or by their link with the response?",
+      question: "With many correlated predictors, which combinations should we regress on?",
+      experiment: "Choose where the signal lies, draw training samples and compare the prediction error of the two methods for every number of components.",
+      essential: "Principal components regression picks directions that explain the predictors; partial least squares picks directions with the largest covariance with the response. If the signal lies in a low-variance direction, PCR finds it late and PLS sooner. With all components both equal least squares.",
+      advanced: "PCR keeps the first k terms of the singular value expansion of least squares, while ridge shrinks them gradually. PLS solves least squares in a Krylov subspace, depends nonlinearly on y, and therefore has more effective degrees of freedom than its number of components.",
+      limit: "High variance does not mean predictive value, and neither method selects variables. Components must be recomputed inside each fold, and predictors with different units should be standardized first."
+    },
     spline: {
       title: 'Nonparametric regression and splines',
       blurb: 'Polynomial, spline and kernel smoothing; complexity, effective degrees of freedom and cross-validation.',
@@ -177,6 +222,15 @@ SA.english = {
       essential: 'Training error is optimistic for a model selected on those same data. Cross-validation can guide model choice, while a truly untouched test set evaluates the selected procedure.',
       advanced: 'When folds have different sizes, pooled cross-validation error must weight each fold according to the number of held-out observations. Reusing a test set for tuning invalidates its independence.',
       limit: 'Even a flawless validation protocol cannot correct a fundamentally inadequate candidate model family.'
+    },
+    'roc': {
+      title: "ROC, thresholds and calibration",
+      blurb: "A threshold to drag, ROC, precision and reliability: ranking cases well and stating honest probabilities are different qualities.",
+      question: "How do we judge a model that returns a probability, and where should the threshold go?",
+      experiment: "Collect new cases, drag the threshold and follow the point on both curves. Then make the probabilities overconfident and compare the ROC curve with the reliability diagram.",
+      essential: "Discrimination asks whether class 1 cases receive higher scores; calibration asks whether stated probabilities match observed frequencies. The ROC curve measures only the first. The threshold is a decision that depends on the cost of the two errors, not a property of the model.",
+      advanced: "The AUC equals the Mann–Whitney probability of ranking a pair correctly and is invariant under increasing transformations. With cost c for a false negative and 1 for a false positive, calibrated probabilities should be cut at 1/(1+c). The Brier score is a proper scoring rule.",
+      limit: "A high AUC does not certify the probabilities, and accuracy is misleading with a rare class. Choose the threshold on data other than those used to evaluate the model."
     },
     knn: {
       title: 'k-nearest neighbours',

@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
 NAMES = ('regressione regressione-lp glm quantilica penalizzata spline segmentata '
          'validazione knn alberi boost reti-neurali pca clustering dbscan').split()
-EXPECTED = [10,50,50,50,50,50,50,100,100,100,100,100,50,50,250]  # 2.3: LAB 25 n = 250 (DBSCAN efficace)
-ANIMATED = ('distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
-            'intervalli test regressione regressione-lp glm arma quantilica penalizzata '
-            'spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan').split()
+EXPECTED = [10,50,50,50,50,50,50,100,100,100,100,100,50,50,250]  # 2.3: LAB 31 n = 250 (DBSCAN efficace)
+ANIMATED = ('descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
+            'intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata '
+            'pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan').split()
 
 def go(page, lab):
     page.evaluate("lab => location.hash='#/' + lab", lab)
@@ -103,6 +103,6 @@ with sync_playwright() as p:
                 assert counter.text_content()!=before or not play.is_enabled(),(lab,i,'counter did not advance',before)
             assert not errors,(lab,errors)
         print('PASS 15 lab: standard n; B/epoche, N e delta defaults')
-        print('PASS 25 lab: contatore presente e ciclo animato reattivo; contatori spaziali 26-28',timings)
+        print('PASS 31 lab: contatore presente e ciclo animato reattivo; contatori spaziali 32-34',timings)
     finally:
         browser.close()

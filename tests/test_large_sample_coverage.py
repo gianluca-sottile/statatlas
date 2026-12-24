@@ -11,7 +11,7 @@ from scipy.stats import binom, poisson, norm, chi2
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-source = (ROOT/'src/labs/08-intervalli.js').read_text(encoding='utf-8')
+source = (ROOT/'src/labs/10-intervalli.js').read_text(encoding='utf-8')
 needle = "  SA.registerLab('intervalli', {"
 assert source.count(needle) == 1
 source = source.replace(needle, "  SA.__coverageTest = function(method, n, p) { "

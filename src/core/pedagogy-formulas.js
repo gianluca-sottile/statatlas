@@ -4,6 +4,8 @@
 (function(){
  var SA=window.SA||(window.SA={});
  var formulas={
+  "descrittiva": "\\sum_{i=1}^{n}(x_i-c)^2=\\sum_{i=1}^{n}(x_i-\\bar{x})^2+n(\\bar{x}-c)^2",
+  "bayes": "P(M\\mid +)=\\frac{P(+\\mid M)P(M)}{P(+\\mid M)P(M)+P(+\\mid S)P(S)}",
   "distribuzioni": "P(a<X\\le b)=F(b)-F(a)",
   "bivariata": "\\mathrm{Var}(Y\\mid X=x)=\\sigma_Y^2(1-\\rho^2)",
   "simulazione": "\\mathrm{Var}(Z)=\\mathrm{E}[\\mathrm{Var}(Z\\mid U)]+\\mathrm{Var}(\\mathrm{E}[Z\\mid U])",
@@ -13,15 +15,19 @@
   "fisher": "I(\\theta)=\\mathrm{E}[U(\\theta)^2]=-\\mathrm{E}[\\ell\\prime\\prime(\\theta)]",
   "intervalli": "\\mathrm{Cov}_\\theta(C)=\\mathrm{P}_\\theta(\\theta\\in C(X))",
   "test": "\\pi(\\theta)=P_\\theta(T\\in R)",
+  "due-campioni": "t_W=\\frac{\\bar{x}_1-\\bar{x}_2-\\delta_0}{\\sqrt{s_1^2/n_1+s_2^2/n_2}}",
+  "contingenza": "X^2=\\sum_{i,j}\\frac{(n_{ij}-n_{i\\cdot}n_{\\cdot j}/n)^2}{n_{i\\cdot}n_{\\cdot j}/n}",
   "regressione": "\\hat{\\beta}=(X^\\top X)^{-1}X^\\top y",
   "regressione-lp": "\\hat\\beta_p=\\argmin_\\beta \\sum_{i=1}^{n}|y_i-x_i^\\top\\beta|^p",
   "glm": "g(\\mu_i)=x_i^\\top\\beta",
   "arma": "\\gamma_{AR(1)}(h)=\\frac{\\sigma_\\varepsilon^2\\phi^{|h|}}{1-\\phi^2}",
   "quantilica": "\\rho_\\tau(u)=u(\\tau-\\mathbf{1}_{u<0})",
   "penalizzata": "\\hat\\beta=\\argmin_\\beta \\{\\tfrac{1}{2n}\\|y-X\\beta\\|_2^2+\\lambda[\\alpha\\|\\beta\\|_1+\\tfrac{1-\\alpha}{2}\\|\\beta\\|_2^2]\\}",
+  "pcr-pls": "\\hat\\beta_{PCR}^{(k)}=\\sum_{j=1}^{k}\\frac{u_j^\\top y}{d_j}\\,v_j,\\qquad w_1^{PLS}\\propto X^\\top y",
   "spline": "\\hat f=\\argmin_f \\{\\sum_{i=1}^n(y_i-f(x_i))^2+\\lambda J(f)\\}",
   "segmentata": "\\mathrm{E}(Y_i\\mid x_i)=\\beta_0+\\beta_1 x_i+\\delta(x_i-\\psi)_+",
   "validazione": "\\widehat R_{CV}(\\lambda)=\\frac{1}{n}\\sum_{k=1}^K n_k R_k(\\lambda)",
+  "roc": "\\mathrm{AUC}=P(p_1>p_0)+\\tfrac{1}{2}P(p_1=p_0)",
   "knn": "\\hat P(Y=c\\mid x)=\\frac{1}{k}\\sum_{i\\in N_k(x)}1(y_i=c)",
   "alberi": "\\mathrm{Var}(\\bar T_B)=v\\left(\\rho+\\frac{1-\\rho}{B}\\right)",
   "boost": "F_m=F_{m-1}+\\nu h_m",
@@ -39,6 +45,12 @@
  Object.keys(formulas).forEach(function(id) { if (SA.pedagogy[id]) SA.pedagogy[id].formula=formulas[id]; });
 
  var qualifications={
+   "descrittiva":"L’identità vale per ogni insieme finito di numeri, senza ipotesi probabilistiche: mostra che il minimo in c è la media. La mediana minimizza invece la somma degli scarti assoluti e può non essere unica quando n è pari.",
+   "bayes":"M e S sono eventi complementari e la probabilità di un test positivo è maggiore di zero. Sensibilità e specificità devono riferirsi alla stessa popolazione a cui si applica la prevalenza.",
+   "due-campioni":"Sotto normalità la legge di t_W è approssimata da una t con gradi di libertà di Welch–Satterthwaite. È esattamente una t solo in casi particolari; per numerosità grandi è asintoticamente normale con varianze finite.",
+   "contingenza":"La formula richiede totali di riga e di colonna positivi. Il riferimento χ² con (r − 1)(k − 1) gradi di libertà è asintotico e presuppone conteggi di unità indipendenti.",
+   "pcr-pls":"X e y sono centrati, X = UDVᵀ ha rango almeno k e i valori singolari d₁ ≥ … ≥ d_k sono positivi. Nel laboratorio i predittori sono solo centrati: se hanno unità diverse vanno prima standardizzati.",
+   "roc":"p₁ e p₀ sono i punteggi di due casi indipendenti, uno della classe 1 e uno della classe 0. L’AUC non dipende dalla prevalenza né dalla calibrazione e non indica quale soglia usare.",
    "bivariata":"La varianza condizionata σ_Y²(1−ρ²) vale per una normale bivariata con σ_X,σ_Y positive e |ρ|<1; nel caso standardizzato σ_Y²=1. Non vale per una congiunta arbitraria.",
    "lgn-tcl":"La normalizzazione classica del TCL richiede varianza finita, campioni iid e σ positiva; il laboratorio presenta casi di fallimento.",
    "fisher":"L'identità tra varianza dello score e curvatura media richiede ipotesi di regolarità e giustificazione dello scambio derivata-integrale.",

@@ -1,4 +1,4 @@
-/* Reproducible structural inventory of the 31 scientific content files.
+/* Reproducible structural inventory of the 37 scientific content files.
  * This is NOT an automated proof-checker or a peer review of derivations. */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..'),ctx={window:{}};vm.createContext(ctx);
@@ -23,11 +23,11 @@ for(const item of ids){
  if(rec.objectives<3||rec.exercises<3||rec.references<3||rec.guide!==4||!rec.formula)throw new Error('editorial deficiency '+item.id);
  rows.push(rec);
 }
-if(rows.length!==31)throw new Error('expected 31 laboratories, found '+rows.length);
+if(rows.length!==37)throw new Error('expected 37 laboratories, found '+rows.length);
 const fields=Object.keys(rows[0]);
 const csv=fields.map(escape).join(',')+'\n'+rows.map(r=>fields.map(k=>escape(r[k])).join(',')).join('\n')+'\n';
 fs.mkdirSync(path.join(ROOT,'docs'),{recursive:true});
-fs.writeFileSync(path.join(ROOT,'docs/AUDIT_31_MATRICE.csv'),csv);
+fs.writeFileSync(path.join(ROOT,'docs/AUDIT_MATRICE.csv'),csv);
 const summary={labs:rows.length,objectives:rows.reduce((x,r)=>x+r.objectives,0),exercises:rows.reduce((x,r)=>x+r.exercises,0),references:rows.reduce((x,r)=>x+r.references,0),qualifiedEquations:rows.filter(r=>r.qualification).length,chapterMinimumAdvanced:Math.min(...rows.map(r=>r.supplementalAdvancedWords))};
 console.log('Scientific structural audit:',summary);
-console.log('Matrix written: docs/AUDIT_31_MATRICE.csv');
+console.log('Matrix written: docs/AUDIT_MATRICE.csv');

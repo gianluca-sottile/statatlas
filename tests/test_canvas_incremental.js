@@ -15,7 +15,7 @@ function loadLab(file, lab, hook) {
   assert(src.includes(marker));
   vm.runInThisContext(src.replace(marker, '  ' + hook + '\n' + marker), {filename:file});
 }
-loadLab('02-bivariata.js', 'bivariata', `SA.__testBi = {
+loadLab('04-bivariata.js', 'bivariata', `SA.__testBi = {
   init: function(p) { S = newState(p); }, step: step, get: function() { return S; }
 };`);
 for (const model of ['norm', 'quad']) {
@@ -28,7 +28,7 @@ for (const model of ['norm', 'quad']) {
   }
   assert.deepEqual([...s.cx],[...cx]); assert.deepEqual([...s.cy],[...cy]);
 }
-loadLab('13-arma.js', 'arma', `SA.__testArma = {
+loadLab('17-arma.js', 'arma', `SA.__testArma = {
   init: function(p) { S = newState(p); }, step: step, get: function() { return S; }
 };`);
 for (const spec of [{p1:0.8,p2:0,th:0,th2:0,d:0,T:5000,seed:44}, {p1:1.2,p2:-0.6,th:0,th2:0,d:0,T:5000,seed:44}]) {
@@ -53,7 +53,7 @@ SA.flow={canvas:function(box,w,h){const c=new FakeCanvas();c.width=w;c.height=h;
 const theme={sans:'sans-serif',serif:'serif',rule:'#ddd',rule_2:'#aaa',ink_2:'#333',ink_3:'#666',c1:'#456',c2:'#f00',c3:'#0a0',c_theory:'#222',accent:'#a0a'};
 SA.theme=Object.assign(()=>theme,{_key:'light'});
 SA.plot={size:()=>null,ticks:()=>[0,0.5,1]};
-loadLab('03-simulazione.js','simulazione',`SA.__testMc={
+loadLab('05-simulazione.js','simulazione',`SA.__testMc={
   init:function(s,f){S=s;figA=f;mcCanvas=mcLayer=mcMissLayer=mcData=null;mcLayerKey='';mcDrawn=mcFrom=0;},
   draw:drawMcSquare, cache:function(){return {canvas:mcCanvas,layer:mcLayer,miss:mcMissLayer,from:mcFrom,drawn:mcDrawn};}
 };`);

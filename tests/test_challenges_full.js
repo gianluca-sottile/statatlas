@@ -9,7 +9,7 @@ ctx.window.SA.ui={runner:o=>({o})};
 vm.runInContext(fs.readFileSync(path.join(dir,'challenges-curriculum.js'),'utf8'),ctx,{filename:'challenges-curriculum.js'});
 const C=ctx.window.SA.challenges, bank=C.bank;
 const ids=Object.keys(bank), pilots=new Set(['intervalli','validazione','kriging']);
-assert.equal(ids.length,31);
+assert.equal(ids.length,37);
 let checks=0;
 for (const id of ids) {
   const cards=bank[id];assert.equal(cards.length,3);checks++;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline browser test of editorial content in all 31 labs.
+"""Offline browser test of editorial content in all 37 labs.
 
 Loads the built single-file index.html directly: no HTTP or external network,
 therefore it also validates the promised offline usage model. The six unified
@@ -13,9 +13,9 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS = (
-    'distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
-    'intervalli test regressione regressione-lp glm arma quantilica penalizzata '
-    'spline segmentata validazione knn alberi boost reti-neurali pca clustering '
+    'descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher '
+    'intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata '
+    'pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering '
     'dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'
 ).split()
 SPATIAL = set(LABS[-6:])
@@ -23,9 +23,9 @@ SPATIAL = set(LABS[-6:])
 async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--start',type=int,default=1)
-    parser.add_argument('--stop',type=int,default=31)
+    parser.add_argument('--stop',type=int,default=37)
     args=parser.parse_args()
-    assert 1<=args.start<=args.stop<=31
+    assert 1<=args.start<=args.stop<=37
     failures=[]
     source=(ROOT/'index.html').read_text(encoding='utf-8')
     async with async_playwright() as pw:
@@ -36,7 +36,7 @@ async def main():
             page=await browser.new_page(viewport={'width':1420,'height':900})
             problems=[]
             page.on('pageerror',lambda e: problems.append(str(e)))
-            await page.goto('about:blank#/distribuzioni')
+            await page.goto('about:blank#/descrittiva')
             await page.set_content(source,wait_until='load')
             for i,lab in enumerate(LABS,1):
                 if not args.start<=i<=args.stop: continue
@@ -74,9 +74,9 @@ async def main():
             # Screenshots are optional evidence and are stored in docs/.
             await page.evaluate('location.hash="#/regressione-spaziale"')
             await page.wait_for_function('SA.currentLab==="regressione-spaziale"')
-            await page.screenshot(path=str(ROOT/'docs/AUDIT31_DESKTOP.png'),full_page=False)
+            await page.screenshot(path=str(ROOT/'docs/AUDIT_DESKTOP.png'),full_page=False)
             await page.set_viewport_size({'width':390,'height':844})
-            await page.screenshot(path=str(ROOT/'docs/AUDIT31_MOBILE.png'),full_page=False)
+            await page.screenshot(path=str(ROOT/'docs/AUDIT_MOBILE.png'),full_page=False)
             await page.close()
         finally:
             await browser.close()

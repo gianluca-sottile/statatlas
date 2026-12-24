@@ -1,4 +1,4 @@
-/* Macrofase B — validazione curricolare offline per i 31 laboratori. */
+/* Macrofase B — validazione curricolare offline per i 37 laboratori. */
 const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert');
@@ -12,7 +12,7 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/core/app.js'), 'utf8'), ctx
 const sa = ctx.window.SA;
 const catalog = sa.catalog.flatMap(p => p.labs);
 const entries = sa.courseBridge.map;
-assert.strictEqual(catalog.length, 31);
+assert.strictEqual(catalog.length, 37);
 assert.strictEqual(JSON.stringify(Object.keys(entries).sort()), JSON.stringify(catalog.map(x => x.id).sort()));
 const kinds = new Set();
 let links = 0;
@@ -36,4 +36,4 @@ assert(kinds.size===2);
 assert(entries['reti-neurali'].lessons.includes(62));
 assert(['moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale']
   .every(id => entries[id].alignment === 'foundation'));
-console.log(`PASS: ${catalog.length} lab course bridges, ${links} mapped lesson links, 31 reproducible worksheets`);
+console.log(`PASS: ${catalog.length} lab course bridges, ${links} mapped lesson links, 37 reproducible worksheets`);

@@ -1,4 +1,4 @@
-// Estrae, per ogni laboratorio, il codice R e la tabella dopo «Completa» (lab 17: anche il bootstrap; lab 24: anche le 20 inizializzazioni).
+// Estrae, per ogni laboratorio, il codice R e la tabella dopo «Completa» (lab 22: anche il bootstrap; lab 30: anche le 20 inizializzazioni).
 // Uso: NODE_PATH=<jsdom> node tests/estrai_per_verifica_R.js index.html '["distribuzioni", …]' estrazione.json
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.argv[2],'utf8');

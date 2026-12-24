@@ -1,7 +1,7 @@
 /* Macrofase A e mobile (2.2): contratto statico.
  * Runner con budget per frame ed errori dichiarati; cache del tema; sostituzione atomica degli svg; animazioni
- * solo grafiche con prefers-reduced-motion; barra comandi fissa e pannelli richiudibili nei lab 26–31;
- * pannello parametri richiudibile e trasporto persistente fino a 900 px nei lab 01–25. */
+ * solo grafiche con prefers-reduced-motion; barra comandi fissa e pannelli richiudibili nei lab 32–37;
+ * pannello parametri richiudibile e trasporto persistente fino a 900 px nei lab 01–31. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const r=f=>fs.readFileSync(f,'utf8');
@@ -15,18 +15,18 @@ assert.ok(/function smoothHeights/.test(plot)&&/1 - Math\.exp\(-dt \/ TAU\)/.tes
 assert.ok(/prefers-reduced-motion/.test(anim)&&!/RRNG|rng/.test(anim),'animazione solo grafica');
 assert.ok(build.includes('core/animation.js'));
 assert.ok(/function mobileDock/.test(kit)&&/function collapsible/.test(kit)&&/max-width: 900px/.test(kit));
-for(const f of ['26-moran','27-lisa','28-processi-puntuali','29-variogrammi','30-kriging','31-regressione-spaziale']){
+for(const f of ['32-moran','33-lisa','34-processi-puntuali','35-variogrammi','36-kriging','37-regressione-spaziale']){
   const s=r('src/labs/'+f+'.js');assert.ok(/K\.mobileDock\(/.test(s)&&/K\.collapsible\(/.test(s)&&/dock\.destroy\(\)/.test(s),f+' senza barra mobile');
 }
 assert.ok(/\.geo-dock:not\(\[hidden\]\)/.test(css)&&/mo-collapsed > :not\(h3\)/.test(css)&&/ux-modal-open \.geo-dock/.test(css));
 assert.ok(/max-width: 900px/.test(mt)&&/controls-toggle/.test(mt)&&/controls-collapsed > :not\(\.controls-toggle\):not\(\.transport\)/.test(mtcss));
-const flow=r('src/core/flow.js'),l10=r('src/labs/10-regressione.js'),app=r('src/core/app.js');
+const flow=r('src/core/flow.js'),l10=r('src/labs/14-regressione.js'),app=r('src/core/app.js');
 assert.ok(/drawImage/.test(flow)&&/function layer/.test(flow)&&/function duration/.test(flow)&&build.includes('core/flow.js'),'motore canvas di Simul2000');
-assert.ok(/drawEllipses/.test(l10)&&/-2 \* Math\.log\(1 - pc\[0\]\)/.test(l10)&&/S\.in95/.test(l10),'ellissi di equiprobabilità nel lab 10');
+assert.ok(/drawEllipses/.test(l10)&&/-2 \* Math\.log\(1 - pc\[0\]\)/.test(l10)&&/S\.in95/.test(l10),'ellissi di equiprobabilità nel lab 14');
 assert.ok(/function mapList/.test(app)&&/max-width: 760px/.test(app),'mappa dei laboratori per smartphone');
 assert.ok(/SPEED_DEFAULT = 20/.test(ui)&&/r\.tweenDur = function/.test(ui)&&/function flowKeys/.test(plot),'velocità 20 e scivolata degli elementi con chiave');
-for(const f of ['04-lgn-tcl','06-stimatori','08-intervalli','11-regressione-lp','12-glm','14-quantilica','17-segmentata','23-pca','24-clustering']) assert.ok(/data-flow/.test(r('src/labs/'+f+'.js')),f+' senza elementi che scivolano');
-const lay=r('src/styles/layout.css'),l13=r('src/labs/13-arma.js');
+for(const f of ['06-lgn-tcl','08-stimatori','10-intervalli','15-regressione-lp','16-glm','18-quantilica','22-segmentata','29-pca','30-clustering']) assert.ok(/data-flow/.test(r('src/labs/'+f+'.js')),f+' senza elementi che scivolano');
+const lay=r('src/styles/layout.css'),l13=r('src/labs/17-arma.js');
 assert.ok(/function arrangeFigures/.test(app)&&/fig-rail/.test(lay)&&/scroll-snap-type: x mandatory/.test(lay)&&/--fig-max-h/.test(lay)&&build.includes('styles/layout.css'),'griglia dei grafici, nastro su smartphone, altezze uniformi');
-assert.ok(/SA\.flow\.scene\(drawAll\)/.test(l13)&&/S\.SH\[h\] \+= x \* S\.x\[k - h\]/.test(l13)&&/Autocorrelazione parziale φ₂₂/.test(l13),'lab 13 a quattro finestre come Simul2000');
+assert.ok(/SA\.flow\.scene\(drawAll\)/.test(l13)&&/S\.SH\[h\] \+= x \* S\.x\[k - h\]/.test(l13)&&/Autocorrelazione parziale φ₂₂/.test(l13),'lab 17 a quattro finestre come Simul2000');
 console.log('PASS Macrofase A (runner, tema, svg, animazioni) e mobile (barra fissa, pannelli a scomparsa, 900 px)');

@@ -1,13 +1,13 @@
-# StatAtlas · LAB 21 — verifica autonoma JS ↔ R (generata da tests/gen_boost_reference.js)
+# StatAtlas · LAB 27 — verifica autonoma JS ↔ R (generata da tests/gen_boost_reference.js)
 # Avvio: Rscript verifica/verifica_gradient_boosting.R
 # Nessuna dipendenza aggiuntiva. I tre scenari hanno dati e seed deterministici.
 # ───────────────────── Scenario sine ─────────────────────
 local({
-# StatAtlas · Lab 21 — Gradient boosting didattico (R0 dati, R2 regole CART)
+# StatAtlas · Lab 27 — Gradient boosting didattico (R0 dati, R2 regole CART)
 # Regole identiche al browser per le foglie e gli split; non eguaglianza con gbm/xgboost.
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(2026)
-n <- 120; nval <- 100; ntest <- 220
-B <- 100; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
+n <- 100; nval <- 100; ntest <- 220
+B <- 1000; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
 family <- "gaussian"; sigma <- 0.4
 f <- function(x) 1.4 * sin(1.6 * x) + 0.25 * x
 xtr <- runif(n, -2, 2); xva <- runif(nval, -2, 2); xte <- runif(ntest, -2, 2)
@@ -63,10 +63,10 @@ legend("topright", legend = c("training", "validazione", "test"), col = c("#327E
 # Fine: confrontare con gbm/xgboost richiede specificare obiettivo e update di foglia (R3).
 
 # R2: confronto dei risultati del browser sullo stesso scenario di riferimento
-atteso_F0 <- -0.12094570797824605
-atteso_iniziale <- c(1.6396809684615643, 1.5163942583538752, 1.7669493704662016)
-atteso_ultimo <- c(0.089912655344175210, 0.21850849646006673, 0.19444286578802353)
-atteso_best <- 46L; atteso_loss_best <- c(0.21306750125532772, 0.18840961644897988)
+atteso_F0 <- -0.033206062919276608
+atteso_iniziale <- c(1.3921699768762101, 1.5813176699941158, 1.7555822750753987)
+atteso_ultimo <- c(0.027636595088993899, 0.26586376722769950, 0.22214233062346148)
+atteso_best <- 74L; atteso_loss_best <- c(0.23024309896771655, 0.19170284044276584)
 tolleranza <- 1e-6
 stopifnot(abs(F0 - atteso_F0) < tolleranza)
 stopifnot(max(abs(as.numeric(hist[1, 2:4]) - atteso_iniziale)) < tolleranza)
@@ -79,11 +79,11 @@ cat('OK: scenario sine — baseline, perdite, selezione e test indipendente corr
 
 # ───────────────────── Scenario step ─────────────────────
 local({
-# StatAtlas · Lab 21 — Gradient boosting didattico (R0 dati, R2 regole CART)
+# StatAtlas · Lab 27 — Gradient boosting didattico (R0 dati, R2 regole CART)
 # Regole identiche al browser per le foglie e gli split; non eguaglianza con gbm/xgboost.
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(2026)
-n <- 120; nval <- 100; ntest <- 220
-B <- 100; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
+n <- 100; nval <- 100; ntest <- 220
+B <- 1000; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
 family <- "gaussian"; sigma <- 0.4
 f <- function(x) 0.35 * x + ifelse(x > 0.25, 1, -0.5)
 xtr <- runif(n, -2, 2); xva <- runif(nval, -2, 2); xte <- runif(ntest, -2, 2)
@@ -139,10 +139,10 @@ legend("topright", legend = c("training", "validazione", "test"), col = c("#327E
 # Fine: confrontare con gbm/xgboost richiede specificare obiettivo e update di foglia (R3).
 
 # R2: confronto dei risultati del browser sullo stesso scenario di riferimento
-atteso_F0 <- 0.050299625722643702
-atteso_iniziale <- c(1.4067069300923769, 1.3914768388541077, 1.3912368445700873)
-atteso_ultimo <- c(0.098326007732244022, 0.20238522383147292, 0.18239250208683122)
-atteso_best <- 27L; atteso_loss_best <- c(0.19039764427602104, 0.17754852329681151)
+atteso_F0 <- 0.13406383618426262
+atteso_iniziale <- c(1.2520137713166937, 1.3013210025406139, 1.4833558773054458)
+atteso_ultimo <- c(0.034970956592189587, 0.25776414966355948, 0.23144050697878724)
+atteso_best <- 43L; atteso_loss_best <- c(0.20815400915328161, 0.19513642190944328)
 tolleranza <- 1e-6
 stopifnot(abs(F0 - atteso_F0) < tolleranza)
 stopifnot(max(abs(as.numeric(hist[1, 2:4]) - atteso_iniziale)) < tolleranza)
@@ -155,11 +155,11 @@ cat('OK: scenario step — baseline, perdite, selezione e test indipendente corr
 
 # ───────────────────── Scenario binary ─────────────────────
 local({
-# StatAtlas · Lab 21 — Gradient boosting didattico (R0 dati, R2 regole CART)
+# StatAtlas · Lab 27 — Gradient boosting didattico (R0 dati, R2 regole CART)
 # Regole identiche al browser per le foglie e gli split; non eguaglianza con gbm/xgboost.
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(2026)
-n <- 120; nval <- 100; ntest <- 220
-B <- 100; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
+n <- 100; nval <- 100; ntest <- 220
+B <- 1000; eta <- 0.1; maxDepth <- 2; minLeaf <- 8
 family <- "binary"; sigma <- 0.4
 f <- function(x) plogis(2.5 * sin(1.5 * x) + 0.45 * x)
 xtr <- runif(n, -2, 2); xva <- runif(nval, -2, 2); xte <- runif(ntest, -2, 2)
@@ -215,10 +215,10 @@ legend("topright", legend = c("training", "validazione", "test"), col = c("#327E
 # Fine: confrontare con gbm/xgboost richiede specificare obiettivo e update di foglia (R3).
 
 # R2: confronto dei risultati del browser sullo stesso scenario di riferimento
-atteso_F0 <- -0.16705408466316632
-atteso_iniziale <- c(0.68967092835702570, 0.69830205606462314, 0.69739085196646056)
-atteso_ultimo <- c(0.28296124619064250, 0.39946452550171258, 0.38461843064560908)
-atteso_best <- 100L; atteso_loss_best <- c(0.39946452550171258, 0.38461843064560908)
+atteso_F0 <- -0.16034265007517937
+atteso_iniziale <- c(0.68994375845839973, 0.68513347895614429, 0.70000161559947760)
+atteso_ultimo <- c(0.12722154413818035, 0.46109817329060737, 0.42918026059366809)
+atteso_best <- 98L; atteso_loss_best <- c(0.37620818681393764, 0.37751344597311814)
 tolleranza <- 1e-6
 stopifnot(abs(F0 - atteso_F0) < tolleranza)
 stopifnot(max(abs(as.numeric(hist[1, 2:4]) - atteso_iniziale)) < tolleranza)

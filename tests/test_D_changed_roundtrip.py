@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from sys import argv
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text()
-LABS='''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
+LABS='''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
 GEO_ACTIONS={'moran':['Crea un gruppo simile'],'lisa':['Rendi diverso questo comune'],'processi-puntuali':['Un evento','Un evento'],
  'variogrammi':['Coppia a caso','Sposta il sensore selezionato'],'kriging':['Dove l’incertezza è massima','Aggiungi qui il sensore'],
  'regressione-spaziale':['Mostra dove sono']}
@@ -24,7 +24,7 @@ with sync_playwright() as p:
  for i,lab in enumerate(LABS,1):
   page.evaluate('(id)=>location.hash="#/"+id',lab)
   page.wait_for_function('(id)=>SA.currentLab===id&&!!document.querySelector(".experiment-panel")',arg=lab)
-  if i<=25:
+  if i<=31:
    have=page.evaluate('!!SA.ui.activeRunner')
    if have:
     page.evaluate('()=>SA.ui.activeRunner.stepOnce()')

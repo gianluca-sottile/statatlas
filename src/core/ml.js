@@ -1,4 +1,4 @@
-/* StatAtlas · core/ml.js — strumenti di apprendimento supervisionato (kNN; alberi nel lab 20).
+/* StatAtlas · core/ml.js — strumenti di apprendimento supervisionato (kNN; alberi nel lab 26).
  * Convenzione dei vicini: distanza euclidea; a parità di distanza vince l'indice più basso (come order() in R). */
 SA.ml = (function () {
   /* i K vicini di q tra le righe di X (array di vettori), escludendo l'indice skip; restituisce gli indici ordinati */

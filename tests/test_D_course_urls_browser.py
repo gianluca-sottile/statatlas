@@ -4,7 +4,7 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/'index.html').read_text()
-LABS='''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
+LABS='''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,executable_path=which('chromium') or which('google-chrome') or None,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1366,'height':850},accept_downloads=True)
@@ -35,5 +35,5 @@ with sync_playwright() as p:
     assert links[0]['lang']=='it' and '/it/lessons/' in links[0]['url']
     assert links[1]['lang']=='en' and '/it/' not in links[1]['url']
     assert not errors,errors
-    print('PASS D browser 31/31 EN R lesson links, EN worksheet, Italian+deep learning exception')
+    print('PASS D browser 37/37 EN R lesson links, EN worksheet, Italian+deep learning exception')
     browser.close()

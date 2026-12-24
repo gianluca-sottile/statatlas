@@ -1,4 +1,4 @@
-/* Node: controlli del motore geostatistico del LAB 29, autonomi dalla UI. */
+/* Node: controlli del motore geostatistico del LAB 35, autonomi dalla UI. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const ctx={window:{},console,Math,Float64Array,Uint32Array,Number,Array};vm.createContext(ctx);
 for(const f of ['core/rng.js','core/spatial-geostat.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',f),'utf8'),ctx,{filename:f});
@@ -46,4 +46,4 @@ let r=G.summarize([[1,2,3],[2,3,4],[3,4,5]],3);near(r.mean[0],2);near(r.mean[2],
 let site=[{x:0,y:0},{x:.2,y:0}],cc=G.covariance(site,p,true),LL=G.cholesky(cc),rng=new SA.RRNG(437),N=1500,ss=[0,0,0];
 for(let i=0;i<N;i++){let y=G.sample(LL,rng);ss[0]+=y[0]*y[0];ss[1]+=y[0]*y[1];ss[2]+=y[1]*y[1];}
 near(ss[0]/N,cc[0][0],.15);near(ss[1]/N,cc[1][0],.13);near(ss[2]/N,cc[1][1],.15);
-console.log('PASSATI '+checks+' controlli geostatistici LAB 29, 0 fallimenti');
+console.log('PASSATI '+checks+' controlli geostatistici LAB 35, 0 fallimenti');

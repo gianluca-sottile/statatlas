@@ -7,7 +7,7 @@ const jsonCases=[];
 const cases=[{name:'SAR_positivo',kind:'sar',rho:.55,seed:2026},{name:'SAR_negativo',kind:'sar',rho:-.4,seed:2028},{name:'SEM_positivo',kind:'sem',rho:.65,seed:2031},{name:'SEM_negativo',kind:'sem',rho:-.45,seed:2039},{name:'Errori_indipendenti',kind:'independent',rho:0,seed:2043}];
 function vec(a){return 'c('+Array.from(a,x=>Number(x).toPrecision(17)).join(', ')+')';}
 const lines=[
- '# StatAtlas LAB 31: indipendente in R base; dati e fold prodotti dal JS.',
+ '# StatAtlas LAB 37: indipendente in R base; dati e fold prodotti dal JS.',
  '# R1: R ricostruisce W, QR, Jacobiano, coefficienti, profilo ML, impatti e fold CV.',
  '# L ottimizzazione avviene sulla stessa griglia discreta {-0.8,...,0.8}.',
  'n<-36L; nside<-6L; grid<-seq(-.8,.8,by=.05); W<-matrix(0,n,n)',
@@ -54,9 +54,9 @@ for(const c of cases){const d=M.dataset(6,6,c.kind,c.rho,c.seed),fit=M.profiles(
  '  checks<-checks+1L;cat("OK: '+c.name+' — OLS/SAR/SEM, logL, impatti, CV R1\\n")',
  '}' );
 }
-lines.push('stopifnot(checks==5L)','cat("OK: LAB 31 — cinque scenari numerici JS–R confermati\\n")',
+lines.push('stopifnot(checks==5L)','cat("OK: LAB 37 — cinque scenari numerici JS–R confermati\\n")',
  '# spatialreg e blockCV opzionali per un confronto di metodo R3:',
  '# i risultati ML con ottimizzazione continua non coincidono necessariamente col massimo su griglia.',
  '# Non esiste una garanzia di ordinamento universale fra random CV e spatial block CV.');
 fs.writeFileSync(path.join(root,'verifica/verifica_regressione_spaziale.R'),lines.join('\n')+'\n');
-fs.writeFileSync(path.join(root,'tests/spatial_regression_js_reference.json'),JSON.stringify(jsonCases,null,2)+'\n');console.log('Generati 5 scenari R1 per LAB 31');
+fs.writeFileSync(path.join(root,'tests/spatial_regression_js_reference.json'),JSON.stringify(jsonCases,null,2)+'\n');console.log('Generati 5 scenari R1 per LAB 37');

@@ -8,7 +8,7 @@ function hook(file,id,body) {
   const src=fs.readFileSync('src/labs/'+file+'.js','utf8'), mark="  SA.registerLab('"+id+"', {";
   assert(src.includes(mark)); vm.runInThisContext(src.replace(mark,body+'\n'+mark),{filename:file});
 }
-hook('12-glm','glm',`SA._jointTest={init:p=>(S=newState(p)),step:step,get:()=>S,code:codeR};`);
+hook('16-glm','glm',`SA._jointTest={init:p=>(S=newState(p)),step:step,get:()=>S,code:codeR};`);
 for(const fam of ['logit','pois']) for(const n of [10,50,250]) {
   const g=SA._jointTest, s=g.init({fam,n,M:500,seed:17});
   let a=0,b=0,c=0;
@@ -31,7 +31,7 @@ for(const fam of ['logit','pois']) for(const n of [10,50,250]) {
   for(let i=0;i<48;i++){let z0=r*Math.cos(i*Math.PI/24),z1=r*Math.sin(i*Math.PI/24),u=L00*z0,v=L10*z0+L11*z1,D=V.v00*V.v11-V.v01**2;assert(Math.abs((V.v11*u*u-2*V.v01*u*v+V.v00*v*v)/D-r*r)<1e-9);}
   const code=g.code(); assert(code.includes('b0_hat = s[1, 1]') && code.includes('t(chol(V_teorica))') && code.includes('qchisq(p, df = 2)'));
 }
-hook('13-arma','arma',`SA._cacheTest={init:p=>(S=newState(p)),step:step,hist:dynamicHistogram,range:seriesRange,get:()=>S,scroll:function(from,target,start,duration,time){scroll={from:from,target:target,start:start,duration:duration};return scrollPosition(time);}};`);
+hook('17-arma','arma',`SA._cacheTest={init:p=>(S=newState(p)),step:step,hist:dynamicHistogram,range:seriesRange,get:()=>S,scroll:function(from,target,start,duration,time){scroll={from:from,target:target,start:start,duration:duration};return scrollPosition(time);}};`);
 const a=SA._cacheTest,s=a.init({d:1,T:5000,seed:23});
 for(let i=0;i<3000;i++)a.step();
 let lo=s.lo-10,hi=s.hi+10, counts=a.hist(lo,hi);

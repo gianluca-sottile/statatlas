@@ -1,4 +1,4 @@
-/* Audit documentale trasversale: completezza per 31 laboratori. */
+/* Audit documentale trasversale: completezza per 37 laboratori. */
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const root=path.resolve(__dirname,'..');
@@ -9,8 +9,8 @@ for(const file of ['src/core/content.js','src/core/pedagogy.js','src/core/pedago
 const content=c.window.SA.content, pedagogy=c.window.SA.pedagogy;
 const app=fs.readFileSync(path.join(root,'src/core/app.js'),'utf8');
 const ids=[...app.matchAll(/\{\s*id:\s*'([^']+)',\s*num:\s*'(\d+)'/g)].map(x=>x[1]);
-assert.strictEqual(ids.length,31,'catalogo diverso da 31');
-assert.strictEqual(new Set(ids).size,31,'id duplicati');
+assert.strictEqual(ids.length,37,'catalogo diverso da 37');
+assert.strictEqual(new Set(ids).size,37,'id duplicati');
 assert.deepStrictEqual(Object.keys(content).sort(),ids.slice().sort(),'contenuto incompleto');
 assert.deepStrictEqual(Object.keys(pedagogy).sort(),ids.slice().sort(),'scheda supplementare incompleta');
 let checks=0;
@@ -26,9 +26,9 @@ for(let i=0;i<ids.length;i++){
   assert(typeof p.formula==='string' && p.formula.length>6,`formula mancante ${id}`);checks++;
   const source=fs.readFileSync(path.join(root,'src/labs',String(i+1).padStart(2,'0')+'-'+(
     fs.readdirSync(path.join(root,'src/labs')).find(x=>x.startsWith(String(i+1).padStart(2,'0')+'-'))||'').slice(3)),'utf8');
-  if (i>=25) { assert(/SA\.geoMap\.create/.test(source)&&/Esperimento/.test(source)&&/SA\.registerLab/.test(source),`mappa reale mancante ${id}`); }
+  if (i>=31) { assert(/SA\.geoMap\.create/.test(source)&&/Esperimento/.test(source)&&/SA\.registerLab/.test(source),`mappa reale mancante ${id}`); }
   else if (false) { assert(/spatialUnified\.register/.test(source),`interfaccia spaziale unificata mancante ${id}`); }
-  else assert(/Esperimento/.test(source),`nessuna sezione Esperimento ${id}`);checks++;
+  else assert(/Esperimento|SA\.labKit/.test(source),`nessuna sezione Esperimento ${id}`);checks++;
 }
 const ui=fs.readFileSync(path.join(root,'src/core/ui.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'src/styles/editorial.css'),'utf8');
@@ -43,4 +43,4 @@ assert(mathCtx.SA.math.tex(pedagogy.quantilica.formula).includes('m-bf'),
   'indicatrice della check loss non composta correttamente');checks++;
 assert(ui.includes('d && d.essenziale')&&ui.includes('d && d.avanzato'),'livelli teorici non connessi');checks++;
 assert(css.includes('.lab-howto-list')&&css.includes('@media(max-width:760px)'),'layout non responsive');checks++;
-console.log('PASS: 31 laboratori, 31 guide, 62 approfondimenti, 31 formule, '+checks+' controlli editoriali');
+console.log('PASS: 37 laboratori, 37 guide, 74 approfondimenti, 37 formule, '+checks+' controlli editoriali');

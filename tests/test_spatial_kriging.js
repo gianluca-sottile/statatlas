@@ -1,4 +1,4 @@
-/* Kriging lab 30: deterministic independent numerical tests; no browser required. */
+/* Kriging lab 36: deterministic independent numerical tests; no browser required. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const ctx={window:{},console,Math,Float64Array,Uint32Array,Number,Array};vm.createContext(ctx);
 for(const file of ['rng.js','spatial-geostat.js','spatial-kriging.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/core',file),'utf8'),ctx,{filename:file});
@@ -42,4 +42,4 @@ const d=K.geometry(smallSites,target,o,'simple'),rng=new ctx.window.SA.RRNG(2244
 let mse=0,N=1800;
 for(let k=0;k<N;k++){const latent=G.sample(L,rng),noisy=Array.from(latent.slice(0,3),x=>x+Math.sqrt(o.nugget)*rng.norm());const e=K.predict(d,noisy)[0]-latent[3];mse+=e*e;}
 ok(Math.abs(mse/N-d.variances[0])<.07,'calibrazione Monte Carlo simple kriging');
-console.log('PASSATI '+count+' controlli kriging LAB 30, 0 fallimenti');
+console.log('PASSATI '+count+' controlli kriging LAB 36, 0 fallimenti');

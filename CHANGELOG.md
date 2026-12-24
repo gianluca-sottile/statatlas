@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0 — 24 dicembre 2026
+
+**Sei nuovi laboratori** (37 in tutto, 111 sfide, 37 script R). Tutti hanno le sei tappe, due livelli di teoria, esercizi, tre sfide, scheda studente, versione inglese e script R che riproduce gli stessi numeri.
+- **LAB 01 · Descrivere i dati:** punti trascinabili anche da tastiera, media e mediana mentre arrivano i dati, istogramma con cinque regole per le classi, tre insiemi diversi con lo stesso boxplot.
+- **LAB 02 · Probabilità condizionata e Bayes:** popolazione esaminata una persona alla volta, albero delle frequenze attese, probabilità prima e dopo uno o due test.
+- **LAB 12 · Confronto tra due campioni:** Student, Welch, dati appaiati e permutazioni (differenza o statistica di Welch) sugli stessi campioni; livello e potenza teorici per integrazione numerica; intervalli e g di Hedges.
+- **LAB 13 · Tabelle di contingenza:** mosaico con osservato e atteso, χ², Yates, Fisher, V di Cramér; per tabelle 2 × 2 fino a n = 40 le probabilità di rifiuto sono esatte; paradosso di Simpson sui dati reali di Charig e colleghi (1986).
+- **LAB 20 · PCR e PLS:** direzioni scelte per varianza o per covarianza con y, errore di previsione calcolato in modo esatto dalla popolazione, numero di componenti per validazione incrociata.
+- **LAB 24 · ROC, soglie e calibrazione:** soglia trascinabile, ROC, precisione–sensibilità, diagramma di affidabilità, Brier, pendenza di calibrazione, costo degli errori.
+
+**Numerazione**
+- I laboratori sono in ordine didattico da 01 a 37 e i numeri cambiano: 01–05 → 03–07, 06–09 → 08–11, 10–15 → 14–19, 16–18 → 21–23, 19–31 → 25–37. I collegamenti restano validi perché usano il nome del laboratorio (per esempio `#/glm`), non il numero. Le voci precedenti di questo file usano la vecchia numerazione.
+- La Parte I si chiama «Dati e probabilità».
+- Gli esperimenti salvati (JSON o link) con versioni precedenti vanno rifatti: come sempre sono legati alla build che li ha prodotti.
+
+**Atlante e contenuti**
+- Mappa: 19 nuovi legami, per esempio da Bayes alla precisione di un classificatore e dalle tabelle di contingenza alla regressione logistica. Nuove copertine.
+- Corso R: collegate anche le lezioni 21 (Tabelle di frequenza) e 22 (Indici di sintesi).
+- LAB 16 (GLM): nell'esempio con n = 10 la media delle stime non separate è circa 1,44 (+20%), non 1,41.
+- Audit formale: sei nuove schede. Guida docente: percorsi per il corso introduttivo di Statistica e per Statistical Machine Learning.
+
+**Collaudo**
+- 108 confronti numerici R/JavaScript (84 nella 2.4), con un gruppo dedicato ai nuovi laboratori; 37 verifiche scientifiche indipendenti in Python.
+- `src/core/lab-kit.js`: struttura comune delle sei tappe, usata dai nuovi laboratori.
+- I file di collaudo non contengono più il numero dei laboratori nel nome (`verifica/export_r/`, `verifica/valida_tutti.R`, `tests/test_formal_theory.js`…).
+
 ## 2.4 — 24 dicembre 2026
 
 **Contenuti scientifici**

@@ -40,7 +40,7 @@
 @media (min-width:641px){.sa-mobile-transport{display:none!important}}
 @media print{.sa-mobile-transport{display:none!important}}
 
-/* pannello dei controlli richiudibile (lab 01–25) */
+/* pannello dei controlli richiudibile (lab 01–31) */
 .controls-toggle{display:none}
 @media (max-width:900px){
  .panel.controls > .controls-toggle{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;width:100%;min-height:44px;padding:8px 12px;

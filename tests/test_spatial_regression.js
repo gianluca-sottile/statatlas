@@ -1,4 +1,4 @@
-/* LAB 31: controlli numerici, forme ridotte, stima ML, impatti e CV senza leakage. */
+/* LAB 37: controlli numerici, forme ridotte, stima ML, impatti e CV senza leakage. */
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const ctx={window:{},console,Float64Array,Uint32Array,Number,Math,Array};vm.createContext(ctx);
 for(const f of ['rng.js','linalg.js','spatial.js','spatial-regression.js'])vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../src/core',f),'utf8'),ctx,{filename:f});
@@ -36,4 +36,4 @@ for(const k of [1,3,5]){
 // OLS no spatial reliance: if y exactly in span(X), profile at rho=0 RSS≈0.
 const exact=d.X.map(row=>2+3*row[1]);const exactFit=M.ols(d.X,exact);close(exactFit.rss,0,1e-10);
 try{M.inverseSpatial(d.W,b,1);assert.fail('rho=1 accepted');}catch(e){ok(/rho/.test(e.message),'rho domain');}
-console.log('PASSATI '+checks+' controlli LAB 31 SAR/SEM/CV, 0 fallimenti');
+console.log('PASSATI '+checks+' controlli LAB 37 SAR/SEM/CV, 0 fallimenti');

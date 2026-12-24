@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent.parent
-ids=['distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','intervalli','test','regressione','regressione-lp','glm','arma','quantilica','penalizzata','spline','segmentata','validazione','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale']
+ids=['descrittiva','bayes','distribuzioni','bivariata','simulazione','lgn-tcl','adattamento','stimatori','fisher','intervalli','test','due-campioni','contingenza','regressione','regressione-lp','glm','arma','quantilica','penalizzata','pcr-pls','spline','segmentata','validazione','roc','knn','alberi','boost','reti-neurali','pca','clustering','dbscan','moran','lisa','processi-puntuali','variogrammi','kriging','regressione-spaziale']
 ids=ids[int(sys.argv[1]):int(sys.argv[2])] if len(sys.argv)>2 else ids
 fails=[]
 with sync_playwright() as pw:

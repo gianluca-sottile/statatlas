@@ -1,4 +1,4 @@
-# StatAtlas LAB 31: indipendente in R base; dati e fold prodotti dal JS.
+# StatAtlas LAB 37: indipendente in R base; dati e fold prodotti dal JS.
 # R1: R ricostruisce W, QR, Jacobiano, coefficienti, profilo ML, impatti e fold CV.
 # L ottimizzazione avviene sulla stessa griglia discreta {-0.8,...,0.8}.
 n<-36L; nside<-6L; grid<-seq(-.8,.8,by=.05); W<-matrix(0,n,n)
@@ -116,7 +116,7 @@ coords<-cbind(rep(0:5,times=6),rep(0:5,each=6)); checks<-0L
   checks<-checks+1L;cat("OK: Errori_indipendenti — OLS/SAR/SEM, logL, impatti, CV R1\n")
 }
 stopifnot(checks==5L)
-cat("OK: LAB 31 — cinque scenari numerici JS–R confermati\n")
+cat("OK: LAB 37 — cinque scenari numerici JS–R confermati\n")
 # spatialreg e blockCV opzionali per un confronto di metodo R3:
 # i risultati ML con ottimizzazione continua non coincidono necessariamente col massimo su griglia.
 # Non esiste una garanzia di ordinamento universale fra random CV e spatial block CV.

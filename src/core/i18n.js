@@ -165,7 +165,7 @@
     var skip = document.querySelector('a.sr-only[href="#main"]');
     if (skip) skip.textContent = tr('Vai al contenuto');
     var meta = document.querySelector('meta[name="description"]');
-    if (meta && locale === 'en') meta.content = 'StatAtlas: an interactive atlas of probability and statistics with 31 reproducible laboratories.';
+    if (meta && locale === 'en') meta.content = 'StatAtlas: an interactive atlas of probability and statistics with 37 reproducible laboratories.';
   }
   function applyCatalog(catalog) {
     if (!original) {
@@ -191,7 +191,7 @@
     var skip = document.querySelector('a.sr-only[href="#main"]');
     if (skip) skip.textContent = tr('Vai al contenuto');
     var meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.content = isEnglish() ? 'StatAtlas: 31 reproducible interactive statistics laboratories.' : 'StatAtlas 2.1: 31 laboratori di statistica con simulazioni R riproducibili.';
+    if (meta) meta.content = isEnglish() ? 'StatAtlas: 37 reproducible interactive statistics laboratories.' : 'StatAtlas 3.0: 37 laboratori di statistica con simulazioni R riproducibili.';
     applyCatalog(catalog);
     return true;
   }

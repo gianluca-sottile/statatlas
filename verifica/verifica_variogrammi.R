@@ -1,4 +1,4 @@
-# StatAtlas · LAB 29 · Verifica indipendente R1 del variogramma empirico
+# StatAtlas · LAB 35 · Verifica indipendente R1 del variogramma empirico
 # Generato automaticamente da tests/gen_geostat_reference.js; nessuna dipendenza R obbligatoria.
 # Uso: source('verifica/verifica_variogrammi.R') (oppure source(file.choose())).
 # I dati sono snapshots dei valori JS osservati. Il confronto testa formula, classi e direzioni,
@@ -66,4 +66,4 @@ if(requireNamespace('gstat',quietly=TRUE) && requireNamespace('sp',quietly=TRUE)
  print(utils::head(vg[,c('np','dist','gamma')],4))
  cat('gstat disponibile: confronto metodologico eseguito; classi e bordi possono differire.\n')
 }
-cat('OK: tutti e quattro gli scenari JS-R del laboratorio 29 superati.\n')
+cat('OK: tutti e quattro gli scenari JS-R del laboratorio 35 superati.\n')

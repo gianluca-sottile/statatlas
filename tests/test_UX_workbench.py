@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UX redesign functional and visual acceptance: 31 labs, overlays, path editor.
+"""UX redesign functional and visual acceptance: 37 labs, overlays, path editor.
 
 Uses one-file offline HTML; tests interaction rather than relying on CSS snapshots
 alone. It does not replace scientific R/JS validation or manual Safari QA.
@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 import argparse
 
 ROOT=Path(__file__).resolve().parents[1]
-LABS='''distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
+LABS='''descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'''.split()
 
 def check(width, shot=False):
     with sync_playwright() as pw:
@@ -34,7 +34,7 @@ def check(width, shot=False):
         search.fill('kriging')
         assert page.locator('.sidebar a[data-id="kriging"]').count()==1
         search.fill('')
-        assert page.locator('.sidebar .nav-list li:not([hidden])').count()==31
+        assert page.locator('.sidebar .nav-list li:not([hidden])').count()==37
         if width<=1180:page.keyboard.press('Escape')
         tops=[]
         for lab in LABS:
@@ -105,7 +105,7 @@ def check(width, shot=False):
         assert page.locator('.teacher-ux-panel:not([hidden]) .teacher-actions input[type=file]').count()==1
         page.keyboard.press('Escape')
         assert not errors,errors
-        print('PASS UX',width,'px: 31 labs, workbench max',max(tops),'px, overlays/no reflow, sidebar, teacher editor')
+        print('PASS UX',width,'px: 37 labs, workbench max',max(tops),'px, overlays/no reflow, sidebar, teacher editor')
         page.close();browser.close()
 
 if __name__=='__main__':

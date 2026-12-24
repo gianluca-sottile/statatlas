@@ -1,10 +1,18 @@
-/* StatAtlas — complementi scientifici specifici per 31 laboratori.
+/* StatAtlas — complementi scientifici specifici per 37 laboratori.
  * Si sommano alle schede Essenziale / Avanzato e alle referenze esistenti.
  * Non generano metodi alternativi e non toccano le simulazioni.
  */
 (function(){
   var SA=window.SA|| (window.SA={});
   var chapters={
+  "descrittiva": [
+    "Riassumere significa scegliere che cosa conservare. La media usa tutti i valori e quindi risente di ciascuno; la mediana usa solo l’ordine. Nessuna delle due è «quella giusta»: la media risponde a domande sui totali, la mediana sul caso tipico. Un riassunto va sempre accompagnato da un grafico, perché dati molto diversi possono condividere gli stessi numeri.",
+    "La media minimizza Σ(xᵢ − c)² e la mediana Σ|xᵢ − c|: sono i due casi più semplici di stima per minimizzazione di una perdita. La curva di influenza della media è illimitata, quella della mediana è limitata; il punto di rottura vale 1/n nel primo caso e circa 1/2 nel secondo. La varianza campionaria con divisore n − 1 è non distorta per campioni casuali con varianza finita, ma la sua radice non lo è per la deviazione standard."
+  ],
+  "bayes": [
+    "Condizionare significa cambiare il gruppo di riferimento. La sensibilità si calcola fra i malati; la probabilità che interessa a chi riceve un referto si calcola fra i positivi. I due gruppi hanno dimensioni molto diverse quando la malattia è rara, e per questo le due probabilità possono essere lontanissime. Ragionare con frequenze («9 su 58») rende il calcolo quasi immediato.",
+    "Per due eventi con P(B) > 0, P(A | B)P(B) = P(B | A)P(A). Dividendo la formula per A e per il suo complementare si ottiene la forma con le quote: quote finali = quote iniziali × rapporto di verosimiglianza. Con più test indipendenti dato lo stato i rapporti si moltiplicano, cioè i logaritmi si sommano. Se l’indipendenza condizionata manca il prodotto è sbagliato, in genere nella direzione di una certezza eccessiva."
+  ],
   "distribuzioni": [
     "Il laboratorio mette in relazione tre rappresentazioni della stessa legge: probabilità teoriche, frequenze dei dati e funzione di ripartizione. Per una variabile continua l’altezza della densità non è una probabilità: la probabilità di un intervallo è un’area. Per una variabile discreta, invece, si sommano le masse. L’informazione nei parametri riguarda la popolazione, non una particolare realizzazione.",
     "La banda Dvoretzky–Kiefer–Wolfowitz riguarda la distanza uniforme tra la ripartizione empirica e quella vera, in condizioni di campionamento indipendente e identicamente distribuito; non equivale a una banda di confidenza puntuale per la densità. Nel confronto Monte Carlo verifica indipendentemente normalizzazione, supporto, coda e momenti: un istogramma apparentemente vicino non garantisce che i generatori rispettino una legge corretta."
@@ -41,6 +49,14 @@
     "Il valore p quantifica la compatibilità della statistica osservata con H₀ secondo una distribuzione nulla definita; non è la probabilità che H₀ sia vera. La potenza dipende dall’alternativa concreta, dal campione e dal livello del test. Una decisione su un singolo esperimento non rivela da sola l’errore di prima o seconda specie.",
     "Sotto un test calibrato, P(rifiuto|H₀)=α (o al più α nel caso discreto); la funzione di potenza π(θ)=Pθ(rifiuto) varia nello spazio parametrico. Un test bilaterale non coincide con scegliere a posteriori la direzione più favorevole. Per valutare la calibrazione attraverso Monte Carlo, confronta la frequenza stimata dei rifiuti con α tenendo conto dell’errore binomiale e delle eventuali approssimazioni alla legge nulla."
   ],
+  "due-campioni": [
+    "Prima del test viene il disegno. Se ogni unità è misurata due volte, le osservazioni di una coppia si somigliano e conta la differenza interna; se i gruppi sono formati da unità diverse, si confrontano due medie indipendenti. Fra i test per gruppi indipendenti Welch è una scelta prudente perché non richiede varianze uguali. Il p-value dice quanto i dati sono sorprendenti se non c’è differenza; l’intervallo dice quali differenze restano plausibili.",
+    "Student stima una varianza comune pesata con i gradi di libertà. Se σ₁ ≠ σ₂ e n₁ ≠ n₂, il rapporto fra varianza vera e varianza stimata della differenza non è uno: il livello effettivo cresce se il gruppo piccolo è il più variabile e scende nel caso opposto. Welch divide per l’errore standard corretto e approssima la legge del denominatore con una t di gradi di libertà stimati. La permutazione è esatta per l’ipotesi di scambiabilità, che è più forte dell’uguaglianza delle medie."
+  ],
+  "contingenza": [
+    "Il test di indipendenza confronta ciò che si osserva con ciò che si vedrebbe se i due caratteri non fossero legati, a parità di totali di riga e di colonna. Un p-value piccolo dice che la tabella è poco compatibile con l’indipendenza, non che il legame sia forte: con n grande anche legami minimi risultano evidenti. La V di Cramér, la differenza fra proporzioni e l’odds ratio descrivono la forza.",
+    "Sotto campionamento multinomiale con probabilità positive X² converge a una χ² con (r − 1)(k − 1) gradi di libertà; la convergenza dipende dalle frequenze attese, non da n soltanto. La regola «attese almeno 5» è prudente. Fisher elimina i parametri di disturbo condizionando ai margini: il livello è garantito ma la discretezza lo rende conservativo. Il paradosso di Simpson è un effetto di pesi: le proporzioni aggregate sono medie delle proporzioni parziali con pesi diversi nei due gruppi."
+  ],
   "regressione": [
     "L’OLS sceglie i coefficienti minimizzando gli scarti quadratici verticali; questo è un criterio geometrico, non la garanzia che una relazione sia causale. L’incertezza della media condizionata e quella di una futura osservazione sono differenti perché la seconda include anche il rumore non osservabile. Un punto estremo in x può alterare fortemente la retta anche con residuo piccolo.",
     "Con X a rango pieno, β̂=(XᵀX)⁻¹Xᵀy e Var(β̂|X)=σ²(XᵀX)⁻¹ sotto errori omoschedastici incorrelati. L’hat matrix H=X(XᵀX)⁻¹Xᵀ determina leverage hᵢᵢ e sensibilità della stima. La validità esatta degli intervalli t richiede ipotesi più forti della sola esistenza del minimo OLS; robustezza a eteroschedasticità e osservazioni influenti necessita procedure specifiche."
@@ -65,6 +81,10 @@
     "Ridge e lasso modificano la funzione obiettivo per limitare la grandezza dei coefficienti, con differenti geometrie dei vincoli. Lasso può porre coefficienti esattamente a zero; ridge li restringe senza selezione esatta in generale. La standardizzazione è decisiva: lo stesso λ non impone la stessa penalità effettiva a covariate su scale diverse.",
     "La soluzione ridge, con intercetta non penalizzata e covariate centrate, è (XᵀX+λI)⁻¹Xᵀy; il valore numerico di λ dipende dalla normalizzazione della loss. Nel lasso la non differenziabilità della norma L1 produce condizioni KKT con sottogradienti in [−1,1]. Se i regressori sono fortemente correlati la selezione può essere instabile; il tuning tramite validazione deve essere rifatto entro ogni fold per evitare ottimismo."
   ],
+  "pcr-pls": [
+    "Quando i predittori si somigliano, molti insiemi di coefficienti danno quasi le stesse previsioni e la stima oscilla. PCR e PLS riducono il problema a poche combinazioni. PCR ordina le combinazioni secondo la varianza dei predittori e non guarda la risposta; PLS le sceglie in base alla covarianza con la risposta. Il primo è più stabile, il secondo più rapido, e quale preveda meglio dipende da dove sta il segnale.",
+    "Se X = UDVᵀ, il coefficiente PCR con k componenti è Σ_{j≤k} v_j u_jᵀy/d_j: è distorto se il segnale ha componenti oltre la k-esima, ma ha varianza σ²Σ_{j≤k} v_jv_jᵀ/d_j². PLS minimizza lo stesso criterio dei minimi quadrati nel sottospazio di Krylov generato da XᵀX e Xᵀy: è una funzione non lineare di y, quindi i suoi gradi di libertà non sono k. Per k = p i due metodi coincidono con i minimi quadrati se X ha rango p."
+  ],
   "spline": [
     "Le spline approssimano una funzione tramite basi locali; le penalizzazioni controllano l’ondulazione della curva senza fissarne una formula rigida. Nei metodi kernel la banda regola il compromesso fra località e stabilità. Un adattamento apparentemente perfetto sui punti osservati può avere maggiore errore lontano dal campione.",
     "Per un linear smoother con ŷ=Sy, i gradi di libertà effettivi sono spesso tr(S), non il numero letterale di coefficienti. Sotto un modello con media m e errori omoschedastici, E[(ŷ−m)²] si scompone in distorsione² e σ² tr(SSᵀ) per la perdita aggregata, con normalizzazioni appropriate. La cross-validation ordinaria può essere ottimista in presenza di dipendenza tra osservazioni; la scelta del parametro di smoothing è parte della procedura da valutare."
@@ -76,6 +96,10 @@
   "validazione": [
     "La qualità predittiva riguarda osservazioni non utilizzate per costruire il modello, compresa la scelta delle trasformazioni e degli iperparametri. L’errore di training tende a favorire modelli più flessibili; l’errore sul test finale serve a valutare una procedura già selezionata, non a selezionarla nuovamente.",
     "Formalmente, scegliere il parametro che minimizza una stima rumorosa di rischio produce ottimismo da selezione. Se la ricerca del migliore iperparametro coinvolge molti candidati, il minimo della validation loss non è una stima senza distorsione del rischio del modello finale. Per valutare l’intera procedura di tuning usa test esterno o nested cross-validation; tutte le operazioni apprese dai dati, inclusa standardizzazione e imputazione, devono essere stimate solo sui fold di training."
+  ],
+  "roc": [
+    "Un modello che restituisce probabilità può essere buono in due modi: mettere i casi nell’ordine giusto e dire probabilità che corrispondono alle frequenze. La ROC misura solo il primo. La soglia trasforma la probabilità in una decisione e dipende dalle conseguenze degli errori, non dal modello. Con classi molto sbilanciate la precisione racconta ciò che la ROC non mostra: quanti allarmi sono falsi.",
+    "L’AUC è la statistica di Mann–Whitney divisa per il numero di coppie: è invariante per trasformazioni crescenti e per cambi di prevalenza a parità delle leggi condizionate. La regola ottima con costi c e 1 decide per la classe 1 quando la probabilità vera supera 1/(1 + c). Brier e log-loss sono regole di punteggio proprie: il loro valore atteso è minimo se e solo se la probabilità dichiarata è quella vera."
   ],
   "knn": [
     "Il kNN assegna un’etichetta a una nuova osservazione utilizzando le classi dei vicini più prossimi nella metrica scelta. k piccolo rende la frontiera molto irregolare; k grande produce una mediazione più forte. La distanza è una decisione modellistica: cambiando scala o metrica cambia anche quali osservazioni risultano vicine.",

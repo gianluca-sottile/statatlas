@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-LABS='distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test regressione regressione-lp glm arma quantilica penalizzata spline segmentata validazione knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
+LABS='descrittiva bayes distribuzioni bivariata simulazione lgn-tcl adattamento stimatori fisher intervalli test due-campioni contingenza regressione regressione-lp glm arma quantilica penalizzata pcr-pls spline segmentata validazione roc knn alberi boost reti-neurali pca clustering dbscan moran lisa processi-puntuali variogrammi kriging regressione-spaziale'.split()
 EXPECTED=['guide','theory','challenges','course','code','share']
 
 def run(width):
@@ -86,7 +86,7 @@ def run(width):
         page.keyboard.press('Escape')
         assert page.locator('.drawer.open').count()==0
         assert not errors,(width,errors)
-        print('PASS UX toolbar',width,'px: 31 labs; groups, Challenges, live R, downloads, focus and no reflow')
+        print('PASS UX toolbar',width,'px: 37 labs; groups, Challenges, live R, downloads, focus and no reflow')
         browser.close()
 
 if __name__=='__main__':

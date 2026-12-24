@@ -32,13 +32,13 @@ def run(width):
             page.locator('#menuBtn').click()
         check(page.evaluate('document.documentElement.lang') == 'en', 'Missing document lang=en')
         ids = page.evaluate('SA.catalog.flatMap(p => p.labs.map(l => l.id))')
-        check(len(ids) == 31, f'Expected 31, got {len(ids)}')
-        check(page.evaluate('Object.keys(SA.englishTheory).length') == 31,'Missing 31 deep EN methodological chapters')
-        check(page.evaluate('Object.keys(SA.englishGoals).length') == 31,'Missing 31 topic-specific EN objective sets')
-        check(page.evaluate('Object.values(SA.englishGoals).every(x=>x.length===4)'),'Missing one or more of the 124 EN objectives')
-        check(page.evaluate('Object.keys(SA.englishChallenges).filter(k=>Array.isArray(SA.englishChallenges[k])).length') == 31,'Missing 31 EN challenge banks')
+        check(len(ids) == 37, f'Expected 37, got {len(ids)}')
+        check(page.evaluate('Object.keys(SA.englishTheory).length') == 37,'Missing 37 deep EN methodological chapters')
+        check(page.evaluate('Object.keys(SA.englishGoals).length') == 37,'Missing 37 topic-specific EN objective sets')
+        check(page.evaluate('Object.values(SA.englishGoals).every(x=>x.length===4)'),'Missing one or more of the 148 EN objectives')
+        check(page.evaluate('Object.keys(SA.englishChallenges).filter(k=>Array.isArray(SA.englishChallenges[k])).length') == 37,'Missing 37 EN challenge banks')
         exercises = page.evaluate('Object.values(SA.englishLessons).reduce((n,x)=>n+x.exercises.length,0)')
-        check(exercises >= 93, f'Expected >=93 EN practice exercises, got {exercises}')
+        check(exercises >= 111, f'Expected >=111 EN practice exercises, got {exercises}')
         for i, lab in enumerate(ids):
             page.evaluate('id => { history.replaceState({}, "", "#/" + id); window.dispatchEvent(new Event("hashchange")); }',lab)
             actual = page.evaluate('''id => {
@@ -73,7 +73,7 @@ def run(width):
             check('## Research question' in worksheet and '## Reproducing the experiment in R' in worksheet, f'Missing EN downloadable worksheet {lab}')
             check(actual['n']==3 and actual['challengeItems']==3, f'Missing Challenges {lab}')
             check(actual['correct'] and actual['q'], f'Challenge content/order mismatch {lab}')
-            if i<25 and lab != 'penalizzata':
+            if i<31 and lab != 'penalizzata':
                 # 2.3 (modello di Simul2000): aggiornamenti al secondo. ARMA 51 (×2 valori), laboratori a campione
                 # singolo 17 (un campione per volta), gli altri 20.
                 expected = '51' if lab == 'arma' else '17' if lab in ('regressione', 'regressione-lp', 'glm', 'quantilica', 'segmentata') else '20'
@@ -104,7 +104,7 @@ def run(width):
             page.keyboard.press('Escape')
             check(page.locator('aside.drawer.open').count()==0, f'Escape dialog failure {lab}')
             check(not errors, 'JS error %s: %s' % (lab, errors[-1] if errors else 'none'))
-            print(f'PASS EN {i+1:02d}/31 {lab}: 3 Challenges, essential, advanced, exercises, refs @ {width}px', flush=True)
+            print(f'PASS EN {i+1:02d}/37 {lab}: 3 Challenges, essential, advanced, exercises, refs @ {width}px', flush=True)
         # IT source must remain intact and the language switch reversible.
         if width < 700: page.locator('#menuBtn').click()
         page.locator('button.lang-toggle').first.click()
@@ -114,7 +114,7 @@ def run(width):
         check(page.locator('.en-companion').count()==0, 'English companion still shown in Italian mode')
         check(page.locator('.challenge-card').count()==3,'Italian challenges damaged')
         check(not errors, f'Browser JS errors: {errors}')
-        print(f'PASS bilingual switch + 31 lab routes + 93 English Challenges + 62 theory views + {exercises} exercises @ {width}px',flush=True)
+        print(f'PASS bilingual switch + 37 lab routes + 111 English Challenges + 74 theory views + {exercises} exercises @ {width}px',flush=True)
         browser.close()
 
 

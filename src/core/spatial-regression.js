@@ -1,4 +1,4 @@
-/* StatAtlas | LAB 31 — Gaussian SAR/SEM and geographical cross-validation.
+/* StatAtlas | LAB 37 — Gaussian SAR/SEM and geographical cross-validation.
  * Small n, dense LU profile likelihood for auditability. No external dependency.
  * Gaussian ML profiles sigma^2=RSS/n (not the unbiased residual variance).
  * SAR: (I-rho W)y=X beta+eps; SEM: y=X beta+(I-lambda W)^(-1)eps.

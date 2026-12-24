@@ -1,4 +1,4 @@
-/* StatAtlas Challenges · 31 laboratori (pilot con regole specialistiche 08, 18, 30).
+/* StatAtlas Challenges · 37 laboratori (pilot con regole specialistiche 10, 23, 36).
  * The challenge layer only reads snapshots returned by the labs; it never
  * changes RNG, statistical estimators, training state or lab controls.
  * Results live in this page only; they are not an exam grade.

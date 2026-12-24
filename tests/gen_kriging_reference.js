@@ -1,4 +1,4 @@
-/* Rigenera il confronto indipendente R1 del LAB 30 da casi deterministici JS. */
+/* Rigenera il confronto indipendente R1 del LAB 36 da casi deterministici JS. */
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.resolve(__dirname,'..'),ctx={window:{},console,Float64Array,Uint32Array,Number,Math};vm.createContext(ctx);
 for(const f of ['rng.js','spatial-geostat.js','spatial-kriging.js'])vm.runInContext(fs.readFileSync(path.join(root,'src/core',f),'utf8'),ctx,{filename:f});
@@ -13,7 +13,7 @@ const cases=[
 function vec(a){return 'c('+a.map(x=>Number.isFinite(x)?x.toPrecision(17):'NA_real_').join(', ')+')';}
 function mat(a){return 'matrix('+vec(a.flat())+',ncol=2,byrow=TRUE)';}
 const out=[
- '# StatAtlas LAB 30: confronto indipendente R base vs JS, five deterministic fixtures.',
+ '# StatAtlas LAB 36: confronto indipendente R base vs JS, five deterministic fixtures.',
  '# Lo script ricostruisce covarianze e predizioni con solve() di R, senza riusare il solver JS.',
  '# Per IDW NON esiste la varianza di kriging: i NA sono attesi.',
  'distance <- function(A,B) sqrt(outer(A[,1],B[,1],"-")^2 + outer(A[,2],B[,2],"-")^2)',
@@ -49,8 +49,8 @@ for(const a of cases){
    '  tests <- tests+1L;cat("OK: '+a.name+' — previsioni, varianze, vincoli R1 JS-R\\n")','}');
 }
 out.push('stopifnot(tests==5L)',
- 'cat("OK: LAB 30: cinque scenari JS-R, identità numeriche R1 confermate\\n")',
+ 'cat("OK: LAB 36: cinque scenari JS-R, identità numeriche R1 confermate\\n")',
  '# gstat è un riferimento metodologico ulteriore, non richiesto per i cinque benchmark.',
  '# Per gstat il parametro psill/nugget va configurato coerentemente con l’obiettivo LATENTE.');
 fs.writeFileSync(path.join(root,'verifica/verifica_kriging.R'),out.join('\n')+'\n');
-console.log('Generati 5 scenari R1 LAB 30');
+console.log('Generati 5 scenari R1 LAB 36');

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser QA for five sample-size options in probability and inference (01-09)."""
+"""Browser QA for five sample-size options in probability and inference (03-11)."""
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -70,6 +70,6 @@ with sync_playwright() as p:
                 print('PASS', lab, 'one real high-n simulation')
         assert not errors, errors
         page.close()
-        print('PASS 01-09: 5 sample sizes, n=100000, CLT separation, high-n inference, no JS errors')
+        print('PASS 03-11: 5 sample sizes, n=100000, CLT separation, high-n inference, no JS errors')
     finally:
         browser.close()

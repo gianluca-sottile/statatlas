@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Laboratori 26–31 su confini reali ISTAT (2.2+): collaudo nel browser a 390 e 1366 px.
+"""Laboratori 32–37 su confini reali ISTAT (2.2+): collaudo nel browser a 390 e 1366 px.
 
 Sostituisce i vecchi test dello «spatial studio» (rimossi; restano nella cronologia Git). Verifica: mappa con le unità,
 tre livelli, azioni reali sulla mappa, simulazioni complete, codice R aggiornato e salvataggio/ripristino
-dell'esperimento (stato geo-…-vN). Non verifica l'equivalenza numerica con R: la esegue verifica/valida_tutti_31.R.
+dell'esperimento (stato geo-…-vN). Non verifica l'equivalenza numerica con R: la esegue verifica/valida_tutti.R.
 """
 from pathlib import Path
 from shutil import which

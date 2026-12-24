@@ -61,9 +61,9 @@ jobs:
           python-version: '3.11'
       - name: Install scientific verification dependencies
         run: python -m pip install 'numpy>=1.24' 'scipy>=1.11'
-      - name: Independent verification of 31 laboratories
+      - name: Independent verification of 37 laboratories
         run: |
-          python tests/test_science_independent_31.py
+          python tests/test_science_independent.py
           python tests/test_scientific_claims.py
           python tests/test_glm_joint_independent.py
 
@@ -104,8 +104,8 @@ jobs:
           python tests/test_mobile_tablet.py
           python tests/test_geo_labs_browser.py
           python tests/test_challenges_browser_full.py
-          python tests/test_pedagogy_browser.py --start 1 --stop 16
-          python tests/test_pedagogy_browser.py --start 17 --stop 31
+          python tests/test_pedagogy_browser.py --start 1 --stop 19
+          python tests/test_pedagogy_browser.py --start 20 --stop 37
       - name: Phase D language-aware R links and reproducible experiments
         run: |
           python tests/test_D_course_urls_browser.py
